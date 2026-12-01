@@ -26,6 +26,11 @@ add_mlir_library(MLIRCodoPasses
     Loop/EliminateViolation.cpp
     Loop/AffineLoopUnrollJam.cpp
     Loop/GenerateReuseBuffer.cpp
+    Graph/FuseFillCopy.cpp
+    Loop/TreeifyReduction.cpp
+    Loop/SplitAccumulator.cpp
+    Loop/ParallelizeDot.cpp
+    Loop/FuseInitIntoReduction.cpp
     Loop/LoopLevelDSE.cpp
     Loop/LoopLevelDSE_v1.cpp
     Loop/FIFOornot.cpp
@@ -33,6 +38,7 @@ add_mlir_library(MLIRCodoPasses
     Memory/LowerCopyToAffine.cpp
     Memory/SpecifyBufferType.cpp
     Memory/MemoryTransferBetweenDRAMAndSRAM.cpp
+    Memory/LinalgFakeQuantize.cpp
 
     Hardware/ArrayPartition.cpp
     Hardware/QoREstimation.cpp

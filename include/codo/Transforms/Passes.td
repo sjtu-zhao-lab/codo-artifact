@@ -497,6 +497,46 @@ def MemoryTransferBetweenDRAMAndSRAM :
   let constructor = "mlir::codo::createMemoryTransferBetweenDRAMAndSRAMPass()";
 }
 
+def LinalgFakeQuantize : Pass<"codo-linalg-fake-quantize", "ModuleOp"> {
+  let summary = "Convert to quantized model (only for testing use)";
+  let constructor = "mlir::codo::createLinalgFakeQuantizePass()";
+
+  let options = [
+    Option<"quanBits", "quan-bits", "unsigned", /*default=*/"8",
+           "the number of bits for quantization">
+  ];
+}
+
+def TreeifyReduction : Pass<"codo-treeify-reduction", "func::FuncOp"> {
+  let summary = "Treeify floating-point reduction loops for parallel adders";
+  let constructor = "mlir::codo::createTreeifyReductionPass()";
+}
+
+def SplitAccumulator : Pass<"codo-split-accumulator", "func::FuncOp"> {
+  let summary = "Split read-modify-write accumulators into an on-chip buffer";
+  let constructor = "mlir::codo::createSplitAccumulatorPass()";
+}
+
+def FuseInitIntoReduction : Pass<"codo-fuse-init-reduction", "func::FuncOp"> {
+  let summary = "Fuse output initialization into the reduction loop";
+  let constructor = "mlir::codo::createFuseInitIntoReductionPass()";
+}
+
+def ParallelizeDot : Pass<"codo-parallelize-dot", "func::FuncOp"> {
+  let summary = "Partition reduction arrays and unroll dot-product loops";
+  let constructor = "mlir::codo::createParallelizeDotPass()";
+
+  let options = [
+    Option<"unrollFactor", "unroll-factor", "unsigned", /*default=*/"16",
+           "number of multiply-accumulates issued per cycle">
+  ];
+}
+
+def FuseFillCopy : Pass<"codo-fuse-fill-copy", "func::FuncOp"> {
+  let summary = "Fuse a padded fill loop with an offset copy loop";
+  let constructor = "mlir::codo::createFuseFillCopyPass()";
+}
+
 def Quantization :
       Pass<"codo-quantization", "func::FuncOp"> {
   let summary = "Quantization";

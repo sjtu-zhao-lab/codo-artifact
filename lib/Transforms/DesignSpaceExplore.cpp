@@ -1698,7 +1698,9 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
     
     // Level division
     int currentLevel = 1;
-    funcLevelMapping.push_back(std::make_pair(tripCountList[0].second, currentLevel));
+    if (!tripCountList.empty())
+      funcLevelMapping.push_back(
+          std::make_pair(tripCountList[0].second, currentLevel));
     for (size_t i = 1; i < tripCountList.size(); ++i) {
         // Determine the difference between the current value and the previous value
         if (tripCountList[i].first <= tripCountList[i-1].first * 1.1) { // Configurable parameter: difference number
@@ -2173,8 +2175,15 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                           }
                         });
                         // op.setStringAttr(StringRef("non_fifo"));
-                      }else{
-                        permuteLoops(band, targetPerm);
+                      }else if (band.size() >= targetPerm.size() &&
+                                targetPerm.size() >= 4) {
+                        band.resize(targetPerm.size());
+                        bool validPerm = true;
+                        for (unsigned value : targetPerm)
+                          if (value >= band.size())
+                            validPerm = false;
+                        if (validPerm)
+                          permuteLoops(band, targetPerm);
                         topLevelFor.getOperation()->setAttr("conv_guided_opt", UnitAttr::get(topLevelFor->getContext()));
                       }
                       
@@ -2193,8 +2202,13 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                       // }
                       // FIXME: ResNet18-small, targetRePerm=2！
                       if(band.size()>=targetRePerm.size()&&targetRePerm.size()>=4){
-                          band.resize(4);
-                          permuteLoops(band, targetRePerm);
+                          band.resize(targetRePerm.size());
+                          bool validPerm = true;
+                          for (unsigned value : targetRePerm)
+                            if (value >= band.size())
+                              validPerm = false;
+                          if (validPerm)
+                            permuteLoops(band, targetRePerm);
                       }else{}
                       
                       

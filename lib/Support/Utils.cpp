@@ -611,7 +611,13 @@ void codo::fuseLoopsWritingToSameArray(AffineLoopBand band1, AffineLoopBand band
   // FloatAttr floatZero = builder.getFloatAttr(builder.getF32Type(), 0.0);
   // auto initValue = builder.create<mlir::arith::ConstantOp>(builder.getUnknownLoc(), floatZero);
   if(needIfOpBand1||needIfOpBand2){
-    auto temp_buffer_type = mlir::MemRefType::get({}, builder.getF32Type());
+    Type fusedElemType = builder.getF32Type();
+    for (auto &bodyOp : band1.back().getBody()->getOperations())
+      if (auto fusedStore = dyn_cast<AffineStoreOp>(&bodyOp)) {
+        fusedElemType = fusedStore.getMemRefType().getElementType();
+        break;
+      }
+    auto temp_buffer_type = mlir::MemRefType::get({}, fusedElemType);
     auto new_temp_buffer_type = MemRefType::get(
           temp_buffer_type.getShape(), temp_buffer_type.getElementType(),temp_buffer_type.getLayout().getAffineMap(),
           MemoryKindAttr::get(temp_buffer_type.getContext(), MemoryKind::BRAM_2P));
@@ -673,18 +679,23 @@ void codo::fuseLoopsWritingToSameArray(AffineLoopBand band1, AffineLoopBand band
         targetStoreOp.push_back(storeOp);
         // theMap = oldMap;
         oldToNewOpMap[&op] = newStore;
-      }else if (auto divOp = dyn_cast<arith::DivFOp>(&op)) {
-        // llvm::outs()<<"===============\n";
+      }else if (isa<arith::DivFOp, arith::DivSIOp, arith::DivUIOp>(&op)) {
         Value dividend = op.getOperand(0);
         Value divisor = op.getOperand(1);
-        
+
         // Replace old operands with new ones if they exist
         if (oldToNewOpMap.count(dividend.getDefiningOp()))
             dividend = oldToNewOpMap[dividend.getDefiningOp()]->getResult(0);
         if (oldToNewOpMap.count(divisor.getDefiningOp()))
             divisor = oldToNewOpMap[divisor.getDefiningOp()]->getResult(0);
-        
-        auto newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+
+        Operation *newDivOp;
+        if (isa<arith::DivFOp>(&op))
+          newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+        else if (isa<arith::DivSIOp>(&op))
+          newDivOp = builder.create<arith::DivSIOp>(builder.getUnknownLoc(), dividend, divisor);
+        else
+          newDivOp = builder.create<arith::DivUIOp>(builder.getUnknownLoc(), dividend, divisor);
         oldToNewOpMap[&op] = newDivOp;
       }
     }
@@ -745,18 +756,23 @@ void codo::fuseLoopsWritingToSameArray(AffineLoopBand band1, AffineLoopBand band
         // auto newStore2 = builder.create<AffineStoreOp>(builder.getUnknownLoc(), newValueToStore, storeOp.getMemref(), oldMap,
         //       ValueRange(newOperands));
         oldToNewOpMap[&op] = newStore;
-      }else if (auto divOp = dyn_cast<arith::DivFOp>(&op)) {
-        // llvm::outs()<<"===============\n";
+      }else if (isa<arith::DivFOp, arith::DivSIOp, arith::DivUIOp>(&op)) {
         Value dividend = op.getOperand(0);
         Value divisor = op.getOperand(1);
-        
+
         // Replace old operands with new ones if they exist
         if (oldToNewOpMap.count(dividend.getDefiningOp()))
             dividend = oldToNewOpMap[dividend.getDefiningOp()]->getResult(0);
         if (oldToNewOpMap.count(divisor.getDefiningOp()))
             divisor = oldToNewOpMap[divisor.getDefiningOp()]->getResult(0);
-        
-        auto newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+
+        Operation *newDivOp;
+        if (isa<arith::DivFOp>(&op))
+          newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+        else if (isa<arith::DivSIOp>(&op))
+          newDivOp = builder.create<arith::DivSIOp>(builder.getUnknownLoc(), dividend, divisor);
+        else
+          newDivOp = builder.create<arith::DivUIOp>(builder.getUnknownLoc(), dividend, divisor);
         oldToNewOpMap[&op] = newDivOp;
       }
     }
@@ -817,18 +833,23 @@ void codo::fuseLoopsWritingToSameArray(AffineLoopBand band1, AffineLoopBand band
         auto newStore = builder.create<AffineStoreOp>(builder.getUnknownLoc(), newValueToStore, storeOp.getMemref(), oldMap, 
                     ValueRange(newOperands));
         oldToNewOpMap[&op] = newStore;
-      }else if (auto divOp = dyn_cast<arith::DivFOp>(&op)) {
-        // llvm::outs()<<"===============\n";
+      }else if (isa<arith::DivFOp, arith::DivSIOp, arith::DivUIOp>(&op)) {
         Value dividend = op.getOperand(0);
         Value divisor = op.getOperand(1);
-        
+
         // Replace old operands with new ones if they exist
         if (oldToNewOpMap.count(dividend.getDefiningOp()))
             dividend = oldToNewOpMap[dividend.getDefiningOp()]->getResult(0);
         if (oldToNewOpMap.count(divisor.getDefiningOp()))
             divisor = oldToNewOpMap[divisor.getDefiningOp()]->getResult(0);
-        
-        auto newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+
+        Operation *newDivOp;
+        if (isa<arith::DivFOp>(&op))
+          newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+        else if (isa<arith::DivSIOp>(&op))
+          newDivOp = builder.create<arith::DivSIOp>(builder.getUnknownLoc(), dividend, divisor);
+        else
+          newDivOp = builder.create<arith::DivUIOp>(builder.getUnknownLoc(), dividend, divisor);
         oldToNewOpMap[&op] = newDivOp;
       }
     }
@@ -895,18 +916,23 @@ void codo::fuseLoopsWritingToSameArray(AffineLoopBand band1, AffineLoopBand band
         auto newStore = builder.create<AffineStoreOp>(builder.getUnknownLoc(), newValueToStore, storeOp.getMemref(), oldMap, 
                     ValueRange(newOperands));
         oldToNewOpMap[&op] = newStore;
-      }else if (auto divOp = dyn_cast<arith::DivFOp>(&op)) {
-        // llvm::outs()<<"===============\n";
+      }else if (isa<arith::DivFOp, arith::DivSIOp, arith::DivUIOp>(&op)) {
         Value dividend = op.getOperand(0);
         Value divisor = op.getOperand(1);
-        
+
         // Replace old operands with new ones if they exist
         if (oldToNewOpMap.count(dividend.getDefiningOp()))
             dividend = oldToNewOpMap[dividend.getDefiningOp()]->getResult(0);
         if (oldToNewOpMap.count(divisor.getDefiningOp()))
             divisor = oldToNewOpMap[divisor.getDefiningOp()]->getResult(0);
-        
-        auto newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+
+        Operation *newDivOp;
+        if (isa<arith::DivFOp>(&op))
+          newDivOp = builder.create<arith::DivFOp>(builder.getUnknownLoc(), dividend, divisor);
+        else if (isa<arith::DivSIOp>(&op))
+          newDivOp = builder.create<arith::DivSIOp>(builder.getUnknownLoc(), dividend, divisor);
+        else
+          newDivOp = builder.create<arith::DivUIOp>(builder.getUnknownLoc(), dividend, divisor);
         oldToNewOpMap[&op] = newDivOp;
       }
     }
@@ -1058,6 +1084,26 @@ void codo::detectReadWriteConflicts(func::FuncOp func,
     auto &stores = producerMap[memref];
     auto &loads = consumerMap[memref];
 
+    // A read-modify-write accumulator (the conflict store and a load live in
+    // the same loop nest) is already correct: each iteration reads the running
+    // sum and writes it back. Splitting such a memref into a temporary buffer
+    // leaves the accumulating store on the output and the load on the zeroed
+    // temporary, so the final value keeps only the last term (C-01). Keep the
+    // loop as-is for this pattern.
+    auto conflictStore = conflictStoreMap[memref];
+    if (conflictStore) {
+      auto conflictLoop = conflictStore->getParentOfType<affine::AffineForOp>();
+      bool isAccumulator = false;
+      for (auto loadOp : loads) {
+        if (loadOp->getParentOfType<affine::AffineForOp>() == conflictLoop) {
+          isAccumulator = true;
+          break;
+        }
+      }
+      if (isAccumulator)
+        continue;
+    }
+
     int index = 0;
     for (int i = 0; i < stores.size(); i++) {
       if (stores[i] == conflictStoreMap[memref]) {
@@ -1065,6 +1111,8 @@ void codo::detectReadWriteConflicts(func::FuncOp func,
         break;
       }
     }
+    if (index == 0 || loads.size() < static_cast<size_t>(index))
+      continue;
     auto storeOp = stores[index - 1];
     auto loadOp = loads[index - 1];
 
@@ -1526,6 +1574,8 @@ affine::AffineForOp codo::getLoopBandFromOutermost(affine::AffineForOp forOp,
 affine::AffineForOp codo::getLoopBandFromInnermost(affine::AffineForOp forOp,
                                                AffineLoopBand &band) {
   band.clear();
+  if (!forOp)
+    return affine::AffineForOp();
   AffineLoopBand reverseBand;
 
   auto currentLoop = forOp;

@@ -115,6 +115,12 @@ createLowerCopyToAffinePass(bool internalCopyOnly = false);
 
 std::unique_ptr<Pass> createMemoryTransferBetweenDRAMAndSRAMPass();
 std::unique_ptr<Pass> createQuantizationPass();
+std::unique_ptr<Pass> createFuseFillCopyPass();
+std::unique_ptr<Pass> createParallelizeDotPass();
+std::unique_ptr<Pass> createFuseInitIntoReductionPass();
+std::unique_ptr<Pass> createSplitAccumulatorPass();
+std::unique_ptr<Pass> createTreeifyReductionPass();
+std::unique_ptr<Pass> createLinalgFakeQuantizePass();
 
 // std::unique_ptr<Pass> createStreamOptPass();
 
