@@ -55,7 +55,8 @@ struct ParallelizeDot : public ParallelizeDotBase<ParallelizeDot> {
       // its own accumulator, so several MACs can issue per cycle once the
       // accumulator buffer is partitioned.
       if (loop->hasAttrOfType<UnitAttr>("conv_loop") &&
-          !loop->getAttrOfType<IntegerAttr>("codo.unroll") && trip > 1) {
+          !loop->getAttrOfType<IntegerAttr>("codo.unroll") && trip > 1 &&
+          trip <= 64) {
         unsigned factor = convUnrollFactor;
         if (factor == 0)
           factor = 8;
