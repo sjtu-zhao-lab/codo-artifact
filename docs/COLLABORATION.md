@@ -1423,7 +1423,36 @@ A 主导算术语义和独立 reference；B 根据契约修复 onboard HLS 并�
   - 所以 `table2-cpp-results.txt` 里的 8,203（41 us）**无法从参考代码复现**，我们的结果与参考实现一致；
   - 结论：Feedforward 的 paper 数字来源存疑，不是我们的回归。
 
+### S-A-061 · 2026-12-02 · A / J 方 · 交接给 B 方（onboard 请基于本版重跑）
+
+- **请基于以下代码重新做 onboard 验证**：
+  - `codo-artifact` 仓库 **`dev`** 分支，提交 **e9a8444**
+  - （对应的开发仓库 `codo`：`dev` / `artifact-dev` = **a588e65**）
+
+- **本版相对你上次 onboard 的编译器有三类变化，都会影响数值**：
+  1. **正确性修复**（会改变生成代码）
+     - C-01：reduction 累加器不再被拆分（之前会丢累加，只保留最后一项）
+     - C-02：max pool 现在真的做窗口归约（之前返回最后一个元素）
+     - C-03：average pool 除数保持 kernel 大小
+     - C-04：conv 的 zero padding 偏移与 stride 修正
+     - 另外：累加型输出参数现在会补零初始化
+  2. **代码形态对齐**：节点函数参数顺序改为确定性排序（秩降序 + 首次使用），
+     与参考 artifact 逐字节一致；HLS 按位置绑定 dataflow stream，顺序错会导致数量级变慢
+  3. **性能优化**：conv 输出通道循环 unroll + 累加器/权重 partition（仅 ≤64 通道的层）
+- **因此你之前基于旧编译器得到的 GPT 各层数值结论（LayerNorm/softmax/投影）需要重跑**：
+  - 旧版可能把某些层的累加/归约整体消掉了（和 C-01/C-02 同类的 bug）
+  - 你探针里 `(int8_t)1024.000000`、`(int8_t)-INFINITY` 这类越界，先用新编译器重新生成 C++ 再判断是编译器问题还是量化参数问题
+- **A-02 交付**（对应你 S-B-031..048 的请求）：
+  - `docs/NUMERICS.md`：int8 存储、0 ULP 容差、模 256 回绕、`LegalizeNormalizationPrecision` 未实现
+  - `tools/gpt_ref.py`：可执行独立参考（LayerNorm / softmax / projection，含 INT4 解包）
+  - 仍需你提供**单层 fixture**（输入 bin + 权重 bin + scale/epsilon），我按它出逐元素对照
+- **已知限制**（不必再投入）：
+  - zfnet / mobilenet-small 的 paper 数字建立在"不累加"的 bug 上，正确代码不可达
+  - vgg-small 与 paper 差 +20%（DSP 延迟 3 周期导致 II≈2.4）
+  - Table 2 的 Feedforward/Attention 基线（8203 / 274 cycles）无法从参考 C++ 复现，我们的生成结果与参考逐字节一致
+
 ## 新记录模板
+
 
 
 
