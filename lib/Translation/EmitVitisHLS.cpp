@@ -2137,8 +2137,18 @@ static bool isPureCopyLoop(affine::AffineForOp forOp) {
       continue;
     return false;
   }
-  // A fork node reads the source once per output (1 or 2 loads/stores).
-  return loads >= 1 && loads <= 2 && stores == loads;
+  // Only a flat one-load/one-store copy benefits from the pragma; fork-style
+  // copies with two loads and a nested loop must keep the reference structure.
+  if (loads != 1 || stores != 1)
+    return false;
+  // Only a top-level copy loop: inside a stencil nest the pragma forces a bad
+  // schedule (Feedforward node3 went from 8,203 to 262,211 cycles).
+  if (!isa<func::FuncOp>(forOp->getParentOp()))
+    return false;
+  for (Operation &op : forOp.getBody()->getOperations())
+    if (isa<affine::AffineForOp>(op))
+      return false;
+  return true;
 }
 
 void ModuleEmitter::emitLoopDirectives(Operation *loop) {
@@ -2621,10 +2631,20 @@ void ModuleEmitter::emitFunction(func::FuncOp func) {
   emitFunctionDirectives(func, portList);
 
   // Argument arrays can carry a partition layout; emit those pragmas here since
-  // the interface directive emission above only handles storage mode.
+  // the interface directive emission above only handles storage mode. Skip the
+  // top function: partitioning its ports changes the AXI interface.
+  bool parallelized = false;
+  func.walk([&](Operation *inner) {
+    if (inner->getAttrOfType<IntegerAttr>("codo.unroll"))
+      parallelized = true;
+  });
   for (Value port : portList) {
+    if (hasTopFuncAttr(func) || !parallelized)
+      break;
     auto memrefType = port.getType().dyn_cast<MemRefType>();
     if (!memrefType)
+      continue;
+    if (!memrefType.getElementType().isInteger(8))
       continue;
     auto layout = memrefType.getLayout().dyn_cast<PartitionLayoutAttr>();
     if (!layout)

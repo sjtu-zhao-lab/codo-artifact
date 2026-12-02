@@ -100,6 +100,42 @@ struct LowerTaskToNode : public OpRewritePattern<TaskOp> {
       }
     }
 
+    // Order the inputs by their first use inside the task so the generated
+    // function signature matches the reference operand order; HLS binds streams
+    // by parameter position.
+    if (inputs.size() > 1) {
+      DenseMap<Value, unsigned> firstUse;
+      unsigned index = 0;
+      for (Operation &op : task.getBody().front()) {
+        for (Value operand : op.getOperands())
+          if (!firstUse.count(operand))
+            firstUse[operand] = index;
+        ++index;
+      }
+      auto rankOf = [](Value value) {
+        if (auto type = value.getType().dyn_cast<ShapedType>())
+          return static_cast<unsigned>(type.getRank());
+        return 0u;
+      };
+      // Higher rank first (activations before weight matrices), then by first
+      // use inside the task body.
+      SmallVector<std::tuple<unsigned, unsigned, unsigned>, 8> order;
+      for (unsigned i = 0; i < inputs.size(); ++i)
+        order.push_back({rankOf(inputs[i]) == 0 ? 0u : 64u - rankOf(inputs[i]),
+                         firstUse.lookup(inputs[i]), i});
+      llvm::sort(order);
+      SmallVector<Value, 8> sortedInputs;
+      SmallVector<Location, 8> sortedLocs;
+      for (auto &[rankKey, useKey, i] : order) {
+        (void)rankKey;
+        (void)useKey;
+        sortedInputs.push_back(inputs[i]);
+        sortedLocs.push_back(inputLocs[i]);
+      }
+      inputs.swap(sortedInputs);
+      inputLocs.swap(sortedLocs);
+    }
+
     rewriter.setInsertionPoint(task);
     auto node = rewriter.create<NodeOp>(rewriter.getUnknownLoc(), inputs,
                                         outputs, params);
