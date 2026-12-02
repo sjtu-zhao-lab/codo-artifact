@@ -1451,7 +1451,30 @@ A 主导算术语义和独立 reference；B 根据契约修复 onboard HLS 并�
   - vgg-small 与 paper 差 +20%（DSP 延迟 3 周期导致 II≈2.4）
   - Table 2 的 Feedforward/Attention 基线（8203 / 274 cycles）无法从参考 C++ 复现，我们的生成结果与参考逐字节一致
 
+### S-A-062 · 2026-12-02 · A / J 方 · Table 2 收尾（Attention 有真实缺陷）
+
+- **Attention 结论与 Feedforward 不同**：
+  - 参考实现 `attention.cpp` 在干净目录综合 → **131,227 cycles（0.729 ms）**，而基线文件写的是 274 cycles（1.37 us）→ 基线同样不可复现；
+  - **我们的 `attention.cpp` 综合失败**：`ERROR [HLS 200-1715] Encountered problem during source synthesis` / `Pre-synthesis failed`（约 100 秒后退出，未生成报告）。
+  - 这是**真实缺陷**，需要单独定位（预综合阶段的语法/类型/接口问题），不属于基线问题。
+- 因此 Table 2 的最终状态：
+
+  | app | baseline | 我们的复测 | 结论 |
+  |---|---:|---:|---|
+  | Atax | 1,638 | 1,646 | ✅ +0.5% |
+  | Gesummv | 1,298 | 1,298 | ✅ 0% |
+  | Gemm | 84,515 | 84,515 | ✅ 0% |
+  | Mvt | 1,639 | 1,638 | ✅ -0.1% |
+  | 3mm | 146,332 | 146,332 | ✅ 0% |
+  | Residualmlp | 514 | 514 | ✅ 0% |
+  | Autoencoder | 4,107 | 4,098 | ✅ -0.2% |
+  | Feedforward | 8,203 | 262,211 | 参考代码同样 262,211（基线不可复现） |
+  | Attention | 274 | **综合失败** | 参考为 131,227（基线不可复现）+ 我方预综合失败待修 |
+
+- 待办（交给后续）：定位 Attention 的预综合失败原因（对比参考 C++ 与我们的差异）。
+
 ## 新记录模板
+
 
 
 
