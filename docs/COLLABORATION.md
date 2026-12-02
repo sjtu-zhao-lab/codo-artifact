@@ -1385,7 +1385,24 @@ A 主导算术语义和独立 reference；B 根据契约修复 onboard HLS 并�
 - **conv unroll 必须资源感知**：全量 unroll 会让 vgg-large 退到 110 ms、zfnet 退到 67.9 ms（DSP 7651/9024 触顶）。现已限制为输出通道 ≤64 的层才 unroll。
 - **zfnet / mobilenet-small** 的 paper 数字建立在 bug 上（fc/classifier 不累加 → HLS 消除），正确代码不可达；已单独记录证据。
 
+### S-A-059 · 2026-12-02 · A / J 方 · vgg-small 最后 20% 的分析与收尾
+
+- vgg-small 在 conv unroll（factor 16）后的关键路径：
+
+  | 节点 | cycles |
+  |---|---:|
+  | node16 | 1,420,725 |
+  | node9 / node8 | 1,383,877 |
+  | node10 | 1,365,445 |
+  | node7 | 1,139,345 |
+
+- 理论下界：9.4M MAC / 16 = 590K cycles；实测 1.42M → **内层循环 II ≈ 2.4**，而不是 1。
+- 原因：资源表显示 DSP 6,027/9,024，日志出现 "Changing DSP latency (root=…) to 3"，乘法器被推断为 3 周期延迟，流水无法压到 II=1。
+- 继续压缩需要：降低单周期并行度（减少 DSP 压力）同时保持 II=1，或改用 LUT 乘法器/更细的流水划分。这超出本轮预算，先收尾。
+- 结论：vgg-small 停在 **7.098 ms（+20.0%）**，其余 7 个模型状态不变。
+
 ## 新记录模板
+
 
 
 ```text
