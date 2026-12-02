@@ -528,7 +528,9 @@ def ParallelizeDot : Pass<"codo-parallelize-dot", "func::FuncOp"> {
 
   let options = [
     Option<"unrollFactor", "unroll-factor", "unsigned", /*default=*/"16",
-           "number of multiply-accumulates issued per cycle">
+           "number of multiply-accumulates issued per cycle">,
+    Option<"convUnrollFactor", "conv-unroll-factor", "unsigned", /*default=*/"8",
+           "number of output channels computed per cycle">
   ];
 }
 

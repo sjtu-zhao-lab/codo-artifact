@@ -2620,6 +2620,32 @@ void ModuleEmitter::emitFunction(func::FuncOp func) {
   // 发射 HLS 接口指令 (如 #pragma HLS INTERFACE)
   emitFunctionDirectives(func, portList);
 
+  // Argument arrays can carry a partition layout; emit those pragmas here since
+  // the interface directive emission above only handles storage mode.
+  for (Value port : portList) {
+    auto memrefType = port.getType().dyn_cast<MemRefType>();
+    if (!memrefType)
+      continue;
+    auto layout = memrefType.getLayout().dyn_cast<PartitionLayoutAttr>();
+    if (!layout)
+      continue;
+    unsigned dim = 1;
+    for (auto [kind, factor] :
+         llvm::zip(layout.getKinds(), layout.getActualFactors(memrefType.getShape()))) {
+      if (factor != 1) {
+        indent();
+        os << "#pragma HLS array_partition variable=";
+        emitValue(port);
+        os << " " << stringifyPartitionKind(kind) << " factor=" << factor;
+        auto directiveDim = dim;
+        if (memrefType.getShape().front() == 1)
+          directiveDim = dim - 1;
+        os << " dim=" << directiveDim << "\n";
+      }
+      ++dim;
+    }
+  }
+
   // 如果有 systolic 属性，添加 scop 标记
   if (func->hasAttr("systolic")) {
     indent();

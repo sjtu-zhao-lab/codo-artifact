@@ -49,6 +49,47 @@ struct ParallelizeDot : public ParallelizeDotBase<ParallelizeDot> {
       if (!loop.hasConstantBounds())
         continue;
       int64_t trip = loop.getConstantUpperBound() - loop.getConstantLowerBound();
+
+      // Convolutions are lowered as a loop over output channels that keeps the
+      // accumulator in a local buffer. Unrolling it gives every unrolled copy
+      // its own accumulator, so several MACs can issue per cycle once the
+      // accumulator buffer is partitioned.
+      if (loop->hasAttrOfType<UnitAttr>("conv_loop") &&
+          !loop->getAttrOfType<IntegerAttr>("codo.unroll") && trip > 1) {
+        unsigned factor = convUnrollFactor;
+        if (factor == 0)
+          factor = 8;
+        if (trip % factor != 0)
+          factor = static_cast<unsigned>(trip);
+        loop->setAttr("codo.unroll",
+                      IntegerAttr::get(IntegerType::get(func.getContext(), 32),
+                                       factor));
+        loop.walk([&](affine::AffineStoreOp store) {
+          Value memory = store.getMemRef();
+          if (!memory.getDefiningOp<BufferOp>())
+            return;
+          auto memoryType = memory.getType().cast<MemRefType>();
+          if (!memoryType.hasStaticShape() || memoryType.getRank() == 0)
+            return;
+          // Partition the dimension that the unrolled loop indexes (the output
+          // channels) and leave the rest alone; partitioning everything would
+          // turn the whole accumulator into registers.
+          SmallVector<unsigned> accFactors(memoryType.getRank(), 1);
+          SmallVector<PartitionKind> accKinds(memoryType.getRank(),
+                                             PartitionKind::NONE);
+          bool any = false;
+          for (unsigned d = 0; d < memoryType.getRank(); ++d)
+            if (memoryType.getShape()[d] == trip) {
+              accFactors[d] = factor;
+              accKinds[d] = PartitionKind::CYCLIC;
+              any = true;
+            }
+          if (any)
+            applyArrayPartition(memory, accFactors, accKinds,
+                                /*updateFuncSignature=*/false);
+        });
+        continue;
+      }
       if (trip < kMinTripCount || trip % unrollFactor != 0)
         continue;
 
