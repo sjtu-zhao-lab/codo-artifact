@@ -663,7 +663,7 @@ public:
     return emitter.emitUnary(op, "log10"), true;
   }
   bool visitOp(arith::NegFOp op) { return emitter.emitUnary(op, "-"), true; }
-  bool visitOp(math::ErfOp op) { return emitter.emitUnary(op, "erf"), true; }
+  bool visitOp(math::ErfOp op) { return emitter.emitUnary(op, "hls::erf"), true; }
 
   /// Float binary expressions.
   bool visitOp(arith::CmpFOp op);
@@ -2396,7 +2396,11 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
         if (loopUses > 1)
           argumentSpansLoops = true;
       }
-      if (!argumentSpansLoops) {
+      bool bodyHasLoops = false;
+      for (Operation &op : func.getBody().front())
+        if (isa<affine::AffineForOp, affine::AffineIfOp>(op))
+          bodyHasLoops = true;
+      if (!argumentSpansLoops && !bodyHasLoops) {
         indent() << "#pragma HLS dataflow\n";
         // An empty line.
         os << "\n";
