@@ -30,6 +30,7 @@ add_mlir_library(MLIRCodoPasses
     Loop/TreeifyReduction.cpp
     Loop/SplitAccumulator.cpp
     Loop/ParallelizeDot.cpp
+    Math/ApproximateGelu.cpp
     Loop/FuseInitIntoReduction.cpp
     Loop/LoopLevelDSE.cpp
     Loop/LoopLevelDSE_v1.cpp

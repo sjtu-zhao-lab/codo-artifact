@@ -539,6 +539,11 @@ def FuseFillCopy : Pass<"codo-fuse-fill-copy", "func::FuncOp"> {
   let constructor = "mlir::codo::createFuseFillCopyPass()";
 }
 
+def ApproximateGelu : Pass<"codo-approximate-gelu", "mlir::ModuleOp"> {
+  let summary = "Replace erf-based GELU with a piecewise-linear approximation";
+  let constructor = "mlir::codo::createApproximateGeluPass()";
+}
+
 def Quantization :
       Pass<"codo-quantization", "func::FuncOp"> {
   let summary = "Quantization";
