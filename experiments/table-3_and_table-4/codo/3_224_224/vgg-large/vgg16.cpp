@@ -19,17 +19,17 @@
 using namespace std;
 
 void main_graph_node0(
-  int8_t v0[1][1000],
-  int8_t v1[1000],
-  int8_t v2[1][1000]
+  ap_int<8> v0[1][1000],
+  ap_int<8> v1[1000],
+  ap_int<8> v2[1][1000]
 ) {	// L10
   #pragma HLS dataflow
 
   for (int v3 = 0; v3 < 1; v3 += 1) {	// L11
     for (int v4 = 0; v4 < 1000; v4 += 1) {	// L12
-      int8_t v5 = v0[0][v4];	// L13
-      int8_t v6 = v1[v4];	// L14
-      int8_t v7 = v5 + v6;	// L15
+      ap_int<8> v5 = v0[0][v4];	// L13
+      ap_int<8> v6 = v1[v4];	// L14
+      ap_int<8> v7 = v5 + v6;	// L15
       v2[v3][v4] = v7;	// L16
     }
   }
@@ -37,1804 +37,1748 @@ void main_graph_node0(
 }
 
 void main_graph_node1(
-  int8_t v8[1][2048],
-  int8_t v9[2048][1000],
-  int8_t v10[1][1000]
+  ap_int<8> v8[1][2048],
+  ap_int<8> v9[2048][1000],
+  ap_int<8> v10[1][1000]
 ) {	// L21
   #pragma HLS dataflow
 
-  int8_t v11[1][1000];	// L23
-  #pragma HLS bind_storage variable=v11 type=ram_t2p impl=bram
-
-  for (int v12 = 0; v12 < 1; v12 += 1) {	// L24
-    for (int v13 = 0; v13 < 1000; v13 += 1) {	// L25
-      v11[v12][v13] = (int8_t)0.000000;	// L26
+  for (int v11 = 0; v11 < 1; v11 += 1) {	// L23
+    for (int v12 = 0; v12 < 1000; v12 += 1) {	// L24
+      v10[v11][v12] = (ap_int<8>)43;	// L25
     }
   }
-  for (int v14 = 0; v14 < 1; v14 += 1) {	// L29
-    for (int v15 = 0; v15 < 1000; v15 += 1) {	// L30
-      for (int v16 = 0; v16 < 2048; v16 += 1) {	// L31
-        int8_t v17 = v8[v14][v16];	// L32
-        int8_t v18 = v9[v16][v15];	// L33
-        int8_t v19 = v11[v14][v15];	// L34
-        int8_t v20 = v17 * v18;	// L35
-        int8_t v21 = v19 + v20;	// L36
-        v10[v14][v15] = v21;	// L37
+  for (int v13 = 0; v13 < 1; v13 += 1) {	// L28
+    for (int v14 = 0; v14 < 1000; v14 += 1) {	// L29
+      for (int v15 = 0; v15 < 2048; v15 += 1) {	// L30
+        ap_int<8> v16 = v8[v13][v15];	// L31
+        ap_int<8> v17 = v9[v15][v14];	// L32
+        ap_int<8> v18 = v10[v13][v14];	// L33
+        ap_int<8> v19 = v16 * v17;	// L34
+        ap_int<8> v20 = v18 + v19;	// L35
+        v10[v13][v14] = v20;	// L36
       }
     }
   }
-  return ;	// L41
+  return ;	// L40
 }
 
 void main_graph_node2(
-  int8_t v22[1][2048],
-  int8_t v23[2048],
-  int8_t v24[1][2048]
-) {	// L43
+  ap_int<8> v21[1][2048],
+  ap_int<8> v22[2048],
+  ap_int<8> v23[1][2048]
+) {	// L42
   #pragma HLS dataflow
 
-  for (int v25 = 0; v25 < 1; v25 += 1) {	// L45
-    for (int v26 = 0; v26 < 2048; v26 += 1) {	// L46
-      int8_t v27 = v22[0][v26];	// L47
-      int8_t v28 = v23[v26];	// L48
-      int8_t v29 = v27 + v28;	// L49
-      bool v30 = v29 > (int8_t)0.000000;	// L50
-      int8_t v31 = v30 ? v29 : (int8_t)0.000000;	// L51
-      v24[v25][v26] = v31;	// L52
+  for (int v24 = 0; v24 < 1; v24 += 1) {	// L44
+    for (int v25 = 0; v25 < 2048; v25 += 1) {	// L45
+      ap_int<8> v26 = v21[0][v25];	// L46
+      ap_int<8> v27 = v22[v25];	// L47
+      ap_int<8> v28 = v26 + v27;	// L48
+      bool v29 = v28 > (ap_int<8>)43;	// L49
+      ap_int<8> v30 = v29 ? v28 : (ap_int<8>)43;	// L50
+      v23[v24][v25] = v30;	// L51
     }
   }
-  return ;	// L55
+  return ;	// L54
 }
 
 void main_graph_node3(
-  int8_t v32[1][2048][1][1],
-  int8_t v33[2048][2048],
-  int8_t v34[1][2048]
-) {	// L57
+  ap_int<8> v31[1][2048][1][1],
+  ap_int<8> v32[2048][2048],
+  ap_int<8> v33[1][2048]
+) {	// L56
   #pragma HLS dataflow
 
-  int8_t v35[1][2048];	// L59
-  #pragma HLS bind_storage variable=v35 type=ram_t2p impl=bram
-
-  for (int v36 = 0; v36 < 1; v36 += 1) {	// L60
-    for (int v37 = 0; v37 < 2048; v37 += 1) {	// L61
-      v35[v36][v37] = (int8_t)0.000000;	// L62
+  for (int v34 = 0; v34 < 1; v34 += 1) {	// L58
+    for (int v35 = 0; v35 < 2048; v35 += 1) {	// L59
+      v33[v34][v35] = (ap_int<8>)43;	// L60
     }
   }
-  for (int v38 = 0; v38 < 1; v38 += 1) {	// L65
-    for (int v39 = 0; v39 < 2048; v39 += 1) {	// L66
-      for (int v40 = 0; v40 < 2048; v40 += 1) {	// L67
-        int8_t v41 = v32[v38][v40][0][0];	// L68
-        int8_t v42 = v33[v40][v39];	// L69
-        int8_t v43 = v35[v38][v39];	// L70
-        int8_t v44 = v41 * v42;	// L71
-        int8_t v45 = v43 + v44;	// L72
-        v34[v38][v39] = v45;	// L73
+  for (int v36 = 0; v36 < 1; v36 += 1) {	// L63
+    for (int v37 = 0; v37 < 2048; v37 += 1) {	// L64
+      for (int v38 = 0; v38 < 2048; v38 += 1) {	// L65
+        ap_int<8> v39 = v31[v36][v38][0][0];	// L66
+        ap_int<8> v40 = v32[v38][v37];	// L67
+        ap_int<8> v41 = v33[v36][v37];	// L68
+        ap_int<8> v42 = v39 * v40;	// L69
+        ap_int<8> v43 = v41 + v42;	// L70
+        v33[v36][v37] = v43;	// L71
       }
     }
   }
-  return ;	// L77
+  return ;	// L75
 }
 
 void main_graph_node4(
-  int8_t v46[1][512][7][7],
-  int8_t v47[2048][512][7][7],
-  int8_t v48[1][2048][1][1]
-) {	// L79
+  ap_int<8> v44[2048][512][7][7],
+  ap_int<8> v45[1][512][7][7],
+  ap_int<8> v46[1][2048][1][1]
+) {	// L77
   #pragma HLS dataflow
 
-  int8_t v49[1][2048][1][1];	// L81
-  #pragma HLS stream variable=v49 depth=10 type=fifo
+  ap_int<8> v47[1][2048][1][1];	// L80
+  #pragma HLS stream variable=v47 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v49 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v47 type=ram_t2p impl=bram
 
-  int8_t v50[1][512][7][7];	// L82
-  #pragma HLS array_partition variable=v50 cyclic factor=7 dim=3
-  #pragma HLS bind_storage variable=v50 type=ram_2p impl=bram
+  ap_int<8> v48[1][512][7][7];	// L81
+  #pragma HLS array_partition variable=v48 cyclic factor=7 dim=3
+  #pragma HLS bind_storage variable=v48 type=ram_2p impl=bram
 
-  int8_t v51[1][512][7][7];	// L83
-  #pragma HLS array_partition variable=v51 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v51 cyclic factor=7 dim=3
-  #pragma HLS array_partition variable=v51 cyclic factor=7 dim=4
-  #pragma HLS bind_storage variable=v51 type=ram_2p impl=lutram
+  ap_int<8> v49[1][512][7][7];	// L82
+  #pragma HLS array_partition variable=v49 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v49 cyclic factor=7 dim=3
+  #pragma HLS array_partition variable=v49 cyclic factor=7 dim=4
+  #pragma HLS bind_storage variable=v49 type=ram_2p impl=lutram
 
-  for (int v52 = 0; v52 < 1; v52 += 1) {	// L84
-    for (int v53 = 0; v53 < 7; v53 += 1) {	// L85
-      for (int v54 = 0; v54 < 7; v54 += 1) {	// L86
-        for (int v55 = 0; v55 < 512; v55 += 1) {	// L87
-          int8_t v56 = v50[v52][v55][1][v54];	// L88
-          v50[v52][v55][0][v54] = v56;	// L89
-          int8_t v57 = v50[v52][v55][2][v54];	// L90
-          v50[v52][v55][1][v54] = v57;	// L91
-          int8_t v58 = v50[v52][v55][3][v54];	// L92
-          v50[v52][v55][2][v54] = v58;	// L93
-          int8_t v59 = v50[v52][v55][4][v54];	// L94
-          v50[v52][v55][3][v54] = v59;	// L95
-          int8_t v60 = v50[v52][v55][5][v54];	// L96
-          v50[v52][v55][4][v54] = v60;	// L97
-          int8_t v61 = v50[v52][v55][6][v54];	// L98
-          v50[v52][v55][5][v54] = v61;	// L99
-          int8_t v62 = v46[v52][v55][v53][v54];	// L100
-          v50[v52][v55][6][v54] = v62;	// L101
+  for (int v50 = 0; v50 < 1; v50 += 1) {	// L83
+    for (int v51 = 0; v51 < 7; v51 += 1) {	// L84
+      for (int v52 = 0; v52 < 7; v52 += 1) {	// L85
+        for (int v53 = 0; v53 < 512; v53 += 1) {	// L86
+          ap_int<8> v54 = v48[v50][v53][1][v52];	// L87
+          v48[v50][v53][0][v52] = v54;	// L88
+          ap_int<8> v55 = v48[v50][v53][2][v52];	// L89
+          v48[v50][v53][1][v52] = v55;	// L90
+          ap_int<8> v56 = v48[v50][v53][3][v52];	// L91
+          v48[v50][v53][2][v52] = v56;	// L92
+          ap_int<8> v57 = v48[v50][v53][4][v52];	// L93
+          v48[v50][v53][3][v52] = v57;	// L94
+          ap_int<8> v58 = v48[v50][v53][5][v52];	// L95
+          v48[v50][v53][4][v52] = v58;	// L96
+          ap_int<8> v59 = v48[v50][v53][6][v52];	// L97
+          v48[v50][v53][5][v52] = v59;	// L98
+          ap_int<8> v60 = v45[v50][v53][v51][v52];	// L99
+          v48[v50][v53][6][v52] = v60;	// L100
         }
-        if ((v53 - 6) >= 0) {	// L103
-          for (int v63 = 0; v63 < 512; v63 += 1) {	// L104
-            for (int v64 = 0; v64 < 7; v64 += 1) {	// L105
-              int8_t v65 = v51[v52][v63][v64][1];	// L106
-              v51[v52][v63][v64][0] = v65;	// L107
-              int8_t v66 = v51[v52][v63][v64][2];	// L108
-              v51[v52][v63][v64][1] = v66;	// L109
-              int8_t v67 = v51[v52][v63][v64][3];	// L110
-              v51[v52][v63][v64][2] = v67;	// L111
-              int8_t v68 = v51[v52][v63][v64][4];	// L112
-              v51[v52][v63][v64][3] = v68;	// L113
-              int8_t v69 = v51[v52][v63][v64][5];	// L114
-              v51[v52][v63][v64][4] = v69;	// L115
-              int8_t v70 = v51[v52][v63][v64][6];	// L116
-              v51[v52][v63][v64][5] = v70;	// L117
-              int8_t v71 = v50[v52][v63][v64][v54];	// L118
-              v51[v52][v63][v64][6] = v71;	// L119
+        if ((v51 - 6) >= 0) {	// L102
+          for (int v61 = 0; v61 < 512; v61 += 1) {	// L103
+            for (int v62 = 0; v62 < 7; v62 += 1) {	// L104
+              ap_int<8> v63 = v49[v50][v61][v62][1];	// L105
+              v49[v50][v61][v62][0] = v63;	// L106
+              ap_int<8> v64 = v49[v50][v61][v62][2];	// L107
+              v49[v50][v61][v62][1] = v64;	// L108
+              ap_int<8> v65 = v49[v50][v61][v62][3];	// L109
+              v49[v50][v61][v62][2] = v65;	// L110
+              ap_int<8> v66 = v49[v50][v61][v62][4];	// L111
+              v49[v50][v61][v62][3] = v66;	// L112
+              ap_int<8> v67 = v49[v50][v61][v62][5];	// L113
+              v49[v50][v61][v62][4] = v67;	// L114
+              ap_int<8> v68 = v49[v50][v61][v62][6];	// L115
+              v49[v50][v61][v62][5] = v68;	// L116
+              ap_int<8> v69 = v48[v50][v61][v62][v52];	// L117
+              v49[v50][v61][v62][6] = v69;	// L118
             }
           }
-          if ((v54 - 6) >= 0) {	// L122
-            int8_t v72[2048];	// L123
-            #pragma HLS bind_storage variable=v72 type=ram_2p impl=bram
+          if ((v52 - 6) >= 0) {	// L121
+            ap_int<8> v70[2048];	// L122
+            #pragma HLS bind_storage variable=v70 type=ram_2p impl=bram
 
-            for (int v73 = 0; v73 < 2048; v73 += 1) {	// L124
-              v72[v73] = (int8_t)0.000000;	// L125
-              for (int v74 = 0; v74 < 64; v74 += 1) {	// L126
+            for (int v71 = 0; v71 < 2048; v71 += 1) {	// L123
+              v70[v71] = (ap_int<8>)0;	// L124
+              for (int v72 = 0; v72 < 64; v72 += 1) {	// L125
                 #pragma HLS pipeline II=1
-                for (int v75 = 0; v75 < 8; v75 += 1) {	// L127
-                  for (int v76 = 0; v76 < 7; v76 += 1) {	// L128
-                    for (int v77 = 0; v77 < 7; v77 += 1) {	// L129
-                      int8_t v78 = v51[v52][(v75 + (v74 * 8))][v76][v77];	// L130
-                      int8_t v79 = v47[v73][(v75 + (v74 * 8))][v76][v77];	// L131
-                      int8_t v80 = v78 * v79;	// L132
-                      int8_t v81 = v72[v73];	// L133
-                      int8_t v82 = v81 + v80;	// L134
-                      v72[v73] = v82;	// L135
+                for (int v73 = 0; v73 < 8; v73 += 1) {	// L126
+                  for (int v74 = 0; v74 < 7; v74 += 1) {	// L127
+                    for (int v75 = 0; v75 < 7; v75 += 1) {	// L128
+                      ap_int<8> v76 = v49[v50][(v73 + (v72 * 8))][v74][v75];	// L129
+                      ap_int<8> v77 = v44[v71][(v73 + (v72 * 8))][v74][v75];	// L130
+                      ap_int<8> v78 = v76 * v77;	// L131
+                      ap_int<8> v79 = v70[v71];	// L132
+                      ap_int<8> v80 = v79 + v78;	// L133
+                      v70[v71] = v80;	// L134
                     }
                   }
                 }
               }
-              int8_t v83 = v72[v73];	// L140
-              v49[v52][v73][(v53 - 6)][(v54 - 6)] = v83;	// L141
+              ap_int<8> v81 = v70[v71];	// L139
+              v47[v50][v71][(v51 - 6)][(v52 - 6)] = v81;	// L140
             }
           }
         }
       }
     }
   }
-  for (int v84 = 0; v84 < 1; v84 += 1) {	// L148
-    for (int v85 = 0; v85 < 1; v85 += 1) {	// L149
-      for (int v86 = 0; v86 < 1; v86 += 1) {	// L150
-        for (int v87 = 0; v87 < 2048; v87 += 1) {	// L151
-          int8_t v88 = v49[0][v87][0][0];	// L152
-          bool v89 = v88 > (int8_t)0.000000;	// L153
-          int8_t v90 = v89 ? v88 : (int8_t)0.000000;	// L154
-          v48[v84][v87][v85][v86] = v90;	// L155
+  for (int v82 = 0; v82 < 1; v82 += 1) {	// L147
+    for (int v83 = 0; v83 < 1; v83 += 1) {	// L148
+      for (int v84 = 0; v84 < 1; v84 += 1) {	// L149
+        for (int v85 = 0; v85 < 2048; v85 += 1) {	// L150
+          ap_int<8> v86 = v47[0][v85][0][0];	// L151
+          bool v87 = v86 > (ap_int<8>)43;	// L152
+          ap_int<8> v88 = v87 ? v86 : (ap_int<8>)43;	// L153
+          v46[v82][v85][v83][v84] = v88;	// L154
         }
       }
     }
   }
-  return ;	// L160
+  return ;	// L159
 }
 
 void main_graph_node5(
-  int8_t v91[1][512][14][14],
-  int8_t v92[1][512][7][7]
-) {	// L162
+  ap_int<8> v89[1][512][14][14],
+  ap_int<8> v90[1][512][7][7]
+) {	// L161
   #pragma HLS dataflow
 
-  int8_t v93;	// L165
-  v93 = (int8_t)-INFINITY;	// L166
-  int8_t v94[1][512][14][14];	// L167
-  #pragma HLS bind_storage variable=v94 type=ram_2p impl=bram
-
-  for (int v95 = 0; v95 < 1; v95 += 1) {	// L168
-    for (int v96 = 0; v96 < 14; v96 += 1) {	// L169
-      for (int v97 = 0; v97 < 14; v97 += 1) {	// L170
-        for (int v98 = 0; v98 < 512; v98 += 1) {	// L171
-          int8_t v99 = v91[v95][v98][v96][v97];	// L172
-          v94[v95][v98][v96][v97] = v99;	// L173
+  for (int v91 = 0; v91 < 1; v91 += 1) {	// L163
+    for (int v92 = 0; v92 < 7; v92 += 1) {	// L164
+      for (int v93 = 0; v93 < 7; v93 += 1) {	// L165
+        for (int v94 = 0; v94 < 512; v94 += 1) {	// L166
+          v90[v91][v94][v92][v93] = (ap_int<8>)43;	// L167
         }
       }
     }
   }
-  for (int v100 = 0; v100 < 1; v100 += 1) {	// L178
-    for (int v101 = 0; v101 < 7; v101 += 1) {	// L179
-      for (int v102 = 0; v102 < 7; v102 += 1) {	// L180
-        for (int v103 = 0; v103 < 512; v103 += 1) {	// L181
-          int8_t v104;	// L182
-          v104 = (int8_t)0.000000;	// L183
-          for (int v105 = 0; v105 < 2; v105 += 1) {	// L184
-            for (int v106 = 0; v106 < 2; v106 += 1) {	// L185
-              int8_t v107 = v94[v100][v103][((v101 * 2) + v105)][((v102 * 2) + v106)];	// L186
-              int8_t v108 = v93;	// L187
-              int8_t v109 = max(v108, v107);	// L188
-              v104 = v109;	// L189
+  for (int v95 = 0; v95 < 1; v95 += 1) {	// L172
+    for (int v96 = 0; v96 < 7; v96 += 1) {	// L173
+      for (int v97 = 0; v97 < 2; v97 += 1) {	// L174
+        for (int v98 = 0; v98 < 7; v98 += 1) {	// L175
+          for (int v99 = 0; v99 < 2; v99 += 1) {	// L176
+            for (int v100 = 0; v100 < 512; v100 += 1) {	// L177
+              ap_int<8> v101 = v89[v95][v100][((v96 * 2) + v97)][((v98 * 2) + v99)];	// L178
+              ap_int<8> v102 = v90[v95][v100][v96][v98];	// L179
+              ap_int<8> v103 = max(v102, v101);	// L180
+              v90[v95][v100][v96][v98] = v103;	// L181
             }
           }
-          int8_t v110 = v104;	// L192
-          v92[v100][v103][v101][v102] = v110;	// L193
         }
       }
     }
   }
-  return ;	// L198
+  return ;	// L188
 }
 
 void main_graph_node6(
-  int8_t v111[512][512][3][3],
-  int8_t v112[1][512][14][14],
-  int8_t v113[1][512][14][14]
-) {	// L200
+  ap_int<8> v104[1][512][14][14],
+  ap_int<8> v105[512][512][3][3],
+  ap_int<8> v106[1][512][14][14]
+) {	// L190
   #pragma HLS dataflow
 
-  int8_t v114[1][512][16][16];	// L202
-  #pragma HLS stream variable=v114 depth=10 type=fifo
+  ap_int<8> v107[1][512][16][16];	// L193
+  #pragma HLS stream variable=v107 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v114 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v107 type=ram_t2p impl=bram
 
-  for (int v115 = 0; v115 < 1; v115 += 1) {	// L203
-    for (int v116 = 0; v116 < 16; v116 += 1) {	// L204
-      for (int v117 = 0; v117 < 16; v117 += 1) {	// L205
-        for (int v118 = 0; v118 < 512; v118 += 1) {	// L206
-          int8_t v119;	// L207
-          v119 = (int8_t)0.000000;	// L208
-          if (((-v116) + 13) >= 0 && ((-v117) + 13) >= 0) {	// L209
-            int8_t v120 = v112[v115][v118][v116][v117];	// L210
-            v119 = v120;	// L211
+  for (int v108 = 0; v108 < 1; v108 += 1) {	// L194
+    for (int v109 = 0; v109 < 16; v109 += 1) {	// L195
+      for (int v110 = 0; v110 < 16; v110 += 1) {	// L196
+        for (int v111 = 0; v111 < 512; v111 += 1) {	// L197
+          ap_int<8> v112;	// L198
+          v112 = (ap_int<8>)43;	// L199
+          if (((-v109) + 13) >= 0 && ((-v110) + 13) >= 0) {	// L200
+            ap_int<8> v113 = v104[v108][v111][v109][v110];	// L201
+            v112 = v113;	// L202
           }
-          int8_t v121 = v119;	// L213
-          v114[v115][v118][v116][v117] = v121;	// L214
+          ap_int<8> v114 = v112;	// L204
+          v107[v108][v111][v109][v110] = v114;	// L205
         }
       }
     }
   }
-  int8_t v122[1][512][14][14];	// L219
-  #pragma HLS stream variable=v122 depth=10 type=fifo
+  ap_int<8> v115[1][512][14][14];	// L210
+  #pragma HLS stream variable=v115 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v122 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v115 type=ram_t2p impl=bram
 
-  int8_t v123[1][512][3][16];	// L220
-  #pragma HLS array_partition variable=v123 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v123 type=ram_2p impl=bram
+  ap_int<8> v116[1][512][3][16];	// L211
+  #pragma HLS array_partition variable=v116 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v116 type=ram_2p impl=bram
 
-  int8_t v124[1][512][3][3];	// L221
-  #pragma HLS array_partition variable=v124 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v124 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v124 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v124 type=ram_2p impl=lutram
+  ap_int<8> v117[1][512][3][3];	// L212
+  #pragma HLS array_partition variable=v117 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v117 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v117 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v117 type=ram_2p impl=lutram
 
-  for (int v125 = 0; v125 < 1; v125 += 1) {	// L222
-    for (int v126 = 0; v126 < 16; v126 += 1) {	// L223
-      for (int v127 = 0; v127 < 16; v127 += 1) {	// L224
-        for (int v128 = 0; v128 < 512; v128 += 1) {	// L225
-          int8_t v129 = v123[v125][v128][1][v127];	// L226
-          v123[v125][v128][0][v127] = v129;	// L227
-          int8_t v130 = v123[v125][v128][2][v127];	// L228
-          v123[v125][v128][1][v127] = v130;	// L229
-          int8_t v131 = v114[v125][v128][v126][v127];	// L230
-          v123[v125][v128][2][v127] = v131;	// L231
+  for (int v118 = 0; v118 < 1; v118 += 1) {	// L213
+    for (int v119 = 0; v119 < 16; v119 += 1) {	// L214
+      for (int v120 = 0; v120 < 16; v120 += 1) {	// L215
+        for (int v121 = 0; v121 < 512; v121 += 1) {	// L216
+          ap_int<8> v122 = v116[v118][v121][1][v120];	// L217
+          v116[v118][v121][0][v120] = v122;	// L218
+          ap_int<8> v123 = v116[v118][v121][2][v120];	// L219
+          v116[v118][v121][1][v120] = v123;	// L220
+          ap_int<8> v124 = v107[v118][v121][v119][v120];	// L221
+          v116[v118][v121][2][v120] = v124;	// L222
         }
-        if ((v126 - 2) >= 0) {	// L233
-          for (int v132 = 0; v132 < 512; v132 += 1) {	// L234
-            for (int v133 = 0; v133 < 3; v133 += 1) {	// L235
-              int8_t v134 = v124[v125][v132][v133][1];	// L236
-              v124[v125][v132][v133][0] = v134;	// L237
-              int8_t v135 = v124[v125][v132][v133][2];	// L238
-              v124[v125][v132][v133][1] = v135;	// L239
-              int8_t v136 = v123[v125][v132][v133][v127];	// L240
-              v124[v125][v132][v133][2] = v136;	// L241
+        if ((v119 - 2) >= 0) {	// L224
+          for (int v125 = 0; v125 < 512; v125 += 1) {	// L225
+            for (int v126 = 0; v126 < 3; v126 += 1) {	// L226
+              ap_int<8> v127 = v117[v118][v125][v126][1];	// L227
+              v117[v118][v125][v126][0] = v127;	// L228
+              ap_int<8> v128 = v117[v118][v125][v126][2];	// L229
+              v117[v118][v125][v126][1] = v128;	// L230
+              ap_int<8> v129 = v116[v118][v125][v126][v120];	// L231
+              v117[v118][v125][v126][2] = v129;	// L232
             }
           }
-          if ((v127 - 2) >= 0) {	// L244
-            int8_t v137[512];	// L245
-            #pragma HLS bind_storage variable=v137 type=ram_2p impl=bram
+          if ((v120 - 2) >= 0) {	// L235
+            ap_int<8> v130[512];	// L236
+            #pragma HLS bind_storage variable=v130 type=ram_2p impl=bram
 
-            for (int v138 = 0; v138 < 512; v138 += 1) {	// L246
-              v137[v138] = (int8_t)0.000000;	// L247
-              for (int v139 = 0; v139 < 32; v139 += 1) {	// L248
+            for (int v131 = 0; v131 < 512; v131 += 1) {	// L237
+              v130[v131] = (ap_int<8>)0;	// L238
+              for (int v132 = 0; v132 < 32; v132 += 1) {	// L239
                 #pragma HLS pipeline II=1
-                for (int v140 = 0; v140 < 16; v140 += 1) {	// L249
-                  for (int v141 = 0; v141 < 3; v141 += 1) {	// L250
-                    for (int v142 = 0; v142 < 3; v142 += 1) {	// L251
-                      int8_t v143 = v124[v125][(v140 + (v139 * 16))][v141][v142];	// L252
-                      int8_t v144 = v111[v138][(v140 + (v139 * 16))][v141][v142];	// L253
-                      int8_t v145 = v143 * v144;	// L254
-                      int8_t v146 = v137[v138];	// L255
-                      int8_t v147 = v146 + v145;	// L256
-                      v137[v138] = v147;	// L257
+                for (int v133 = 0; v133 < 16; v133 += 1) {	// L240
+                  for (int v134 = 0; v134 < 3; v134 += 1) {	// L241
+                    for (int v135 = 0; v135 < 3; v135 += 1) {	// L242
+                      ap_int<8> v136 = v117[v118][(v133 + (v132 * 16))][v134][v135];	// L243
+                      ap_int<8> v137 = v105[v131][(v133 + (v132 * 16))][v134][v135];	// L244
+                      ap_int<8> v138 = v136 * v137;	// L245
+                      ap_int<8> v139 = v130[v131];	// L246
+                      ap_int<8> v140 = v139 + v138;	// L247
+                      v130[v131] = v140;	// L248
                     }
                   }
                 }
               }
-              int8_t v148 = v137[v138];	// L262
-              v122[v125][v138][(v126 - 2)][(v127 - 2)] = v148;	// L263
+              ap_int<8> v141 = v130[v131];	// L253
+              v115[v118][v131][(v119 - 2)][(v120 - 2)] = v141;	// L254
             }
           }
         }
       }
     }
   }
-  for (int v149 = 0; v149 < 1; v149 += 1) {	// L270
-    for (int v150 = 0; v150 < 14; v150 += 1) {	// L271
-      for (int v151 = 0; v151 < 14; v151 += 1) {	// L272
-        for (int v152 = 0; v152 < 512; v152 += 1) {	// L273
-          int8_t v153 = v122[0][v152][v150][v151];	// L274
-          bool v154 = v153 > (int8_t)0.000000;	// L275
-          int8_t v155 = v154 ? v153 : (int8_t)0.000000;	// L276
-          v113[v149][v152][v150][v151] = v155;	// L277
+  for (int v142 = 0; v142 < 1; v142 += 1) {	// L261
+    for (int v143 = 0; v143 < 14; v143 += 1) {	// L262
+      for (int v144 = 0; v144 < 14; v144 += 1) {	// L263
+        for (int v145 = 0; v145 < 512; v145 += 1) {	// L264
+          ap_int<8> v146 = v115[0][v145][v143][v144];	// L265
+          bool v147 = v146 > (ap_int<8>)43;	// L266
+          ap_int<8> v148 = v147 ? v146 : (ap_int<8>)43;	// L267
+          v106[v142][v145][v143][v144] = v148;	// L268
         }
       }
     }
   }
-  return ;	// L282
+  return ;	// L273
 }
 
 void main_graph_node7(
-  int8_t v156[1][512][14][14],
-  int8_t v157[512][512][3][3],
-  int8_t v158[1][512][14][14]
-) {	// L284
+  ap_int<8> v149[512][512][3][3],
+  ap_int<8> v150[1][512][14][14],
+  ap_int<8> v151[1][512][14][14]
+) {	// L275
   #pragma HLS dataflow
 
-  int8_t v159[1][512][16][16];	// L286
-  #pragma HLS stream variable=v159 depth=10 type=fifo
+  ap_int<8> v152[1][512][16][16];	// L278
+  #pragma HLS stream variable=v152 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v159 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v152 type=ram_t2p impl=bram
 
-  for (int v160 = 0; v160 < 1; v160 += 1) {	// L287
-    for (int v161 = 0; v161 < 16; v161 += 1) {	// L288
-      for (int v162 = 0; v162 < 16; v162 += 1) {	// L289
-        for (int v163 = 0; v163 < 512; v163 += 1) {	// L290
-          int8_t v164;	// L291
-          v164 = (int8_t)0.000000;	// L292
-          if (((-v161) + 13) >= 0 && ((-v162) + 13) >= 0) {	// L293
-            int8_t v165 = v156[v160][v163][v161][v162];	// L294
-            v164 = v165;	// L295
+  for (int v153 = 0; v153 < 1; v153 += 1) {	// L279
+    for (int v154 = 0; v154 < 16; v154 += 1) {	// L280
+      for (int v155 = 0; v155 < 16; v155 += 1) {	// L281
+        for (int v156 = 0; v156 < 512; v156 += 1) {	// L282
+          ap_int<8> v157;	// L283
+          v157 = (ap_int<8>)43;	// L284
+          if (((-v154) + 13) >= 0 && ((-v155) + 13) >= 0) {	// L285
+            ap_int<8> v158 = v150[v153][v156][v154][v155];	// L286
+            v157 = v158;	// L287
           }
-          int8_t v166 = v164;	// L297
-          v159[v160][v163][v161][v162] = v166;	// L298
+          ap_int<8> v159 = v157;	// L289
+          v152[v153][v156][v154][v155] = v159;	// L290
         }
       }
     }
   }
-  int8_t v167[1][512][14][14];	// L303
-  #pragma HLS stream variable=v167 depth=10 type=fifo
+  ap_int<8> v160[1][512][14][14];	// L295
+  #pragma HLS stream variable=v160 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v167 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v160 type=ram_t2p impl=bram
 
-  int8_t v168[1][512][3][16];	// L304
-  #pragma HLS array_partition variable=v168 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v168 type=ram_2p impl=bram
+  ap_int<8> v161[1][512][3][16];	// L296
+  #pragma HLS array_partition variable=v161 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v161 type=ram_2p impl=bram
 
-  int8_t v169[1][512][3][3];	// L305
-  #pragma HLS array_partition variable=v169 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v169 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v169 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v169 type=ram_2p impl=lutram
+  ap_int<8> v162[1][512][3][3];	// L297
+  #pragma HLS array_partition variable=v162 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v162 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v162 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v162 type=ram_2p impl=lutram
 
-  for (int v170 = 0; v170 < 1; v170 += 1) {	// L306
-    for (int v171 = 0; v171 < 16; v171 += 1) {	// L307
-      for (int v172 = 0; v172 < 16; v172 += 1) {	// L308
-        for (int v173 = 0; v173 < 512; v173 += 1) {	// L309
-          int8_t v174 = v168[v170][v173][1][v172];	// L310
-          v168[v170][v173][0][v172] = v174;	// L311
-          int8_t v175 = v168[v170][v173][2][v172];	// L312
-          v168[v170][v173][1][v172] = v175;	// L313
-          int8_t v176 = v159[v170][v173][v171][v172];	// L314
-          v168[v170][v173][2][v172] = v176;	// L315
+  for (int v163 = 0; v163 < 1; v163 += 1) {	// L298
+    for (int v164 = 0; v164 < 16; v164 += 1) {	// L299
+      for (int v165 = 0; v165 < 16; v165 += 1) {	// L300
+        for (int v166 = 0; v166 < 512; v166 += 1) {	// L301
+          ap_int<8> v167 = v161[v163][v166][1][v165];	// L302
+          v161[v163][v166][0][v165] = v167;	// L303
+          ap_int<8> v168 = v161[v163][v166][2][v165];	// L304
+          v161[v163][v166][1][v165] = v168;	// L305
+          ap_int<8> v169 = v152[v163][v166][v164][v165];	// L306
+          v161[v163][v166][2][v165] = v169;	// L307
         }
-        if ((v171 - 2) >= 0) {	// L317
-          for (int v177 = 0; v177 < 512; v177 += 1) {	// L318
-            for (int v178 = 0; v178 < 3; v178 += 1) {	// L319
-              int8_t v179 = v169[v170][v177][v178][1];	// L320
-              v169[v170][v177][v178][0] = v179;	// L321
-              int8_t v180 = v169[v170][v177][v178][2];	// L322
-              v169[v170][v177][v178][1] = v180;	// L323
-              int8_t v181 = v168[v170][v177][v178][v172];	// L324
-              v169[v170][v177][v178][2] = v181;	// L325
+        if ((v164 - 2) >= 0) {	// L309
+          for (int v170 = 0; v170 < 512; v170 += 1) {	// L310
+            for (int v171 = 0; v171 < 3; v171 += 1) {	// L311
+              ap_int<8> v172 = v162[v163][v170][v171][1];	// L312
+              v162[v163][v170][v171][0] = v172;	// L313
+              ap_int<8> v173 = v162[v163][v170][v171][2];	// L314
+              v162[v163][v170][v171][1] = v173;	// L315
+              ap_int<8> v174 = v161[v163][v170][v171][v165];	// L316
+              v162[v163][v170][v171][2] = v174;	// L317
             }
           }
-          if ((v172 - 2) >= 0) {	// L328
-            int8_t v182[512];	// L329
-            #pragma HLS bind_storage variable=v182 type=ram_2p impl=bram
+          if ((v165 - 2) >= 0) {	// L320
+            ap_int<8> v175[512];	// L321
+            #pragma HLS bind_storage variable=v175 type=ram_2p impl=bram
 
-            for (int v183 = 0; v183 < 512; v183 += 1) {	// L330
-              v182[v183] = (int8_t)0.000000;	// L331
-              for (int v184 = 0; v184 < 32; v184 += 1) {	// L332
+            for (int v176 = 0; v176 < 512; v176 += 1) {	// L322
+              v175[v176] = (ap_int<8>)0;	// L323
+              for (int v177 = 0; v177 < 32; v177 += 1) {	// L324
                 #pragma HLS pipeline II=1
-                for (int v185 = 0; v185 < 16; v185 += 1) {	// L333
-                  for (int v186 = 0; v186 < 3; v186 += 1) {	// L334
-                    for (int v187 = 0; v187 < 3; v187 += 1) {	// L335
-                      int8_t v188 = v169[v170][(v185 + (v184 * 16))][v186][v187];	// L336
-                      int8_t v189 = v157[v183][(v185 + (v184 * 16))][v186][v187];	// L337
-                      int8_t v190 = v188 * v189;	// L338
-                      int8_t v191 = v182[v183];	// L339
-                      int8_t v192 = v191 + v190;	// L340
-                      v182[v183] = v192;	// L341
+                for (int v178 = 0; v178 < 16; v178 += 1) {	// L325
+                  for (int v179 = 0; v179 < 3; v179 += 1) {	// L326
+                    for (int v180 = 0; v180 < 3; v180 += 1) {	// L327
+                      ap_int<8> v181 = v162[v163][(v178 + (v177 * 16))][v179][v180];	// L328
+                      ap_int<8> v182 = v149[v176][(v178 + (v177 * 16))][v179][v180];	// L329
+                      ap_int<8> v183 = v181 * v182;	// L330
+                      ap_int<8> v184 = v175[v176];	// L331
+                      ap_int<8> v185 = v184 + v183;	// L332
+                      v175[v176] = v185;	// L333
                     }
                   }
                 }
               }
-              int8_t v193 = v182[v183];	// L346
-              v167[v170][v183][(v171 - 2)][(v172 - 2)] = v193;	// L347
+              ap_int<8> v186 = v175[v176];	// L338
+              v160[v163][v176][(v164 - 2)][(v165 - 2)] = v186;	// L339
             }
           }
         }
       }
     }
   }
-  for (int v194 = 0; v194 < 1; v194 += 1) {	// L354
-    for (int v195 = 0; v195 < 14; v195 += 1) {	// L355
-      for (int v196 = 0; v196 < 14; v196 += 1) {	// L356
-        for (int v197 = 0; v197 < 512; v197 += 1) {	// L357
-          int8_t v198 = v167[0][v197][v195][v196];	// L358
-          bool v199 = v198 > (int8_t)0.000000;	// L359
-          int8_t v200 = v199 ? v198 : (int8_t)0.000000;	// L360
-          v158[v194][v197][v195][v196] = v200;	// L361
+  for (int v187 = 0; v187 < 1; v187 += 1) {	// L346
+    for (int v188 = 0; v188 < 14; v188 += 1) {	// L347
+      for (int v189 = 0; v189 < 14; v189 += 1) {	// L348
+        for (int v190 = 0; v190 < 512; v190 += 1) {	// L349
+          ap_int<8> v191 = v160[0][v190][v188][v189];	// L350
+          bool v192 = v191 > (ap_int<8>)43;	// L351
+          ap_int<8> v193 = v192 ? v191 : (ap_int<8>)43;	// L352
+          v151[v187][v190][v188][v189] = v193;	// L353
         }
       }
     }
   }
-  return ;	// L366
+  return ;	// L358
 }
 
 void main_graph_node8(
-  int8_t v201[1][256][14][14],
-  int8_t v202[512][256][3][3],
-  int8_t v203[1][512][14][14]
-) {	// L368
+  ap_int<8> v194[1][256][14][14],
+  ap_int<8> v195[512][256][3][3],
+  ap_int<8> v196[1][512][14][14]
+) {	// L360
   #pragma HLS dataflow
 
-  int8_t v204[1][256][16][16];	// L370
-  #pragma HLS stream variable=v204 depth=10 type=fifo
+  ap_int<8> v197[1][256][16][16];	// L363
+  #pragma HLS stream variable=v197 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v204 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v197 type=ram_t2p impl=bram
 
-  for (int v205 = 0; v205 < 1; v205 += 1) {	// L371
-    for (int v206 = 0; v206 < 16; v206 += 1) {	// L372
-      for (int v207 = 0; v207 < 16; v207 += 1) {	// L373
-        for (int v208 = 0; v208 < 256; v208 += 1) {	// L374
-          int8_t v209;	// L375
-          v209 = (int8_t)0.000000;	// L376
-          if (((-v206) + 13) >= 0 && ((-v207) + 13) >= 0) {	// L377
-            int8_t v210 = v201[v205][v208][v206][v207];	// L378
-            v209 = v210;	// L379
+  for (int v198 = 0; v198 < 1; v198 += 1) {	// L364
+    for (int v199 = 0; v199 < 16; v199 += 1) {	// L365
+      for (int v200 = 0; v200 < 16; v200 += 1) {	// L366
+        for (int v201 = 0; v201 < 256; v201 += 1) {	// L367
+          ap_int<8> v202;	// L368
+          v202 = (ap_int<8>)43;	// L369
+          if (((-v199) + 13) >= 0 && ((-v200) + 13) >= 0) {	// L370
+            ap_int<8> v203 = v194[v198][v201][v199][v200];	// L371
+            v202 = v203;	// L372
           }
-          int8_t v211 = v209;	// L381
-          v204[v205][v208][v206][v207] = v211;	// L382
+          ap_int<8> v204 = v202;	// L374
+          v197[v198][v201][v199][v200] = v204;	// L375
         }
       }
     }
   }
-  int8_t v212[1][512][14][14];	// L387
-  #pragma HLS stream variable=v212 depth=10 type=fifo
+  ap_int<8> v205[1][512][14][14];	// L380
+  #pragma HLS stream variable=v205 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v212 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v205 type=ram_t2p impl=bram
 
-  int8_t v213[1][256][3][16];	// L388
-  #pragma HLS array_partition variable=v213 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v213 type=ram_2p impl=bram
+  ap_int<8> v206[1][256][3][16];	// L381
+  #pragma HLS array_partition variable=v206 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v206 type=ram_2p impl=bram
 
-  int8_t v214[1][256][3][3];	// L389
-  #pragma HLS array_partition variable=v214 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v214 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v214 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v214 type=ram_2p impl=lutram
+  ap_int<8> v207[1][256][3][3];	// L382
+  #pragma HLS array_partition variable=v207 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v207 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v207 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v207 type=ram_2p impl=lutram
 
-  for (int v215 = 0; v215 < 1; v215 += 1) {	// L390
-    for (int v216 = 0; v216 < 16; v216 += 1) {	// L391
-      for (int v217 = 0; v217 < 16; v217 += 1) {	// L392
-        for (int v218 = 0; v218 < 256; v218 += 1) {	// L393
-          int8_t v219 = v213[v215][v218][1][v217];	// L394
-          v213[v215][v218][0][v217] = v219;	// L395
-          int8_t v220 = v213[v215][v218][2][v217];	// L396
-          v213[v215][v218][1][v217] = v220;	// L397
-          int8_t v221 = v204[v215][v218][v216][v217];	// L398
-          v213[v215][v218][2][v217] = v221;	// L399
+  for (int v208 = 0; v208 < 1; v208 += 1) {	// L383
+    for (int v209 = 0; v209 < 16; v209 += 1) {	// L384
+      for (int v210 = 0; v210 < 16; v210 += 1) {	// L385
+        for (int v211 = 0; v211 < 256; v211 += 1) {	// L386
+          ap_int<8> v212 = v206[v208][v211][1][v210];	// L387
+          v206[v208][v211][0][v210] = v212;	// L388
+          ap_int<8> v213 = v206[v208][v211][2][v210];	// L389
+          v206[v208][v211][1][v210] = v213;	// L390
+          ap_int<8> v214 = v197[v208][v211][v209][v210];	// L391
+          v206[v208][v211][2][v210] = v214;	// L392
         }
-        if ((v216 - 2) >= 0) {	// L401
-          for (int v222 = 0; v222 < 256; v222 += 1) {	// L402
-            for (int v223 = 0; v223 < 3; v223 += 1) {	// L403
-              int8_t v224 = v214[v215][v222][v223][1];	// L404
-              v214[v215][v222][v223][0] = v224;	// L405
-              int8_t v225 = v214[v215][v222][v223][2];	// L406
-              v214[v215][v222][v223][1] = v225;	// L407
-              int8_t v226 = v213[v215][v222][v223][v217];	// L408
-              v214[v215][v222][v223][2] = v226;	// L409
+        if ((v209 - 2) >= 0) {	// L394
+          for (int v215 = 0; v215 < 256; v215 += 1) {	// L395
+            for (int v216 = 0; v216 < 3; v216 += 1) {	// L396
+              ap_int<8> v217 = v207[v208][v215][v216][1];	// L397
+              v207[v208][v215][v216][0] = v217;	// L398
+              ap_int<8> v218 = v207[v208][v215][v216][2];	// L399
+              v207[v208][v215][v216][1] = v218;	// L400
+              ap_int<8> v219 = v206[v208][v215][v216][v210];	// L401
+              v207[v208][v215][v216][2] = v219;	// L402
             }
           }
-          if ((v217 - 2) >= 0) {	// L412
-            int8_t v227[512];	// L413
-            #pragma HLS bind_storage variable=v227 type=ram_2p impl=bram
+          if ((v210 - 2) >= 0) {	// L405
+            ap_int<8> v220[512];	// L406
+            #pragma HLS bind_storage variable=v220 type=ram_2p impl=bram
 
-            for (int v228 = 0; v228 < 512; v228 += 1) {	// L414
-              v227[v228] = (int8_t)0.000000;	// L415
-              for (int v229 = 0; v229 < 32; v229 += 1) {	// L416
+            for (int v221 = 0; v221 < 512; v221 += 1) {	// L407
+              v220[v221] = (ap_int<8>)0;	// L408
+              for (int v222 = 0; v222 < 32; v222 += 1) {	// L409
                 #pragma HLS pipeline II=1
-                for (int v230 = 0; v230 < 8; v230 += 1) {	// L417
-                  for (int v231 = 0; v231 < 3; v231 += 1) {	// L418
-                    for (int v232 = 0; v232 < 3; v232 += 1) {	// L419
-                      int8_t v233 = v214[v215][(v230 + (v229 * 8))][v231][v232];	// L420
-                      int8_t v234 = v202[v228][(v230 + (v229 * 8))][v231][v232];	// L421
-                      int8_t v235 = v233 * v234;	// L422
-                      int8_t v236 = v227[v228];	// L423
-                      int8_t v237 = v236 + v235;	// L424
-                      v227[v228] = v237;	// L425
+                for (int v223 = 0; v223 < 8; v223 += 1) {	// L410
+                  for (int v224 = 0; v224 < 3; v224 += 1) {	// L411
+                    for (int v225 = 0; v225 < 3; v225 += 1) {	// L412
+                      ap_int<8> v226 = v207[v208][(v223 + (v222 * 8))][v224][v225];	// L413
+                      ap_int<8> v227 = v195[v221][(v223 + (v222 * 8))][v224][v225];	// L414
+                      ap_int<8> v228 = v226 * v227;	// L415
+                      ap_int<8> v229 = v220[v221];	// L416
+                      ap_int<8> v230 = v229 + v228;	// L417
+                      v220[v221] = v230;	// L418
                     }
                   }
                 }
               }
-              int8_t v238 = v227[v228];	// L430
-              v212[v215][v228][(v216 - 2)][(v217 - 2)] = v238;	// L431
+              ap_int<8> v231 = v220[v221];	// L423
+              v205[v208][v221][(v209 - 2)][(v210 - 2)] = v231;	// L424
             }
           }
         }
       }
     }
   }
-  for (int v239 = 0; v239 < 1; v239 += 1) {	// L438
-    for (int v240 = 0; v240 < 14; v240 += 1) {	// L439
-      for (int v241 = 0; v241 < 14; v241 += 1) {	// L440
-        for (int v242 = 0; v242 < 512; v242 += 1) {	// L441
-          int8_t v243 = v212[0][v242][v240][v241];	// L442
-          bool v244 = v243 > (int8_t)0.000000;	// L443
-          int8_t v245 = v244 ? v243 : (int8_t)0.000000;	// L444
-          v203[v239][v242][v240][v241] = v245;	// L445
+  for (int v232 = 0; v232 < 1; v232 += 1) {	// L431
+    for (int v233 = 0; v233 < 14; v233 += 1) {	// L432
+      for (int v234 = 0; v234 < 14; v234 += 1) {	// L433
+        for (int v235 = 0; v235 < 512; v235 += 1) {	// L434
+          ap_int<8> v236 = v205[0][v235][v233][v234];	// L435
+          bool v237 = v236 > (ap_int<8>)43;	// L436
+          ap_int<8> v238 = v237 ? v236 : (ap_int<8>)43;	// L437
+          v196[v232][v235][v233][v234] = v238;	// L438
         }
       }
     }
   }
-  return ;	// L450
+  return ;	// L443
 }
 
 void main_graph_node9(
-  int8_t v246[1][256][28][28],
-  int8_t v247[1][256][14][14]
-) {	// L452
+  ap_int<8> v239[1][256][28][28],
+  ap_int<8> v240[1][256][14][14]
+) {	// L445
   #pragma HLS dataflow
 
-  int8_t v248;	// L455
-  v248 = (int8_t)-INFINITY;	// L456
-  int8_t v249[1][256][28][28];	// L457
-  #pragma HLS bind_storage variable=v249 type=ram_2p impl=bram
-
-  for (int v250 = 0; v250 < 1; v250 += 1) {	// L458
-    for (int v251 = 0; v251 < 28; v251 += 1) {	// L459
-      for (int v252 = 0; v252 < 28; v252 += 1) {	// L460
-        for (int v253 = 0; v253 < 256; v253 += 1) {	// L461
-          int8_t v254 = v246[v250][v253][v251][v252];	// L462
-          v249[v250][v253][v251][v252] = v254;	// L463
+  for (int v241 = 0; v241 < 1; v241 += 1) {	// L447
+    for (int v242 = 0; v242 < 14; v242 += 1) {	// L448
+      for (int v243 = 0; v243 < 14; v243 += 1) {	// L449
+        for (int v244 = 0; v244 < 256; v244 += 1) {	// L450
+          v240[v241][v244][v242][v243] = (ap_int<8>)43;	// L451
         }
       }
     }
   }
-  for (int v255 = 0; v255 < 1; v255 += 1) {	// L468
-    for (int v256 = 0; v256 < 14; v256 += 1) {	// L469
-      for (int v257 = 0; v257 < 14; v257 += 1) {	// L470
-        for (int v258 = 0; v258 < 256; v258 += 1) {	// L471
-          int8_t v259;	// L472
-          v259 = (int8_t)0.000000;	// L473
-          for (int v260 = 0; v260 < 2; v260 += 1) {	// L474
-            for (int v261 = 0; v261 < 2; v261 += 1) {	// L475
-              int8_t v262 = v249[v255][v258][((v256 * 2) + v260)][((v257 * 2) + v261)];	// L476
-              int8_t v263 = v248;	// L477
-              int8_t v264 = max(v263, v262);	// L478
-              v259 = v264;	// L479
+  for (int v245 = 0; v245 < 1; v245 += 1) {	// L456
+    for (int v246 = 0; v246 < 14; v246 += 1) {	// L457
+      for (int v247 = 0; v247 < 2; v247 += 1) {	// L458
+        for (int v248 = 0; v248 < 14; v248 += 1) {	// L459
+          for (int v249 = 0; v249 < 2; v249 += 1) {	// L460
+            for (int v250 = 0; v250 < 256; v250 += 1) {	// L461
+              ap_int<8> v251 = v239[v245][v250][((v246 * 2) + v247)][((v248 * 2) + v249)];	// L462
+              ap_int<8> v252 = v240[v245][v250][v246][v248];	// L463
+              ap_int<8> v253 = max(v252, v251);	// L464
+              v240[v245][v250][v246][v248] = v253;	// L465
             }
           }
-          int8_t v265 = v259;	// L482
-          v247[v255][v258][v256][v257] = v265;	// L483
         }
       }
     }
   }
-  return ;	// L488
+  return ;	// L472
 }
 
 void main_graph_node10(
-  int8_t v266[1][256][28][28],
-  int8_t v267[256][256][3][3],
-  int8_t v268[1][256][28][28]
-) {	// L490
+  ap_int<8> v254[1][256][28][28],
+  ap_int<8> v255[256][256][3][3],
+  ap_int<8> v256[1][256][28][28]
+) {	// L474
   #pragma HLS dataflow
 
-  int8_t v269[1][256][30][30];	// L492
-  #pragma HLS stream variable=v269 depth=10 type=fifo
+  ap_int<8> v257[1][256][30][30];	// L477
+  #pragma HLS stream variable=v257 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v269 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v257 type=ram_t2p impl=bram
 
-  for (int v270 = 0; v270 < 1; v270 += 1) {	// L493
-    for (int v271 = 0; v271 < 30; v271 += 1) {	// L494
-      for (int v272 = 0; v272 < 30; v272 += 1) {	// L495
-        for (int v273 = 0; v273 < 256; v273 += 1) {	// L496
-          int8_t v274;	// L497
-          v274 = (int8_t)0.000000;	// L498
-          if (((-v271) + 27) >= 0 && ((-v272) + 27) >= 0) {	// L499
-            int8_t v275 = v266[v270][v273][v271][v272];	// L500
-            v274 = v275;	// L501
+  for (int v258 = 0; v258 < 1; v258 += 1) {	// L478
+    for (int v259 = 0; v259 < 30; v259 += 1) {	// L479
+      for (int v260 = 0; v260 < 30; v260 += 1) {	// L480
+        for (int v261 = 0; v261 < 256; v261 += 1) {	// L481
+          ap_int<8> v262;	// L482
+          v262 = (ap_int<8>)43;	// L483
+          if (((-v259) + 27) >= 0 && ((-v260) + 27) >= 0) {	// L484
+            ap_int<8> v263 = v254[v258][v261][v259][v260];	// L485
+            v262 = v263;	// L486
           }
-          int8_t v276 = v274;	// L503
-          v269[v270][v273][v271][v272] = v276;	// L504
+          ap_int<8> v264 = v262;	// L488
+          v257[v258][v261][v259][v260] = v264;	// L489
         }
       }
     }
   }
-  int8_t v277[1][256][28][28];	// L509
-  #pragma HLS stream variable=v277 depth=10 type=fifo
+  ap_int<8> v265[1][256][28][28];	// L494
+  #pragma HLS stream variable=v265 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v277 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v265 type=ram_t2p impl=bram
 
-  int8_t v278[1][256][3][30];	// L510
-  #pragma HLS array_partition variable=v278 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v278 type=ram_2p impl=bram
+  ap_int<8> v266[1][256][3][30];	// L495
+  #pragma HLS array_partition variable=v266 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v266 type=ram_2p impl=bram
 
-  int8_t v279[1][256][3][3];	// L511
-  #pragma HLS array_partition variable=v279 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v279 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v279 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v279 type=ram_2p impl=lutram
+  ap_int<8> v267[1][256][3][3];	// L496
+  #pragma HLS array_partition variable=v267 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v267 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v267 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v267 type=ram_2p impl=lutram
 
-  for (int v280 = 0; v280 < 1; v280 += 1) {	// L512
-    for (int v281 = 0; v281 < 30; v281 += 1) {	// L513
-      for (int v282 = 0; v282 < 30; v282 += 1) {	// L514
-        for (int v283 = 0; v283 < 256; v283 += 1) {	// L515
-          int8_t v284 = v278[v280][v283][1][v282];	// L516
-          v278[v280][v283][0][v282] = v284;	// L517
-          int8_t v285 = v278[v280][v283][2][v282];	// L518
-          v278[v280][v283][1][v282] = v285;	// L519
-          int8_t v286 = v269[v280][v283][v281][v282];	// L520
-          v278[v280][v283][2][v282] = v286;	// L521
+  for (int v268 = 0; v268 < 1; v268 += 1) {	// L497
+    for (int v269 = 0; v269 < 30; v269 += 1) {	// L498
+      for (int v270 = 0; v270 < 30; v270 += 1) {	// L499
+        for (int v271 = 0; v271 < 256; v271 += 1) {	// L500
+          ap_int<8> v272 = v266[v268][v271][1][v270];	// L501
+          v266[v268][v271][0][v270] = v272;	// L502
+          ap_int<8> v273 = v266[v268][v271][2][v270];	// L503
+          v266[v268][v271][1][v270] = v273;	// L504
+          ap_int<8> v274 = v257[v268][v271][v269][v270];	// L505
+          v266[v268][v271][2][v270] = v274;	// L506
         }
-        if ((v281 - 2) >= 0) {	// L523
-          for (int v287 = 0; v287 < 256; v287 += 1) {	// L524
-            for (int v288 = 0; v288 < 3; v288 += 1) {	// L525
-              int8_t v289 = v279[v280][v287][v288][1];	// L526
-              v279[v280][v287][v288][0] = v289;	// L527
-              int8_t v290 = v279[v280][v287][v288][2];	// L528
-              v279[v280][v287][v288][1] = v290;	// L529
-              int8_t v291 = v278[v280][v287][v288][v282];	// L530
-              v279[v280][v287][v288][2] = v291;	// L531
+        if ((v269 - 2) >= 0) {	// L508
+          for (int v275 = 0; v275 < 256; v275 += 1) {	// L509
+            for (int v276 = 0; v276 < 3; v276 += 1) {	// L510
+              ap_int<8> v277 = v267[v268][v275][v276][1];	// L511
+              v267[v268][v275][v276][0] = v277;	// L512
+              ap_int<8> v278 = v267[v268][v275][v276][2];	// L513
+              v267[v268][v275][v276][1] = v278;	// L514
+              ap_int<8> v279 = v266[v268][v275][v276][v270];	// L515
+              v267[v268][v275][v276][2] = v279;	// L516
             }
           }
-          if ((v282 - 2) >= 0) {	// L534
-            int8_t v292[256];	// L535
-            #pragma HLS bind_storage variable=v292 type=ram_2p impl=bram
+          if ((v270 - 2) >= 0) {	// L519
+            ap_int<8> v280[256];	// L520
+            #pragma HLS bind_storage variable=v280 type=ram_2p impl=bram
 
-            for (int v293 = 0; v293 < 256; v293 += 1) {	// L536
-              v292[v293] = (int8_t)0.000000;	// L537
-              for (int v294 = 0; v294 < 32; v294 += 1) {	// L538
+            for (int v281 = 0; v281 < 256; v281 += 1) {	// L521
+              v280[v281] = (ap_int<8>)0;	// L522
+              for (int v282 = 0; v282 < 32; v282 += 1) {	// L523
                 #pragma HLS pipeline II=1
-                for (int v295 = 0; v295 < 8; v295 += 1) {	// L539
-                  for (int v296 = 0; v296 < 3; v296 += 1) {	// L540
-                    for (int v297 = 0; v297 < 3; v297 += 1) {	// L541
-                      int8_t v298 = v279[v280][(v295 + (v294 * 8))][v296][v297];	// L542
-                      int8_t v299 = v267[v293][(v295 + (v294 * 8))][v296][v297];	// L543
-                      int8_t v300 = v298 * v299;	// L544
-                      int8_t v301 = v292[v293];	// L545
-                      int8_t v302 = v301 + v300;	// L546
-                      v292[v293] = v302;	// L547
+                for (int v283 = 0; v283 < 8; v283 += 1) {	// L524
+                  for (int v284 = 0; v284 < 3; v284 += 1) {	// L525
+                    for (int v285 = 0; v285 < 3; v285 += 1) {	// L526
+                      ap_int<8> v286 = v267[v268][(v283 + (v282 * 8))][v284][v285];	// L527
+                      ap_int<8> v287 = v255[v281][(v283 + (v282 * 8))][v284][v285];	// L528
+                      ap_int<8> v288 = v286 * v287;	// L529
+                      ap_int<8> v289 = v280[v281];	// L530
+                      ap_int<8> v290 = v289 + v288;	// L531
+                      v280[v281] = v290;	// L532
                     }
                   }
                 }
               }
-              int8_t v303 = v292[v293];	// L552
-              v277[v280][v293][(v281 - 2)][(v282 - 2)] = v303;	// L553
+              ap_int<8> v291 = v280[v281];	// L537
+              v265[v268][v281][(v269 - 2)][(v270 - 2)] = v291;	// L538
             }
           }
         }
       }
     }
   }
-  for (int v304 = 0; v304 < 1; v304 += 1) {	// L560
-    for (int v305 = 0; v305 < 28; v305 += 1) {	// L561
-      for (int v306 = 0; v306 < 28; v306 += 1) {	// L562
-        for (int v307 = 0; v307 < 256; v307 += 1) {	// L563
-          int8_t v308 = v277[0][v307][v305][v306];	// L564
-          bool v309 = v308 > (int8_t)0.000000;	// L565
-          int8_t v310 = v309 ? v308 : (int8_t)0.000000;	// L566
-          v268[v304][v307][v305][v306] = v310;	// L567
+  for (int v292 = 0; v292 < 1; v292 += 1) {	// L545
+    for (int v293 = 0; v293 < 28; v293 += 1) {	// L546
+      for (int v294 = 0; v294 < 28; v294 += 1) {	// L547
+        for (int v295 = 0; v295 < 256; v295 += 1) {	// L548
+          ap_int<8> v296 = v265[0][v295][v293][v294];	// L549
+          bool v297 = v296 > (ap_int<8>)43;	// L550
+          ap_int<8> v298 = v297 ? v296 : (ap_int<8>)43;	// L551
+          v256[v292][v295][v293][v294] = v298;	// L552
         }
       }
     }
   }
-  return ;	// L572
+  return ;	// L557
 }
 
 void main_graph_node11(
-  int8_t v311[1][256][28][28],
-  int8_t v312[256][256][3][3],
-  int8_t v313[1][256][28][28]
-) {	// L574
+  ap_int<8> v299[1][256][28][28],
+  ap_int<8> v300[256][256][3][3],
+  ap_int<8> v301[1][256][28][28]
+) {	// L559
   #pragma HLS dataflow
 
-  int8_t v314[1][256][30][30];	// L576
-  #pragma HLS stream variable=v314 depth=10 type=fifo
+  ap_int<8> v302[1][256][30][30];	// L562
+  #pragma HLS stream variable=v302 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v314 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v302 type=ram_t2p impl=bram
 
-  for (int v315 = 0; v315 < 1; v315 += 1) {	// L577
-    for (int v316 = 0; v316 < 30; v316 += 1) {	// L578
-      for (int v317 = 0; v317 < 30; v317 += 1) {	// L579
-        for (int v318 = 0; v318 < 256; v318 += 1) {	// L580
-          int8_t v319;	// L581
-          v319 = (int8_t)0.000000;	// L582
-          if (((-v316) + 27) >= 0 && ((-v317) + 27) >= 0) {	// L583
-            int8_t v320 = v311[v315][v318][v316][v317];	// L584
-            v319 = v320;	// L585
+  for (int v303 = 0; v303 < 1; v303 += 1) {	// L563
+    for (int v304 = 0; v304 < 30; v304 += 1) {	// L564
+      for (int v305 = 0; v305 < 30; v305 += 1) {	// L565
+        for (int v306 = 0; v306 < 256; v306 += 1) {	// L566
+          ap_int<8> v307;	// L567
+          v307 = (ap_int<8>)43;	// L568
+          if (((-v304) + 27) >= 0 && ((-v305) + 27) >= 0) {	// L569
+            ap_int<8> v308 = v299[v303][v306][v304][v305];	// L570
+            v307 = v308;	// L571
           }
-          int8_t v321 = v319;	// L587
-          v314[v315][v318][v316][v317] = v321;	// L588
+          ap_int<8> v309 = v307;	// L573
+          v302[v303][v306][v304][v305] = v309;	// L574
         }
       }
     }
   }
-  int8_t v322[1][256][28][28];	// L593
-  #pragma HLS stream variable=v322 depth=10 type=fifo
+  ap_int<8> v310[1][256][28][28];	// L579
+  #pragma HLS stream variable=v310 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v322 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v310 type=ram_t2p impl=bram
 
-  int8_t v323[1][256][3][30];	// L594
-  #pragma HLS array_partition variable=v323 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v323 type=ram_2p impl=bram
+  ap_int<8> v311[1][256][3][30];	// L580
+  #pragma HLS array_partition variable=v311 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v311 type=ram_2p impl=bram
 
-  int8_t v324[1][256][3][3];	// L595
-  #pragma HLS array_partition variable=v324 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v324 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v324 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v324 type=ram_2p impl=lutram
+  ap_int<8> v312[1][256][3][3];	// L581
+  #pragma HLS array_partition variable=v312 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v312 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v312 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v312 type=ram_2p impl=lutram
 
-  for (int v325 = 0; v325 < 1; v325 += 1) {	// L596
-    for (int v326 = 0; v326 < 30; v326 += 1) {	// L597
-      for (int v327 = 0; v327 < 30; v327 += 1) {	// L598
-        for (int v328 = 0; v328 < 256; v328 += 1) {	// L599
-          int8_t v329 = v323[v325][v328][1][v327];	// L600
-          v323[v325][v328][0][v327] = v329;	// L601
-          int8_t v330 = v323[v325][v328][2][v327];	// L602
-          v323[v325][v328][1][v327] = v330;	// L603
-          int8_t v331 = v314[v325][v328][v326][v327];	// L604
-          v323[v325][v328][2][v327] = v331;	// L605
+  for (int v313 = 0; v313 < 1; v313 += 1) {	// L582
+    for (int v314 = 0; v314 < 30; v314 += 1) {	// L583
+      for (int v315 = 0; v315 < 30; v315 += 1) {	// L584
+        for (int v316 = 0; v316 < 256; v316 += 1) {	// L585
+          ap_int<8> v317 = v311[v313][v316][1][v315];	// L586
+          v311[v313][v316][0][v315] = v317;	// L587
+          ap_int<8> v318 = v311[v313][v316][2][v315];	// L588
+          v311[v313][v316][1][v315] = v318;	// L589
+          ap_int<8> v319 = v302[v313][v316][v314][v315];	// L590
+          v311[v313][v316][2][v315] = v319;	// L591
         }
-        if ((v326 - 2) >= 0) {	// L607
-          for (int v332 = 0; v332 < 256; v332 += 1) {	// L608
-            for (int v333 = 0; v333 < 3; v333 += 1) {	// L609
-              int8_t v334 = v324[v325][v332][v333][1];	// L610
-              v324[v325][v332][v333][0] = v334;	// L611
-              int8_t v335 = v324[v325][v332][v333][2];	// L612
-              v324[v325][v332][v333][1] = v335;	// L613
-              int8_t v336 = v323[v325][v332][v333][v327];	// L614
-              v324[v325][v332][v333][2] = v336;	// L615
+        if ((v314 - 2) >= 0) {	// L593
+          for (int v320 = 0; v320 < 256; v320 += 1) {	// L594
+            for (int v321 = 0; v321 < 3; v321 += 1) {	// L595
+              ap_int<8> v322 = v312[v313][v320][v321][1];	// L596
+              v312[v313][v320][v321][0] = v322;	// L597
+              ap_int<8> v323 = v312[v313][v320][v321][2];	// L598
+              v312[v313][v320][v321][1] = v323;	// L599
+              ap_int<8> v324 = v311[v313][v320][v321][v315];	// L600
+              v312[v313][v320][v321][2] = v324;	// L601
             }
           }
-          if ((v327 - 2) >= 0) {	// L618
-            int8_t v337[256];	// L619
-            #pragma HLS bind_storage variable=v337 type=ram_2p impl=bram
+          if ((v315 - 2) >= 0) {	// L604
+            ap_int<8> v325[256];	// L605
+            #pragma HLS bind_storage variable=v325 type=ram_2p impl=bram
 
-            for (int v338 = 0; v338 < 256; v338 += 1) {	// L620
-              v337[v338] = (int8_t)0.000000;	// L621
-              for (int v339 = 0; v339 < 32; v339 += 1) {	// L622
+            for (int v326 = 0; v326 < 256; v326 += 1) {	// L606
+              v325[v326] = (ap_int<8>)0;	// L607
+              for (int v327 = 0; v327 < 32; v327 += 1) {	// L608
                 #pragma HLS pipeline II=1
-                for (int v340 = 0; v340 < 8; v340 += 1) {	// L623
-                  for (int v341 = 0; v341 < 3; v341 += 1) {	// L624
-                    for (int v342 = 0; v342 < 3; v342 += 1) {	// L625
-                      int8_t v343 = v324[v325][(v340 + (v339 * 8))][v341][v342];	// L626
-                      int8_t v344 = v312[v338][(v340 + (v339 * 8))][v341][v342];	// L627
-                      int8_t v345 = v343 * v344;	// L628
-                      int8_t v346 = v337[v338];	// L629
-                      int8_t v347 = v346 + v345;	// L630
-                      v337[v338] = v347;	// L631
+                for (int v328 = 0; v328 < 8; v328 += 1) {	// L609
+                  for (int v329 = 0; v329 < 3; v329 += 1) {	// L610
+                    for (int v330 = 0; v330 < 3; v330 += 1) {	// L611
+                      ap_int<8> v331 = v312[v313][(v328 + (v327 * 8))][v329][v330];	// L612
+                      ap_int<8> v332 = v300[v326][(v328 + (v327 * 8))][v329][v330];	// L613
+                      ap_int<8> v333 = v331 * v332;	// L614
+                      ap_int<8> v334 = v325[v326];	// L615
+                      ap_int<8> v335 = v334 + v333;	// L616
+                      v325[v326] = v335;	// L617
                     }
                   }
                 }
               }
-              int8_t v348 = v337[v338];	// L636
-              v322[v325][v338][(v326 - 2)][(v327 - 2)] = v348;	// L637
+              ap_int<8> v336 = v325[v326];	// L622
+              v310[v313][v326][(v314 - 2)][(v315 - 2)] = v336;	// L623
             }
           }
         }
       }
     }
   }
-  for (int v349 = 0; v349 < 1; v349 += 1) {	// L644
-    for (int v350 = 0; v350 < 28; v350 += 1) {	// L645
-      for (int v351 = 0; v351 < 28; v351 += 1) {	// L646
-        for (int v352 = 0; v352 < 256; v352 += 1) {	// L647
-          int8_t v353 = v322[0][v352][v350][v351];	// L648
-          bool v354 = v353 > (int8_t)0.000000;	// L649
-          int8_t v355 = v354 ? v353 : (int8_t)0.000000;	// L650
-          v313[v349][v352][v350][v351] = v355;	// L651
+  for (int v337 = 0; v337 < 1; v337 += 1) {	// L630
+    for (int v338 = 0; v338 < 28; v338 += 1) {	// L631
+      for (int v339 = 0; v339 < 28; v339 += 1) {	// L632
+        for (int v340 = 0; v340 < 256; v340 += 1) {	// L633
+          ap_int<8> v341 = v310[0][v340][v338][v339];	// L634
+          bool v342 = v341 > (ap_int<8>)43;	// L635
+          ap_int<8> v343 = v342 ? v341 : (ap_int<8>)43;	// L636
+          v301[v337][v340][v338][v339] = v343;	// L637
         }
       }
     }
   }
-  return ;	// L656
+  return ;	// L642
 }
 
 void main_graph_node12(
-  int8_t v356[1][128][28][28],
-  int8_t v357[256][128][3][3],
-  int8_t v358[1][256][28][28]
-) {	// L658
+  ap_int<8> v344[256][128][3][3],
+  ap_int<8> v345[1][128][28][28],
+  ap_int<8> v346[1][256][28][28]
+) {	// L644
   #pragma HLS dataflow
 
-  int8_t v359[1][128][30][30];	// L660
-  #pragma HLS stream variable=v359 depth=10 type=fifo
+  ap_int<8> v347[1][128][30][30];	// L647
+  #pragma HLS stream variable=v347 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v359 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v347 type=ram_t2p impl=bram
 
-  for (int v360 = 0; v360 < 1; v360 += 1) {	// L661
-    for (int v361 = 0; v361 < 30; v361 += 1) {	// L662
-      for (int v362 = 0; v362 < 30; v362 += 1) {	// L663
-        for (int v363 = 0; v363 < 128; v363 += 1) {	// L664
-          int8_t v364;	// L665
-          v364 = (int8_t)0.000000;	// L666
-          if (((-v361) + 27) >= 0 && ((-v362) + 27) >= 0) {	// L667
-            int8_t v365 = v356[v360][v363][v361][v362];	// L668
-            v364 = v365;	// L669
+  for (int v348 = 0; v348 < 1; v348 += 1) {	// L648
+    for (int v349 = 0; v349 < 30; v349 += 1) {	// L649
+      for (int v350 = 0; v350 < 30; v350 += 1) {	// L650
+        for (int v351 = 0; v351 < 128; v351 += 1) {	// L651
+          ap_int<8> v352;	// L652
+          v352 = (ap_int<8>)43;	// L653
+          if (((-v349) + 27) >= 0 && ((-v350) + 27) >= 0) {	// L654
+            ap_int<8> v353 = v345[v348][v351][v349][v350];	// L655
+            v352 = v353;	// L656
           }
-          int8_t v366 = v364;	// L671
-          v359[v360][v363][v361][v362] = v366;	// L672
+          ap_int<8> v354 = v352;	// L658
+          v347[v348][v351][v349][v350] = v354;	// L659
         }
       }
     }
   }
-  int8_t v367[1][256][28][28];	// L677
-  #pragma HLS stream variable=v367 depth=10 type=fifo
+  ap_int<8> v355[1][256][28][28];	// L664
+  #pragma HLS stream variable=v355 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v367 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v355 type=ram_t2p impl=bram
 
-  int8_t v368[1][128][3][30];	// L678
-  #pragma HLS array_partition variable=v368 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v368 type=ram_2p impl=bram
+  ap_int<8> v356[1][128][3][30];	// L665
+  #pragma HLS array_partition variable=v356 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v356 type=ram_2p impl=bram
 
-  int8_t v369[1][128][3][3];	// L679
-  #pragma HLS array_partition variable=v369 cyclic factor=4 dim=2
-  #pragma HLS array_partition variable=v369 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v369 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v369 type=ram_2p impl=lutram
+  ap_int<8> v357[1][128][3][3];	// L666
+  #pragma HLS array_partition variable=v357 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v357 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v357 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v357 type=ram_2p impl=lutram
 
-  for (int v370 = 0; v370 < 1; v370 += 1) {	// L680
-    for (int v371 = 0; v371 < 30; v371 += 1) {	// L681
-      for (int v372 = 0; v372 < 30; v372 += 1) {	// L682
-        for (int v373 = 0; v373 < 128; v373 += 1) {	// L683
-          int8_t v374 = v368[v370][v373][1][v372];	// L684
-          v368[v370][v373][0][v372] = v374;	// L685
-          int8_t v375 = v368[v370][v373][2][v372];	// L686
-          v368[v370][v373][1][v372] = v375;	// L687
-          int8_t v376 = v359[v370][v373][v371][v372];	// L688
-          v368[v370][v373][2][v372] = v376;	// L689
+  for (int v358 = 0; v358 < 1; v358 += 1) {	// L667
+    for (int v359 = 0; v359 < 30; v359 += 1) {	// L668
+      for (int v360 = 0; v360 < 30; v360 += 1) {	// L669
+        for (int v361 = 0; v361 < 128; v361 += 1) {	// L670
+          ap_int<8> v362 = v356[v358][v361][1][v360];	// L671
+          v356[v358][v361][0][v360] = v362;	// L672
+          ap_int<8> v363 = v356[v358][v361][2][v360];	// L673
+          v356[v358][v361][1][v360] = v363;	// L674
+          ap_int<8> v364 = v347[v358][v361][v359][v360];	// L675
+          v356[v358][v361][2][v360] = v364;	// L676
         }
-        if ((v371 - 2) >= 0) {	// L691
-          for (int v377 = 0; v377 < 128; v377 += 1) {	// L692
-            for (int v378 = 0; v378 < 3; v378 += 1) {	// L693
-              int8_t v379 = v369[v370][v377][v378][1];	// L694
-              v369[v370][v377][v378][0] = v379;	// L695
-              int8_t v380 = v369[v370][v377][v378][2];	// L696
-              v369[v370][v377][v378][1] = v380;	// L697
-              int8_t v381 = v368[v370][v377][v378][v372];	// L698
-              v369[v370][v377][v378][2] = v381;	// L699
+        if ((v359 - 2) >= 0) {	// L678
+          for (int v365 = 0; v365 < 128; v365 += 1) {	// L679
+            for (int v366 = 0; v366 < 3; v366 += 1) {	// L680
+              ap_int<8> v367 = v357[v358][v365][v366][1];	// L681
+              v357[v358][v365][v366][0] = v367;	// L682
+              ap_int<8> v368 = v357[v358][v365][v366][2];	// L683
+              v357[v358][v365][v366][1] = v368;	// L684
+              ap_int<8> v369 = v356[v358][v365][v366][v360];	// L685
+              v357[v358][v365][v366][2] = v369;	// L686
             }
           }
-          if ((v372 - 2) >= 0) {	// L702
-            int8_t v382[256];	// L703
-            #pragma HLS bind_storage variable=v382 type=ram_2p impl=bram
+          if ((v360 - 2) >= 0) {	// L689
+            ap_int<8> v370[256];	// L690
+            #pragma HLS bind_storage variable=v370 type=ram_2p impl=bram
 
-            for (int v383 = 0; v383 < 256; v383 += 1) {	// L704
-              v382[v383] = (int8_t)0.000000;	// L705
-              for (int v384 = 0; v384 < 32; v384 += 1) {	// L706
+            for (int v371 = 0; v371 < 256; v371 += 1) {	// L691
+              v370[v371] = (ap_int<8>)0;	// L692
+              for (int v372 = 0; v372 < 32; v372 += 1) {	// L693
                 #pragma HLS pipeline II=1
-                for (int v385 = 0; v385 < 4; v385 += 1) {	// L707
-                  for (int v386 = 0; v386 < 3; v386 += 1) {	// L708
-                    for (int v387 = 0; v387 < 3; v387 += 1) {	// L709
-                      int8_t v388 = v369[v370][(v385 + (v384 * 4))][v386][v387];	// L710
-                      int8_t v389 = v357[v383][(v385 + (v384 * 4))][v386][v387];	// L711
-                      int8_t v390 = v388 * v389;	// L712
-                      int8_t v391 = v382[v383];	// L713
-                      int8_t v392 = v391 + v390;	// L714
-                      v382[v383] = v392;	// L715
+                for (int v373 = 0; v373 < 4; v373 += 1) {	// L694
+                  for (int v374 = 0; v374 < 3; v374 += 1) {	// L695
+                    for (int v375 = 0; v375 < 3; v375 += 1) {	// L696
+                      ap_int<8> v376 = v357[v358][(v373 + (v372 * 4))][v374][v375];	// L697
+                      ap_int<8> v377 = v344[v371][(v373 + (v372 * 4))][v374][v375];	// L698
+                      ap_int<8> v378 = v376 * v377;	// L699
+                      ap_int<8> v379 = v370[v371];	// L700
+                      ap_int<8> v380 = v379 + v378;	// L701
+                      v370[v371] = v380;	// L702
                     }
                   }
                 }
               }
-              int8_t v393 = v382[v383];	// L720
-              v367[v370][v383][(v371 - 2)][(v372 - 2)] = v393;	// L721
+              ap_int<8> v381 = v370[v371];	// L707
+              v355[v358][v371][(v359 - 2)][(v360 - 2)] = v381;	// L708
             }
           }
         }
       }
     }
   }
-  for (int v394 = 0; v394 < 1; v394 += 1) {	// L728
-    for (int v395 = 0; v395 < 28; v395 += 1) {	// L729
-      for (int v396 = 0; v396 < 28; v396 += 1) {	// L730
-        for (int v397 = 0; v397 < 256; v397 += 1) {	// L731
-          int8_t v398 = v367[0][v397][v395][v396];	// L732
-          bool v399 = v398 > (int8_t)0.000000;	// L733
-          int8_t v400 = v399 ? v398 : (int8_t)0.000000;	// L734
-          v358[v394][v397][v395][v396] = v400;	// L735
+  for (int v382 = 0; v382 < 1; v382 += 1) {	// L715
+    for (int v383 = 0; v383 < 28; v383 += 1) {	// L716
+      for (int v384 = 0; v384 < 28; v384 += 1) {	// L717
+        for (int v385 = 0; v385 < 256; v385 += 1) {	// L718
+          ap_int<8> v386 = v355[0][v385][v383][v384];	// L719
+          bool v387 = v386 > (ap_int<8>)43;	// L720
+          ap_int<8> v388 = v387 ? v386 : (ap_int<8>)43;	// L721
+          v346[v382][v385][v383][v384] = v388;	// L722
         }
       }
     }
   }
-  return ;	// L740
+  return ;	// L727
 }
 
 void main_graph_node13(
-  int8_t v401[1][128][56][56],
-  int8_t v402[1][128][28][28]
-) {	// L742
+  ap_int<8> v389[1][128][56][56],
+  ap_int<8> v390[1][128][28][28]
+) {	// L729
   #pragma HLS dataflow
 
-  int8_t v403;	// L745
-  v403 = (int8_t)-INFINITY;	// L746
-  int8_t v404[1][128][56][56];	// L747
-  #pragma HLS bind_storage variable=v404 type=ram_2p impl=bram
-
-  for (int v405 = 0; v405 < 1; v405 += 1) {	// L748
-    for (int v406 = 0; v406 < 56; v406 += 1) {	// L749
-      for (int v407 = 0; v407 < 56; v407 += 1) {	// L750
-        for (int v408 = 0; v408 < 128; v408 += 1) {	// L751
-          int8_t v409 = v401[v405][v408][v406][v407];	// L752
-          v404[v405][v408][v406][v407] = v409;	// L753
+  for (int v391 = 0; v391 < 1; v391 += 1) {	// L731
+    for (int v392 = 0; v392 < 28; v392 += 1) {	// L732
+      for (int v393 = 0; v393 < 28; v393 += 1) {	// L733
+        for (int v394 = 0; v394 < 128; v394 += 1) {	// L734
+          v390[v391][v394][v392][v393] = (ap_int<8>)43;	// L735
         }
       }
     }
   }
-  for (int v410 = 0; v410 < 1; v410 += 1) {	// L758
-    for (int v411 = 0; v411 < 28; v411 += 1) {	// L759
-      for (int v412 = 0; v412 < 28; v412 += 1) {	// L760
-        for (int v413 = 0; v413 < 128; v413 += 1) {	// L761
-          int8_t v414;	// L762
-          v414 = (int8_t)0.000000;	// L763
-          for (int v415 = 0; v415 < 2; v415 += 1) {	// L764
-            for (int v416 = 0; v416 < 2; v416 += 1) {	// L765
-              int8_t v417 = v404[v410][v413][((v411 * 2) + v415)][((v412 * 2) + v416)];	// L766
-              int8_t v418 = v403;	// L767
-              int8_t v419 = max(v418, v417);	// L768
-              v414 = v419;	// L769
+  for (int v395 = 0; v395 < 1; v395 += 1) {	// L740
+    for (int v396 = 0; v396 < 28; v396 += 1) {	// L741
+      for (int v397 = 0; v397 < 2; v397 += 1) {	// L742
+        for (int v398 = 0; v398 < 28; v398 += 1) {	// L743
+          for (int v399 = 0; v399 < 2; v399 += 1) {	// L744
+            for (int v400 = 0; v400 < 128; v400 += 1) {	// L745
+              ap_int<8> v401 = v389[v395][v400][((v396 * 2) + v397)][((v398 * 2) + v399)];	// L746
+              ap_int<8> v402 = v390[v395][v400][v396][v398];	// L747
+              ap_int<8> v403 = max(v402, v401);	// L748
+              v390[v395][v400][v396][v398] = v403;	// L749
             }
           }
-          int8_t v420 = v414;	// L772
-          v402[v410][v413][v411][v412] = v420;	// L773
         }
       }
     }
   }
-  return ;	// L778
+  return ;	// L756
 }
 
 void main_graph_node14(
-  int8_t v421[1][128][56][56],
-  int8_t v422[128][128][3][3],
-  int8_t v423[1][128][56][56]
-) {	// L780
+  ap_int<8> v404[1][128][56][56],
+  ap_int<8> v405[128][128][3][3],
+  ap_int<8> v406[1][128][56][56]
+) {	// L758
   #pragma HLS dataflow
 
-  int8_t v424[1][128][58][58];	// L782
-  #pragma HLS stream variable=v424 depth=10 type=fifo
+  ap_int<8> v407[1][128][58][58];	// L761
+  #pragma HLS stream variable=v407 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v424 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v407 type=ram_t2p impl=bram
 
-  for (int v425 = 0; v425 < 1; v425 += 1) {	// L783
-    for (int v426 = 0; v426 < 58; v426 += 1) {	// L784
-      for (int v427 = 0; v427 < 58; v427 += 1) {	// L785
-        for (int v428 = 0; v428 < 128; v428 += 1) {	// L786
-          int8_t v429;	// L787
-          v429 = (int8_t)0.000000;	// L788
-          if (((-v426) + 55) >= 0 && ((-v427) + 55) >= 0) {	// L789
-            int8_t v430 = v421[v425][v428][v426][v427];	// L790
-            v429 = v430;	// L791
+  for (int v408 = 0; v408 < 1; v408 += 1) {	// L762
+    for (int v409 = 0; v409 < 58; v409 += 1) {	// L763
+      for (int v410 = 0; v410 < 58; v410 += 1) {	// L764
+        for (int v411 = 0; v411 < 128; v411 += 1) {	// L765
+          ap_int<8> v412;	// L766
+          v412 = (ap_int<8>)43;	// L767
+          if (((-v409) + 55) >= 0 && ((-v410) + 55) >= 0) {	// L768
+            ap_int<8> v413 = v404[v408][v411][v409][v410];	// L769
+            v412 = v413;	// L770
           }
-          int8_t v431 = v429;	// L793
-          v424[v425][v428][v426][v427] = v431;	// L794
+          ap_int<8> v414 = v412;	// L772
+          v407[v408][v411][v409][v410] = v414;	// L773
         }
       }
     }
   }
-  int8_t v432[1][128][56][56];	// L799
-  #pragma HLS stream variable=v432 depth=10 type=fifo
+  ap_int<8> v415[1][128][56][56];	// L778
+  #pragma HLS stream variable=v415 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v432 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v415 type=ram_t2p impl=bram
 
-  int8_t v433[1][128][3][58];	// L800
-  #pragma HLS array_partition variable=v433 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v433 type=ram_2p impl=bram
+  ap_int<8> v416[1][128][3][58];	// L779
+  #pragma HLS array_partition variable=v416 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v416 type=ram_2p impl=bram
 
-  int8_t v434[1][128][3][3];	// L801
-  #pragma HLS array_partition variable=v434 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v434 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v434 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v434 type=ram_2p impl=lutram
+  ap_int<8> v417[1][128][3][3];	// L780
+  #pragma HLS array_partition variable=v417 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v417 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v417 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v417 type=ram_2p impl=lutram
 
-  for (int v435 = 0; v435 < 1; v435 += 1) {	// L802
-    for (int v436 = 0; v436 < 58; v436 += 1) {	// L803
-      for (int v437 = 0; v437 < 58; v437 += 1) {	// L804
-        for (int v438 = 0; v438 < 128; v438 += 1) {	// L805
-          int8_t v439 = v433[v435][v438][1][v437];	// L806
-          v433[v435][v438][0][v437] = v439;	// L807
-          int8_t v440 = v433[v435][v438][2][v437];	// L808
-          v433[v435][v438][1][v437] = v440;	// L809
-          int8_t v441 = v424[v435][v438][v436][v437];	// L810
-          v433[v435][v438][2][v437] = v441;	// L811
+  for (int v418 = 0; v418 < 1; v418 += 1) {	// L781
+    for (int v419 = 0; v419 < 58; v419 += 1) {	// L782
+      for (int v420 = 0; v420 < 58; v420 += 1) {	// L783
+        for (int v421 = 0; v421 < 128; v421 += 1) {	// L784
+          ap_int<8> v422 = v416[v418][v421][1][v420];	// L785
+          v416[v418][v421][0][v420] = v422;	// L786
+          ap_int<8> v423 = v416[v418][v421][2][v420];	// L787
+          v416[v418][v421][1][v420] = v423;	// L788
+          ap_int<8> v424 = v407[v418][v421][v419][v420];	// L789
+          v416[v418][v421][2][v420] = v424;	// L790
         }
-        if ((v436 - 2) >= 0) {	// L813
-          for (int v442 = 0; v442 < 128; v442 += 1) {	// L814
-            for (int v443 = 0; v443 < 3; v443 += 1) {	// L815
-              int8_t v444 = v434[v435][v442][v443][1];	// L816
-              v434[v435][v442][v443][0] = v444;	// L817
-              int8_t v445 = v434[v435][v442][v443][2];	// L818
-              v434[v435][v442][v443][1] = v445;	// L819
-              int8_t v446 = v433[v435][v442][v443][v437];	// L820
-              v434[v435][v442][v443][2] = v446;	// L821
+        if ((v419 - 2) >= 0) {	// L792
+          for (int v425 = 0; v425 < 128; v425 += 1) {	// L793
+            for (int v426 = 0; v426 < 3; v426 += 1) {	// L794
+              ap_int<8> v427 = v417[v418][v425][v426][1];	// L795
+              v417[v418][v425][v426][0] = v427;	// L796
+              ap_int<8> v428 = v417[v418][v425][v426][2];	// L797
+              v417[v418][v425][v426][1] = v428;	// L798
+              ap_int<8> v429 = v416[v418][v425][v426][v420];	// L799
+              v417[v418][v425][v426][2] = v429;	// L800
             }
           }
-          if ((v437 - 2) >= 0) {	// L824
-            int8_t v447[128];	// L825
-            #pragma HLS bind_storage variable=v447 type=ram_2p impl=bram
+          if ((v420 - 2) >= 0) {	// L803
+            ap_int<8> v430[128];	// L804
+            #pragma HLS bind_storage variable=v430 type=ram_2p impl=bram
 
-            for (int v448 = 0; v448 < 128; v448 += 1) {	// L826
-              v447[v448] = (int8_t)0.000000;	// L827
-              for (int v449 = 0; v449 < 8; v449 += 1) {	// L828
+            for (int v431 = 0; v431 < 128; v431 += 1) {	// L805
+              v430[v431] = (ap_int<8>)0;	// L806
+              for (int v432 = 0; v432 < 8; v432 += 1) {	// L807
                 #pragma HLS pipeline II=1
-                for (int v450 = 0; v450 < 16; v450 += 1) {	// L829
-                  for (int v451 = 0; v451 < 3; v451 += 1) {	// L830
-                    for (int v452 = 0; v452 < 3; v452 += 1) {	// L831
-                      int8_t v453 = v434[v435][(v450 + (v449 * 16))][v451][v452];	// L832
-                      int8_t v454 = v422[v448][(v450 + (v449 * 16))][v451][v452];	// L833
-                      int8_t v455 = v453 * v454;	// L834
-                      int8_t v456 = v447[v448];	// L835
-                      int8_t v457 = v456 + v455;	// L836
-                      v447[v448] = v457;	// L837
+                for (int v433 = 0; v433 < 16; v433 += 1) {	// L808
+                  for (int v434 = 0; v434 < 3; v434 += 1) {	// L809
+                    for (int v435 = 0; v435 < 3; v435 += 1) {	// L810
+                      ap_int<8> v436 = v417[v418][(v433 + (v432 * 16))][v434][v435];	// L811
+                      ap_int<8> v437 = v405[v431][(v433 + (v432 * 16))][v434][v435];	// L812
+                      ap_int<8> v438 = v436 * v437;	// L813
+                      ap_int<8> v439 = v430[v431];	// L814
+                      ap_int<8> v440 = v439 + v438;	// L815
+                      v430[v431] = v440;	// L816
                     }
                   }
                 }
               }
-              int8_t v458 = v447[v448];	// L842
-              v432[v435][v448][(v436 - 2)][(v437 - 2)] = v458;	// L843
+              ap_int<8> v441 = v430[v431];	// L821
+              v415[v418][v431][(v419 - 2)][(v420 - 2)] = v441;	// L822
             }
           }
         }
       }
     }
   }
-  for (int v459 = 0; v459 < 1; v459 += 1) {	// L850
-    for (int v460 = 0; v460 < 56; v460 += 1) {	// L851
-      for (int v461 = 0; v461 < 56; v461 += 1) {	// L852
-        for (int v462 = 0; v462 < 128; v462 += 1) {	// L853
-          int8_t v463 = v432[0][v462][v460][v461];	// L854
-          bool v464 = v463 > (int8_t)0.000000;	// L855
-          int8_t v465 = v464 ? v463 : (int8_t)0.000000;	// L856
-          v423[v459][v462][v460][v461] = v465;	// L857
+  for (int v442 = 0; v442 < 1; v442 += 1) {	// L829
+    for (int v443 = 0; v443 < 56; v443 += 1) {	// L830
+      for (int v444 = 0; v444 < 56; v444 += 1) {	// L831
+        for (int v445 = 0; v445 < 128; v445 += 1) {	// L832
+          ap_int<8> v446 = v415[0][v445][v443][v444];	// L833
+          bool v447 = v446 > (ap_int<8>)43;	// L834
+          ap_int<8> v448 = v447 ? v446 : (ap_int<8>)43;	// L835
+          v406[v442][v445][v443][v444] = v448;	// L836
         }
       }
     }
   }
-  return ;	// L862
+  return ;	// L841
 }
 
 void main_graph_node15(
-  int8_t v466[128][128][3][3],
-  int8_t v467[1][128][56][56],
-  int8_t v468[1][128][56][56]
-) {	// L864
+  ap_int<8> v449[128][128][3][3],
+  ap_int<8> v450[1][128][56][56],
+  ap_int<8> v451[1][128][56][56]
+) {	// L843
   #pragma HLS dataflow
 
-  int8_t v469[1][128][58][58];	// L866
-  #pragma HLS stream variable=v469 depth=10 type=fifo
+  ap_int<8> v452[1][128][58][58];	// L846
+  #pragma HLS stream variable=v452 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v469 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v452 type=ram_t2p impl=bram
 
-  for (int v470 = 0; v470 < 1; v470 += 1) {	// L867
-    for (int v471 = 0; v471 < 58; v471 += 1) {	// L868
-      for (int v472 = 0; v472 < 58; v472 += 1) {	// L869
-        for (int v473 = 0; v473 < 128; v473 += 1) {	// L870
-          int8_t v474;	// L871
-          v474 = (int8_t)0.000000;	// L872
-          if (((-v471) + 55) >= 0 && ((-v472) + 55) >= 0) {	// L873
-            int8_t v475 = v467[v470][v473][v471][v472];	// L874
-            v474 = v475;	// L875
+  for (int v453 = 0; v453 < 1; v453 += 1) {	// L847
+    for (int v454 = 0; v454 < 58; v454 += 1) {	// L848
+      for (int v455 = 0; v455 < 58; v455 += 1) {	// L849
+        for (int v456 = 0; v456 < 128; v456 += 1) {	// L850
+          ap_int<8> v457;	// L851
+          v457 = (ap_int<8>)43;	// L852
+          if (((-v454) + 55) >= 0 && ((-v455) + 55) >= 0) {	// L853
+            ap_int<8> v458 = v450[v453][v456][v454][v455];	// L854
+            v457 = v458;	// L855
           }
-          int8_t v476 = v474;	// L877
-          v469[v470][v473][v471][v472] = v476;	// L878
+          ap_int<8> v459 = v457;	// L857
+          v452[v453][v456][v454][v455] = v459;	// L858
         }
       }
     }
   }
-  int8_t v477[1][128][56][56];	// L883
-  #pragma HLS stream variable=v477 depth=10 type=fifo
+  ap_int<8> v460[1][128][56][56];	// L863
+  #pragma HLS stream variable=v460 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v477 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v460 type=ram_t2p impl=bram
 
-  int8_t v478[1][128][3][58];	// L884
-  #pragma HLS array_partition variable=v478 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v478 type=ram_2p impl=bram
+  ap_int<8> v461[1][128][3][58];	// L864
+  #pragma HLS array_partition variable=v461 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v461 type=ram_2p impl=bram
 
-  int8_t v479[1][128][3][3];	// L885
-  #pragma HLS array_partition variable=v479 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v479 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v479 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v479 type=ram_2p impl=lutram
+  ap_int<8> v462[1][128][3][3];	// L865
+  #pragma HLS array_partition variable=v462 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v462 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v462 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v462 type=ram_2p impl=lutram
 
-  for (int v480 = 0; v480 < 1; v480 += 1) {	// L886
-    for (int v481 = 0; v481 < 58; v481 += 1) {	// L887
-      for (int v482 = 0; v482 < 58; v482 += 1) {	// L888
-        for (int v483 = 0; v483 < 128; v483 += 1) {	// L889
-          int8_t v484 = v478[v480][v483][1][v482];	// L890
-          v478[v480][v483][0][v482] = v484;	// L891
-          int8_t v485 = v478[v480][v483][2][v482];	// L892
-          v478[v480][v483][1][v482] = v485;	// L893
-          int8_t v486 = v469[v480][v483][v481][v482];	// L894
-          v478[v480][v483][2][v482] = v486;	// L895
+  for (int v463 = 0; v463 < 1; v463 += 1) {	// L866
+    for (int v464 = 0; v464 < 58; v464 += 1) {	// L867
+      for (int v465 = 0; v465 < 58; v465 += 1) {	// L868
+        for (int v466 = 0; v466 < 128; v466 += 1) {	// L869
+          ap_int<8> v467 = v461[v463][v466][1][v465];	// L870
+          v461[v463][v466][0][v465] = v467;	// L871
+          ap_int<8> v468 = v461[v463][v466][2][v465];	// L872
+          v461[v463][v466][1][v465] = v468;	// L873
+          ap_int<8> v469 = v452[v463][v466][v464][v465];	// L874
+          v461[v463][v466][2][v465] = v469;	// L875
         }
-        if ((v481 - 2) >= 0) {	// L897
-          for (int v487 = 0; v487 < 128; v487 += 1) {	// L898
-            for (int v488 = 0; v488 < 3; v488 += 1) {	// L899
-              int8_t v489 = v479[v480][v487][v488][1];	// L900
-              v479[v480][v487][v488][0] = v489;	// L901
-              int8_t v490 = v479[v480][v487][v488][2];	// L902
-              v479[v480][v487][v488][1] = v490;	// L903
-              int8_t v491 = v478[v480][v487][v488][v482];	// L904
-              v479[v480][v487][v488][2] = v491;	// L905
+        if ((v464 - 2) >= 0) {	// L877
+          for (int v470 = 0; v470 < 128; v470 += 1) {	// L878
+            for (int v471 = 0; v471 < 3; v471 += 1) {	// L879
+              ap_int<8> v472 = v462[v463][v470][v471][1];	// L880
+              v462[v463][v470][v471][0] = v472;	// L881
+              ap_int<8> v473 = v462[v463][v470][v471][2];	// L882
+              v462[v463][v470][v471][1] = v473;	// L883
+              ap_int<8> v474 = v461[v463][v470][v471][v465];	// L884
+              v462[v463][v470][v471][2] = v474;	// L885
             }
           }
-          if ((v482 - 2) >= 0) {	// L908
-            int8_t v492[128];	// L909
-            #pragma HLS bind_storage variable=v492 type=ram_2p impl=bram
+          if ((v465 - 2) >= 0) {	// L888
+            ap_int<8> v475[128];	// L889
+            #pragma HLS bind_storage variable=v475 type=ram_2p impl=bram
 
-            for (int v493 = 0; v493 < 128; v493 += 1) {	// L910
-              v492[v493] = (int8_t)0.000000;	// L911
-              for (int v494 = 0; v494 < 8; v494 += 1) {	// L912
+            for (int v476 = 0; v476 < 128; v476 += 1) {	// L890
+              v475[v476] = (ap_int<8>)0;	// L891
+              for (int v477 = 0; v477 < 8; v477 += 1) {	// L892
                 #pragma HLS pipeline II=1
-                for (int v495 = 0; v495 < 16; v495 += 1) {	// L913
-                  for (int v496 = 0; v496 < 3; v496 += 1) {	// L914
-                    for (int v497 = 0; v497 < 3; v497 += 1) {	// L915
-                      int8_t v498 = v479[v480][(v495 + (v494 * 16))][v496][v497];	// L916
-                      int8_t v499 = v466[v493][(v495 + (v494 * 16))][v496][v497];	// L917
-                      int8_t v500 = v498 * v499;	// L918
-                      int8_t v501 = v492[v493];	// L919
-                      int8_t v502 = v501 + v500;	// L920
-                      v492[v493] = v502;	// L921
+                for (int v478 = 0; v478 < 16; v478 += 1) {	// L893
+                  for (int v479 = 0; v479 < 3; v479 += 1) {	// L894
+                    for (int v480 = 0; v480 < 3; v480 += 1) {	// L895
+                      ap_int<8> v481 = v462[v463][(v478 + (v477 * 16))][v479][v480];	// L896
+                      ap_int<8> v482 = v449[v476][(v478 + (v477 * 16))][v479][v480];	// L897
+                      ap_int<8> v483 = v481 * v482;	// L898
+                      ap_int<8> v484 = v475[v476];	// L899
+                      ap_int<8> v485 = v484 + v483;	// L900
+                      v475[v476] = v485;	// L901
                     }
                   }
                 }
               }
-              int8_t v503 = v492[v493];	// L926
-              v477[v480][v493][(v481 - 2)][(v482 - 2)] = v503;	// L927
+              ap_int<8> v486 = v475[v476];	// L906
+              v460[v463][v476][(v464 - 2)][(v465 - 2)] = v486;	// L907
             }
           }
         }
       }
     }
   }
-  for (int v504 = 0; v504 < 1; v504 += 1) {	// L934
-    for (int v505 = 0; v505 < 56; v505 += 1) {	// L935
-      for (int v506 = 0; v506 < 56; v506 += 1) {	// L936
-        for (int v507 = 0; v507 < 128; v507 += 1) {	// L937
-          int8_t v508 = v477[0][v507][v505][v506];	// L938
-          bool v509 = v508 > (int8_t)0.000000;	// L939
-          int8_t v510 = v509 ? v508 : (int8_t)0.000000;	// L940
-          v468[v504][v507][v505][v506] = v510;	// L941
+  for (int v487 = 0; v487 < 1; v487 += 1) {	// L914
+    for (int v488 = 0; v488 < 56; v488 += 1) {	// L915
+      for (int v489 = 0; v489 < 56; v489 += 1) {	// L916
+        for (int v490 = 0; v490 < 128; v490 += 1) {	// L917
+          ap_int<8> v491 = v460[0][v490][v488][v489];	// L918
+          bool v492 = v491 > (ap_int<8>)43;	// L919
+          ap_int<8> v493 = v492 ? v491 : (ap_int<8>)43;	// L920
+          v451[v487][v490][v488][v489] = v493;	// L921
         }
       }
     }
   }
-  return ;	// L946
+  return ;	// L926
 }
 
 void main_graph_node16(
-  int8_t v511[128][64][3][3],
-  int8_t v512[1][64][56][56],
-  int8_t v513[1][128][56][56]
-) {	// L948
+  ap_int<8> v494[1][64][56][56],
+  ap_int<8> v495[128][64][3][3],
+  ap_int<8> v496[1][128][56][56]
+) {	// L928
   #pragma HLS dataflow
 
-  int8_t v514[1][64][58][58];	// L950
-  #pragma HLS stream variable=v514 depth=10 type=fifo
+  ap_int<8> v497[1][64][58][58];	// L931
+  #pragma HLS stream variable=v497 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v514 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v497 type=ram_t2p impl=bram
 
-  for (int v515 = 0; v515 < 1; v515 += 1) {	// L951
-    for (int v516 = 0; v516 < 58; v516 += 1) {	// L952
-      for (int v517 = 0; v517 < 58; v517 += 1) {	// L953
-        for (int v518 = 0; v518 < 64; v518 += 1) {	// L954
-          int8_t v519;	// L955
-          v519 = (int8_t)0.000000;	// L956
-          if (((-v516) + 55) >= 0 && ((-v517) + 55) >= 0) {	// L957
-            int8_t v520 = v512[v515][v518][v516][v517];	// L958
-            v519 = v520;	// L959
+  for (int v498 = 0; v498 < 1; v498 += 1) {	// L932
+    for (int v499 = 0; v499 < 58; v499 += 1) {	// L933
+      for (int v500 = 0; v500 < 58; v500 += 1) {	// L934
+        for (int v501 = 0; v501 < 64; v501 += 1) {	// L935
+          ap_int<8> v502;	// L936
+          v502 = (ap_int<8>)43;	// L937
+          if (((-v499) + 55) >= 0 && ((-v500) + 55) >= 0) {	// L938
+            ap_int<8> v503 = v494[v498][v501][v499][v500];	// L939
+            v502 = v503;	// L940
           }
-          int8_t v521 = v519;	// L961
-          v514[v515][v518][v516][v517] = v521;	// L962
+          ap_int<8> v504 = v502;	// L942
+          v497[v498][v501][v499][v500] = v504;	// L943
         }
       }
     }
   }
-  int8_t v522[1][128][56][56];	// L967
-  #pragma HLS stream variable=v522 depth=10 type=fifo
+  ap_int<8> v505[1][128][56][56];	// L948
+  #pragma HLS stream variable=v505 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v522 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v505 type=ram_t2p impl=bram
 
-  int8_t v523[1][64][3][58];	// L968
-  #pragma HLS array_partition variable=v523 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v523 type=ram_2p impl=bram
+  ap_int<8> v506[1][64][3][58];	// L949
+  #pragma HLS array_partition variable=v506 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v506 type=ram_2p impl=bram
 
-  int8_t v524[1][64][3][3];	// L969
-  #pragma HLS array_partition variable=v524 cyclic factor=4 dim=2
-  #pragma HLS array_partition variable=v524 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v524 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v524 type=ram_2p impl=lutram
+  ap_int<8> v507[1][64][3][3];	// L950
+  #pragma HLS array_partition variable=v507 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v507 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v507 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v507 type=ram_2p impl=lutram
 
-  for (int v525 = 0; v525 < 1; v525 += 1) {	// L970
-    for (int v526 = 0; v526 < 58; v526 += 1) {	// L971
-      for (int v527 = 0; v527 < 58; v527 += 1) {	// L972
-        for (int v528 = 0; v528 < 64; v528 += 1) {	// L973
-          int8_t v529 = v523[v525][v528][1][v527];	// L974
-          v523[v525][v528][0][v527] = v529;	// L975
-          int8_t v530 = v523[v525][v528][2][v527];	// L976
-          v523[v525][v528][1][v527] = v530;	// L977
-          int8_t v531 = v514[v525][v528][v526][v527];	// L978
-          v523[v525][v528][2][v527] = v531;	// L979
+  for (int v508 = 0; v508 < 1; v508 += 1) {	// L951
+    for (int v509 = 0; v509 < 58; v509 += 1) {	// L952
+      for (int v510 = 0; v510 < 58; v510 += 1) {	// L953
+        for (int v511 = 0; v511 < 64; v511 += 1) {	// L954
+          ap_int<8> v512 = v506[v508][v511][1][v510];	// L955
+          v506[v508][v511][0][v510] = v512;	// L956
+          ap_int<8> v513 = v506[v508][v511][2][v510];	// L957
+          v506[v508][v511][1][v510] = v513;	// L958
+          ap_int<8> v514 = v497[v508][v511][v509][v510];	// L959
+          v506[v508][v511][2][v510] = v514;	// L960
         }
-        if ((v526 - 2) >= 0) {	// L981
-          for (int v532 = 0; v532 < 64; v532 += 1) {	// L982
-            for (int v533 = 0; v533 < 3; v533 += 1) {	// L983
-              int8_t v534 = v524[v525][v532][v533][1];	// L984
-              v524[v525][v532][v533][0] = v534;	// L985
-              int8_t v535 = v524[v525][v532][v533][2];	// L986
-              v524[v525][v532][v533][1] = v535;	// L987
-              int8_t v536 = v523[v525][v532][v533][v527];	// L988
-              v524[v525][v532][v533][2] = v536;	// L989
+        if ((v509 - 2) >= 0) {	// L962
+          for (int v515 = 0; v515 < 64; v515 += 1) {	// L963
+            for (int v516 = 0; v516 < 3; v516 += 1) {	// L964
+              ap_int<8> v517 = v507[v508][v515][v516][1];	// L965
+              v507[v508][v515][v516][0] = v517;	// L966
+              ap_int<8> v518 = v507[v508][v515][v516][2];	// L967
+              v507[v508][v515][v516][1] = v518;	// L968
+              ap_int<8> v519 = v506[v508][v515][v516][v510];	// L969
+              v507[v508][v515][v516][2] = v519;	// L970
             }
           }
-          if ((v527 - 2) >= 0) {	// L992
-            int8_t v537[128];	// L993
-            #pragma HLS bind_storage variable=v537 type=ram_2p impl=bram
+          if ((v510 - 2) >= 0) {	// L973
+            ap_int<8> v520[128];	// L974
+            #pragma HLS bind_storage variable=v520 type=ram_2p impl=bram
 
-            for (int v538 = 0; v538 < 128; v538 += 1) {	// L994
-              v537[v538] = (int8_t)0.000000;	// L995
-              for (int v539 = 0; v539 < 16; v539 += 1) {	// L996
+            for (int v521 = 0; v521 < 128; v521 += 1) {	// L975
+              v520[v521] = (ap_int<8>)0;	// L976
+              for (int v522 = 0; v522 < 16; v522 += 1) {	// L977
                 #pragma HLS pipeline II=1
-                for (int v540 = 0; v540 < 4; v540 += 1) {	// L997
-                  for (int v541 = 0; v541 < 3; v541 += 1) {	// L998
-                    for (int v542 = 0; v542 < 3; v542 += 1) {	// L999
-                      int8_t v543 = v524[v525][(v540 + (v539 * 4))][v541][v542];	// L1000
-                      int8_t v544 = v511[v538][(v540 + (v539 * 4))][v541][v542];	// L1001
-                      int8_t v545 = v543 * v544;	// L1002
-                      int8_t v546 = v537[v538];	// L1003
-                      int8_t v547 = v546 + v545;	// L1004
-                      v537[v538] = v547;	// L1005
+                for (int v523 = 0; v523 < 4; v523 += 1) {	// L978
+                  for (int v524 = 0; v524 < 3; v524 += 1) {	// L979
+                    for (int v525 = 0; v525 < 3; v525 += 1) {	// L980
+                      ap_int<8> v526 = v507[v508][(v523 + (v522 * 4))][v524][v525];	// L981
+                      ap_int<8> v527 = v495[v521][(v523 + (v522 * 4))][v524][v525];	// L982
+                      ap_int<8> v528 = v526 * v527;	// L983
+                      ap_int<8> v529 = v520[v521];	// L984
+                      ap_int<8> v530 = v529 + v528;	// L985
+                      v520[v521] = v530;	// L986
                     }
                   }
                 }
               }
-              int8_t v548 = v537[v538];	// L1010
-              v522[v525][v538][(v526 - 2)][(v527 - 2)] = v548;	// L1011
+              ap_int<8> v531 = v520[v521];	// L991
+              v505[v508][v521][(v509 - 2)][(v510 - 2)] = v531;	// L992
             }
           }
         }
       }
     }
   }
-  for (int v549 = 0; v549 < 1; v549 += 1) {	// L1018
-    for (int v550 = 0; v550 < 56; v550 += 1) {	// L1019
-      for (int v551 = 0; v551 < 56; v551 += 1) {	// L1020
-        for (int v552 = 0; v552 < 128; v552 += 1) {	// L1021
-          int8_t v553 = v522[0][v552][v550][v551];	// L1022
-          bool v554 = v553 > (int8_t)0.000000;	// L1023
-          int8_t v555 = v554 ? v553 : (int8_t)0.000000;	// L1024
-          v513[v549][v552][v550][v551] = v555;	// L1025
+  for (int v532 = 0; v532 < 1; v532 += 1) {	// L999
+    for (int v533 = 0; v533 < 56; v533 += 1) {	// L1000
+      for (int v534 = 0; v534 < 56; v534 += 1) {	// L1001
+        for (int v535 = 0; v535 < 128; v535 += 1) {	// L1002
+          ap_int<8> v536 = v505[0][v535][v533][v534];	// L1003
+          bool v537 = v536 > (ap_int<8>)43;	// L1004
+          ap_int<8> v538 = v537 ? v536 : (ap_int<8>)43;	// L1005
+          v496[v532][v535][v533][v534] = v538;	// L1006
         }
       }
     }
   }
-  return ;	// L1030
+  return ;	// L1011
 }
 
 void main_graph_node17(
-  int8_t v556[1][64][112][112],
-  int8_t v557[1][64][56][56]
-) {	// L1032
+  ap_int<8> v539[1][64][112][112],
+  ap_int<8> v540[1][64][56][56]
+) {	// L1013
   #pragma HLS dataflow
 
-  int8_t v558;	// L1035
-  v558 = (int8_t)-INFINITY;	// L1036
-  int8_t v559[1][64][112][112];	// L1037
-  #pragma HLS bind_storage variable=v559 type=ram_2p impl=bram
-
-  for (int v560 = 0; v560 < 1; v560 += 1) {	// L1038
-    for (int v561 = 0; v561 < 112; v561 += 1) {	// L1039
-      for (int v562 = 0; v562 < 112; v562 += 1) {	// L1040
-        for (int v563 = 0; v563 < 64; v563 += 1) {	// L1041
-          int8_t v564 = v556[v560][v563][v561][v562];	// L1042
-          v559[v560][v563][v561][v562] = v564;	// L1043
+  for (int v541 = 0; v541 < 1; v541 += 1) {	// L1015
+    for (int v542 = 0; v542 < 56; v542 += 1) {	// L1016
+      for (int v543 = 0; v543 < 56; v543 += 1) {	// L1017
+        for (int v544 = 0; v544 < 64; v544 += 1) {	// L1018
+          v540[v541][v544][v542][v543] = (ap_int<8>)43;	// L1019
         }
       }
     }
   }
-  for (int v565 = 0; v565 < 1; v565 += 1) {	// L1048
-    for (int v566 = 0; v566 < 56; v566 += 1) {	// L1049
-      for (int v567 = 0; v567 < 56; v567 += 1) {	// L1050
-        for (int v568 = 0; v568 < 64; v568 += 1) {	// L1051
-          int8_t v569;	// L1052
-          v569 = (int8_t)0.000000;	// L1053
-          for (int v570 = 0; v570 < 2; v570 += 1) {	// L1054
-            for (int v571 = 0; v571 < 2; v571 += 1) {	// L1055
-              int8_t v572 = v559[v565][v568][((v566 * 2) + v570)][((v567 * 2) + v571)];	// L1056
-              int8_t v573 = v558;	// L1057
-              int8_t v574 = max(v573, v572);	// L1058
-              v569 = v574;	// L1059
+  for (int v545 = 0; v545 < 1; v545 += 1) {	// L1024
+    for (int v546 = 0; v546 < 56; v546 += 1) {	// L1025
+      for (int v547 = 0; v547 < 2; v547 += 1) {	// L1026
+        for (int v548 = 0; v548 < 56; v548 += 1) {	// L1027
+          for (int v549 = 0; v549 < 2; v549 += 1) {	// L1028
+            for (int v550 = 0; v550 < 64; v550 += 1) {	// L1029
+              ap_int<8> v551 = v539[v545][v550][((v546 * 2) + v547)][((v548 * 2) + v549)];	// L1030
+              ap_int<8> v552 = v540[v545][v550][v546][v548];	// L1031
+              ap_int<8> v553 = max(v552, v551);	// L1032
+              v540[v545][v550][v546][v548] = v553;	// L1033
             }
           }
-          int8_t v575 = v569;	// L1062
-          v557[v565][v568][v566][v567] = v575;	// L1063
         }
       }
     }
   }
-  return ;	// L1068
+  return ;	// L1040
 }
 
 void main_graph_node18(
-  int8_t v576[64][64][3][3],
-  int8_t v577[1][64][112][112],
-  int8_t v578[1][64][112][112]
-) {	// L1070
+  ap_int<8> v554[1][64][112][112],
+  ap_int<8> v555[64][64][3][3],
+  ap_int<8> v556[1][64][112][112]
+) {	// L1042
   #pragma HLS dataflow
 
-  int8_t v579[1][64][114][114];	// L1072
-  #pragma HLS stream variable=v579 depth=10 type=fifo
+  ap_int<8> v557[1][64][114][114];	// L1045
+  #pragma HLS stream variable=v557 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v579 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v557 type=ram_t2p impl=bram
 
-  for (int v580 = 0; v580 < 1; v580 += 1) {	// L1073
-    for (int v581 = 0; v581 < 114; v581 += 1) {	// L1074
-      for (int v582 = 0; v582 < 114; v582 += 1) {	// L1075
-        for (int v583 = 0; v583 < 64; v583 += 1) {	// L1076
-          int8_t v584;	// L1077
-          v584 = (int8_t)0.000000;	// L1078
-          if (((-v581) + 111) >= 0 && ((-v582) + 111) >= 0) {	// L1079
-            int8_t v585 = v577[v580][v583][v581][v582];	// L1080
-            v584 = v585;	// L1081
+  for (int v558 = 0; v558 < 1; v558 += 1) {	// L1046
+    for (int v559 = 0; v559 < 114; v559 += 1) {	// L1047
+      for (int v560 = 0; v560 < 114; v560 += 1) {	// L1048
+        for (int v561 = 0; v561 < 64; v561 += 1) {	// L1049
+          ap_int<8> v562;	// L1050
+          v562 = (ap_int<8>)43;	// L1051
+          if (((-v559) + 111) >= 0 && ((-v560) + 111) >= 0) {	// L1052
+            ap_int<8> v563 = v554[v558][v561][v559][v560];	// L1053
+            v562 = v563;	// L1054
           }
-          int8_t v586 = v584;	// L1083
-          v579[v580][v583][v581][v582] = v586;	// L1084
+          ap_int<8> v564 = v562;	// L1056
+          v557[v558][v561][v559][v560] = v564;	// L1057
         }
       }
     }
   }
-  int8_t v587[1][64][112][112];	// L1089
-  #pragma HLS stream variable=v587 depth=10 type=fifo
+  ap_int<8> v565[1][64][112][112];	// L1062
+  #pragma HLS stream variable=v565 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v587 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v565 type=ram_t2p impl=bram
 
-  int8_t v588[1][64][3][114];	// L1090
-  #pragma HLS array_partition variable=v588 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v588 type=ram_2p impl=bram
+  ap_int<8> v566[1][64][3][114];	// L1063
+  #pragma HLS array_partition variable=v566 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v566 type=ram_2p impl=bram
 
-  int8_t v589[1][64][3][3];	// L1091
-  #pragma HLS array_partition variable=v589 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v589 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v589 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v589 type=ram_2p impl=lutram
+  ap_int<8> v567[1][64][3][3];	// L1064
+  #pragma HLS array_partition variable=v567 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v567 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v567 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v567 type=ram_2p impl=lutram
 
-  for (int v590 = 0; v590 < 1; v590 += 1) {	// L1092
-    for (int v591 = 0; v591 < 114; v591 += 1) {	// L1093
-      for (int v592 = 0; v592 < 114; v592 += 1) {	// L1094
-        for (int v593 = 0; v593 < 64; v593 += 1) {	// L1095
-          int8_t v594 = v588[v590][v593][1][v592];	// L1096
-          v588[v590][v593][0][v592] = v594;	// L1097
-          int8_t v595 = v588[v590][v593][2][v592];	// L1098
-          v588[v590][v593][1][v592] = v595;	// L1099
-          int8_t v596 = v579[v590][v593][v591][v592];	// L1100
-          v588[v590][v593][2][v592] = v596;	// L1101
+  for (int v568 = 0; v568 < 1; v568 += 1) {	// L1065
+    for (int v569 = 0; v569 < 114; v569 += 1) {	// L1066
+      for (int v570 = 0; v570 < 114; v570 += 1) {	// L1067
+        for (int v571 = 0; v571 < 64; v571 += 1) {	// L1068
+          ap_int<8> v572 = v566[v568][v571][1][v570];	// L1069
+          v566[v568][v571][0][v570] = v572;	// L1070
+          ap_int<8> v573 = v566[v568][v571][2][v570];	// L1071
+          v566[v568][v571][1][v570] = v573;	// L1072
+          ap_int<8> v574 = v557[v568][v571][v569][v570];	// L1073
+          v566[v568][v571][2][v570] = v574;	// L1074
         }
-        if ((v591 - 2) >= 0) {	// L1103
-          for (int v597 = 0; v597 < 64; v597 += 1) {	// L1104
-            for (int v598 = 0; v598 < 3; v598 += 1) {	// L1105
-              int8_t v599 = v589[v590][v597][v598][1];	// L1106
-              v589[v590][v597][v598][0] = v599;	// L1107
-              int8_t v600 = v589[v590][v597][v598][2];	// L1108
-              v589[v590][v597][v598][1] = v600;	// L1109
-              int8_t v601 = v588[v590][v597][v598][v592];	// L1110
-              v589[v590][v597][v598][2] = v601;	// L1111
+        if ((v569 - 2) >= 0) {	// L1076
+          for (int v575 = 0; v575 < 64; v575 += 1) {	// L1077
+            for (int v576 = 0; v576 < 3; v576 += 1) {	// L1078
+              ap_int<8> v577 = v567[v568][v575][v576][1];	// L1079
+              v567[v568][v575][v576][0] = v577;	// L1080
+              ap_int<8> v578 = v567[v568][v575][v576][2];	// L1081
+              v567[v568][v575][v576][1] = v578;	// L1082
+              ap_int<8> v579 = v566[v568][v575][v576][v570];	// L1083
+              v567[v568][v575][v576][2] = v579;	// L1084
             }
           }
-          if ((v592 - 2) >= 0) {	// L1114
-            int8_t v602[64];	// L1115
-            #pragma HLS bind_storage variable=v602 type=ram_2p impl=bram
+          if ((v570 - 2) >= 0) {	// L1087
+            ap_int<8> v580[64];	// L1088
+            #pragma HLS bind_storage variable=v580 type=ram_2p impl=bram
 
-            for (int v603 = 0; v603 < 64; v603 += 1) {	// L1116
-              v602[v603] = (int8_t)0.000000;	// L1117
-              for (int v604 = 0; v604 < 4; v604 += 1) {	// L1118
+            for (int v581 = 0; v581 < 64; v581 += 1) {	// L1089
+              v580[v581] = (ap_int<8>)0;	// L1090
+              for (int v582 = 0; v582 < 4; v582 += 1) {	// L1091
                 #pragma HLS pipeline II=1
-                for (int v605 = 0; v605 < 16; v605 += 1) {	// L1119
-                  for (int v606 = 0; v606 < 3; v606 += 1) {	// L1120
-                    for (int v607 = 0; v607 < 3; v607 += 1) {	// L1121
-                      int8_t v608 = v589[v590][(v605 + (v604 * 16))][v606][v607];	// L1122
-                      int8_t v609 = v576[v603][(v605 + (v604 * 16))][v606][v607];	// L1123
-                      int8_t v610 = v608 * v609;	// L1124
-                      int8_t v611 = v602[v603];	// L1125
-                      int8_t v612 = v611 + v610;	// L1126
-                      v602[v603] = v612;	// L1127
+                for (int v583 = 0; v583 < 16; v583 += 1) {	// L1092
+                  for (int v584 = 0; v584 < 3; v584 += 1) {	// L1093
+                    for (int v585 = 0; v585 < 3; v585 += 1) {	// L1094
+                      ap_int<8> v586 = v567[v568][(v583 + (v582 * 16))][v584][v585];	// L1095
+                      ap_int<8> v587 = v555[v581][(v583 + (v582 * 16))][v584][v585];	// L1096
+                      ap_int<8> v588 = v586 * v587;	// L1097
+                      ap_int<8> v589 = v580[v581];	// L1098
+                      ap_int<8> v590 = v589 + v588;	// L1099
+                      v580[v581] = v590;	// L1100
                     }
                   }
                 }
               }
-              int8_t v613 = v602[v603];	// L1132
-              v587[v590][v603][(v591 - 2)][(v592 - 2)] = v613;	// L1133
+              ap_int<8> v591 = v580[v581];	// L1105
+              v565[v568][v581][(v569 - 2)][(v570 - 2)] = v591;	// L1106
             }
           }
         }
       }
     }
   }
-  for (int v614 = 0; v614 < 1; v614 += 1) {	// L1140
-    for (int v615 = 0; v615 < 112; v615 += 1) {	// L1141
-      for (int v616 = 0; v616 < 112; v616 += 1) {	// L1142
-        for (int v617 = 0; v617 < 64; v617 += 1) {	// L1143
-          int8_t v618 = v587[0][v617][v615][v616];	// L1144
-          bool v619 = v618 > (int8_t)0.000000;	// L1145
-          int8_t v620 = v619 ? v618 : (int8_t)0.000000;	// L1146
-          v578[v614][v617][v615][v616] = v620;	// L1147
+  for (int v592 = 0; v592 < 1; v592 += 1) {	// L1113
+    for (int v593 = 0; v593 < 112; v593 += 1) {	// L1114
+      for (int v594 = 0; v594 < 112; v594 += 1) {	// L1115
+        for (int v595 = 0; v595 < 64; v595 += 1) {	// L1116
+          ap_int<8> v596 = v565[0][v595][v593][v594];	// L1117
+          bool v597 = v596 > (ap_int<8>)43;	// L1118
+          ap_int<8> v598 = v597 ? v596 : (ap_int<8>)43;	// L1119
+          v556[v592][v595][v593][v594] = v598;	// L1120
         }
       }
     }
   }
-  return ;	// L1152
+  return ;	// L1125
 }
 
 void main_graph_node19(
-  int8_t v621[64][32][3][3],
-  int8_t v622[1][32][112][112],
-  int8_t v623[1][64][112][112]
-) {	// L1154
+  ap_int<8> v599[1][32][112][112],
+  ap_int<8> v600[64][32][3][3],
+  ap_int<8> v601[1][64][112][112]
+) {	// L1127
   #pragma HLS dataflow
 
-  int8_t v624[1][32][114][114];	// L1156
-  #pragma HLS stream variable=v624 depth=10 type=fifo
+  ap_int<8> v602[1][32][114][114];	// L1130
+  #pragma HLS stream variable=v602 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v624 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v602 type=ram_t2p impl=bram
 
-  for (int v625 = 0; v625 < 1; v625 += 1) {	// L1157
-    for (int v626 = 0; v626 < 114; v626 += 1) {	// L1158
-      for (int v627 = 0; v627 < 114; v627 += 1) {	// L1159
-        for (int v628 = 0; v628 < 32; v628 += 1) {	// L1160
-          int8_t v629;	// L1161
-          v629 = (int8_t)0.000000;	// L1162
-          if (((-v626) + 111) >= 0 && ((-v627) + 111) >= 0) {	// L1163
-            int8_t v630 = v622[v625][v628][v626][v627];	// L1164
-            v629 = v630;	// L1165
+  for (int v603 = 0; v603 < 1; v603 += 1) {	// L1131
+    for (int v604 = 0; v604 < 114; v604 += 1) {	// L1132
+      for (int v605 = 0; v605 < 114; v605 += 1) {	// L1133
+        for (int v606 = 0; v606 < 32; v606 += 1) {	// L1134
+          ap_int<8> v607;	// L1135
+          v607 = (ap_int<8>)43;	// L1136
+          if (((-v604) + 111) >= 0 && ((-v605) + 111) >= 0) {	// L1137
+            ap_int<8> v608 = v599[v603][v606][v604][v605];	// L1138
+            v607 = v608;	// L1139
           }
-          int8_t v631 = v629;	// L1167
-          v624[v625][v628][v626][v627] = v631;	// L1168
+          ap_int<8> v609 = v607;	// L1141
+          v602[v603][v606][v604][v605] = v609;	// L1142
         }
       }
     }
   }
-  int8_t v632[1][64][112][112];	// L1173
-  #pragma HLS stream variable=v632 depth=10 type=fifo
+  ap_int<8> v610[1][64][112][112];	// L1147
+  #pragma HLS stream variable=v610 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v632 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v610 type=ram_t2p impl=bram
 
-  int8_t v633[1][32][3][114];	// L1174
-  #pragma HLS array_partition variable=v633 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v633 type=ram_2p impl=bram
+  ap_int<8> v611[1][32][3][114];	// L1148
+  #pragma HLS array_partition variable=v611 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v611 type=ram_2p impl=bram
 
-  int8_t v634[1][32][3][3];	// L1175
-  #pragma HLS array_partition variable=v634 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v634 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v634 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v634 type=ram_2p impl=lutram
+  ap_int<8> v612[1][32][3][3];	// L1149
+  #pragma HLS array_partition variable=v612 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v612 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v612 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v612 type=ram_2p impl=lutram
 
-  for (int v635 = 0; v635 < 1; v635 += 1) {	// L1176
-    for (int v636 = 0; v636 < 114; v636 += 1) {	// L1177
-      for (int v637 = 0; v637 < 114; v637 += 1) {	// L1178
-        for (int v638 = 0; v638 < 32; v638 += 1) {	// L1179
-          int8_t v639 = v633[v635][v638][1][v637];	// L1180
-          v633[v635][v638][0][v637] = v639;	// L1181
-          int8_t v640 = v633[v635][v638][2][v637];	// L1182
-          v633[v635][v638][1][v637] = v640;	// L1183
-          int8_t v641 = v624[v635][v638][v636][v637];	// L1184
-          v633[v635][v638][2][v637] = v641;	// L1185
+  for (int v613 = 0; v613 < 1; v613 += 1) {	// L1150
+    for (int v614 = 0; v614 < 114; v614 += 1) {	// L1151
+      for (int v615 = 0; v615 < 114; v615 += 1) {	// L1152
+        for (int v616 = 0; v616 < 32; v616 += 1) {	// L1153
+          ap_int<8> v617 = v611[v613][v616][1][v615];	// L1154
+          v611[v613][v616][0][v615] = v617;	// L1155
+          ap_int<8> v618 = v611[v613][v616][2][v615];	// L1156
+          v611[v613][v616][1][v615] = v618;	// L1157
+          ap_int<8> v619 = v602[v613][v616][v614][v615];	// L1158
+          v611[v613][v616][2][v615] = v619;	// L1159
         }
-        if ((v636 - 2) >= 0) {	// L1187
-          for (int v642 = 0; v642 < 32; v642 += 1) {	// L1188
-            for (int v643 = 0; v643 < 3; v643 += 1) {	// L1189
-              int8_t v644 = v634[v635][v642][v643][1];	// L1190
-              v634[v635][v642][v643][0] = v644;	// L1191
-              int8_t v645 = v634[v635][v642][v643][2];	// L1192
-              v634[v635][v642][v643][1] = v645;	// L1193
-              int8_t v646 = v633[v635][v642][v643][v637];	// L1194
-              v634[v635][v642][v643][2] = v646;	// L1195
+        if ((v614 - 2) >= 0) {	// L1161
+          for (int v620 = 0; v620 < 32; v620 += 1) {	// L1162
+            for (int v621 = 0; v621 < 3; v621 += 1) {	// L1163
+              ap_int<8> v622 = v612[v613][v620][v621][1];	// L1164
+              v612[v613][v620][v621][0] = v622;	// L1165
+              ap_int<8> v623 = v612[v613][v620][v621][2];	// L1166
+              v612[v613][v620][v621][1] = v623;	// L1167
+              ap_int<8> v624 = v611[v613][v620][v621][v615];	// L1168
+              v612[v613][v620][v621][2] = v624;	// L1169
             }
           }
-          if ((v637 - 2) >= 0) {	// L1198
-            int8_t v647[64];	// L1199
-            #pragma HLS bind_storage variable=v647 type=ram_2p impl=bram
+          if ((v615 - 2) >= 0) {	// L1172
+            ap_int<8> v625[64];	// L1173
+            #pragma HLS bind_storage variable=v625 type=ram_2p impl=bram
 
-            for (int v648 = 0; v648 < 64; v648 += 1) {	// L1200
-              v647[v648] = (int8_t)0.000000;	// L1201
-              for (int v649 = 0; v649 < 4; v649 += 1) {	// L1202
+            for (int v626 = 0; v626 < 64; v626 += 1) {	// L1174
+              v625[v626] = (ap_int<8>)0;	// L1175
+              for (int v627 = 0; v627 < 4; v627 += 1) {	// L1176
                 #pragma HLS pipeline II=1
-                for (int v650 = 0; v650 < 8; v650 += 1) {	// L1203
-                  for (int v651 = 0; v651 < 3; v651 += 1) {	// L1204
-                    for (int v652 = 0; v652 < 3; v652 += 1) {	// L1205
-                      int8_t v653 = v634[v635][(v650 + (v649 * 8))][v651][v652];	// L1206
-                      int8_t v654 = v621[v648][(v650 + (v649 * 8))][v651][v652];	// L1207
-                      int8_t v655 = v653 * v654;	// L1208
-                      int8_t v656 = v647[v648];	// L1209
-                      int8_t v657 = v656 + v655;	// L1210
-                      v647[v648] = v657;	// L1211
+                for (int v628 = 0; v628 < 8; v628 += 1) {	// L1177
+                  for (int v629 = 0; v629 < 3; v629 += 1) {	// L1178
+                    for (int v630 = 0; v630 < 3; v630 += 1) {	// L1179
+                      ap_int<8> v631 = v612[v613][(v628 + (v627 * 8))][v629][v630];	// L1180
+                      ap_int<8> v632 = v600[v626][(v628 + (v627 * 8))][v629][v630];	// L1181
+                      ap_int<8> v633 = v631 * v632;	// L1182
+                      ap_int<8> v634 = v625[v626];	// L1183
+                      ap_int<8> v635 = v634 + v633;	// L1184
+                      v625[v626] = v635;	// L1185
                     }
                   }
                 }
               }
-              int8_t v658 = v647[v648];	// L1216
-              v632[v635][v648][(v636 - 2)][(v637 - 2)] = v658;	// L1217
+              ap_int<8> v636 = v625[v626];	// L1190
+              v610[v613][v626][(v614 - 2)][(v615 - 2)] = v636;	// L1191
             }
           }
         }
       }
     }
   }
-  for (int v659 = 0; v659 < 1; v659 += 1) {	// L1224
-    for (int v660 = 0; v660 < 112; v660 += 1) {	// L1225
-      for (int v661 = 0; v661 < 112; v661 += 1) {	// L1226
-        for (int v662 = 0; v662 < 64; v662 += 1) {	// L1227
-          int8_t v663 = v632[0][v662][v660][v661];	// L1228
-          bool v664 = v663 > (int8_t)0.000000;	// L1229
-          int8_t v665 = v664 ? v663 : (int8_t)0.000000;	// L1230
-          v623[v659][v662][v660][v661] = v665;	// L1231
+  for (int v637 = 0; v637 < 1; v637 += 1) {	// L1198
+    for (int v638 = 0; v638 < 112; v638 += 1) {	// L1199
+      for (int v639 = 0; v639 < 112; v639 += 1) {	// L1200
+        for (int v640 = 0; v640 < 64; v640 += 1) {	// L1201
+          ap_int<8> v641 = v610[0][v640][v638][v639];	// L1202
+          bool v642 = v641 > (ap_int<8>)43;	// L1203
+          ap_int<8> v643 = v642 ? v641 : (ap_int<8>)43;	// L1204
+          v601[v637][v640][v638][v639] = v643;	// L1205
         }
       }
     }
   }
-  return ;	// L1236
+  return ;	// L1210
 }
 
 void main_graph_node20(
-  int8_t v666[1][32][224][224],
-  int8_t v667[1][32][112][112]
-) {	// L1238
+  ap_int<8> v644[1][32][224][224],
+  ap_int<8> v645[1][32][112][112]
+) {	// L1212
   #pragma HLS dataflow
 
-  int8_t v668;	// L1241
-  v668 = (int8_t)-INFINITY;	// L1242
-  int8_t v669[1][32][224][224];	// L1243
-  #pragma HLS bind_storage variable=v669 type=ram_2p impl=bram
-
-  for (int v670 = 0; v670 < 1; v670 += 1) {	// L1244
-    for (int v671 = 0; v671 < 224; v671 += 1) {	// L1245
-      for (int v672 = 0; v672 < 224; v672 += 1) {	// L1246
-        for (int v673 = 0; v673 < 32; v673 += 1) {	// L1247
-          int8_t v674 = v666[v670][v673][v671][v672];	// L1248
-          v669[v670][v673][v671][v672] = v674;	// L1249
+  for (int v646 = 0; v646 < 1; v646 += 1) {	// L1214
+    for (int v647 = 0; v647 < 112; v647 += 1) {	// L1215
+      for (int v648 = 0; v648 < 112; v648 += 1) {	// L1216
+        for (int v649 = 0; v649 < 32; v649 += 1) {	// L1217
+          v645[v646][v649][v647][v648] = (ap_int<8>)43;	// L1218
         }
       }
     }
   }
-  for (int v675 = 0; v675 < 1; v675 += 1) {	// L1254
-    for (int v676 = 0; v676 < 112; v676 += 1) {	// L1255
-      for (int v677 = 0; v677 < 112; v677 += 1) {	// L1256
-        for (int v678 = 0; v678 < 32; v678 += 1) {	// L1257
-          int8_t v679;	// L1258
-          v679 = (int8_t)0.000000;	// L1259
-          for (int v680 = 0; v680 < 2; v680 += 1) {	// L1260
-            for (int v681 = 0; v681 < 2; v681 += 1) {	// L1261
-              int8_t v682 = v669[v675][v678][((v676 * 2) + v680)][((v677 * 2) + v681)];	// L1262
-              int8_t v683 = v668;	// L1263
-              int8_t v684 = max(v683, v682);	// L1264
-              v679 = v684;	// L1265
+  for (int v650 = 0; v650 < 1; v650 += 1) {	// L1223
+    for (int v651 = 0; v651 < 112; v651 += 1) {	// L1224
+      for (int v652 = 0; v652 < 2; v652 += 1) {	// L1225
+        for (int v653 = 0; v653 < 112; v653 += 1) {	// L1226
+          for (int v654 = 0; v654 < 2; v654 += 1) {	// L1227
+            for (int v655 = 0; v655 < 32; v655 += 1) {	// L1228
+              ap_int<8> v656 = v644[v650][v655][((v651 * 2) + v652)][((v653 * 2) + v654)];	// L1229
+              ap_int<8> v657 = v645[v650][v655][v651][v653];	// L1230
+              ap_int<8> v658 = max(v657, v656);	// L1231
+              v645[v650][v655][v651][v653] = v658;	// L1232
             }
           }
-          int8_t v685 = v679;	// L1268
-          v667[v675][v678][v676][v677] = v685;	// L1269
         }
       }
     }
   }
-  return ;	// L1274
+  return ;	// L1239
 }
 
 void main_graph_node21(
-  int8_t v686[1][32][224][224],
-  int8_t v687[32][32][3][3],
-  int8_t v688[1][32][224][224]
-) {	// L1276
+  ap_int<8> v659[1][32][224][224],
+  ap_int<8> v660[32][32][3][3],
+  ap_int<8> v661[1][32][224][224]
+) {	// L1241
   #pragma HLS dataflow
 
-  int8_t v689[1][32][226][226];	// L1278
-  #pragma HLS stream variable=v689 depth=10 type=fifo
+  ap_int<8> v662[1][32][226][226];	// L1244
+  #pragma HLS stream variable=v662 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v689 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v662 type=ram_t2p impl=bram
 
-  for (int v690 = 0; v690 < 1; v690 += 1) {	// L1279
-    for (int v691 = 0; v691 < 226; v691 += 1) {	// L1280
-      for (int v692 = 0; v692 < 226; v692 += 1) {	// L1281
-        for (int v693 = 0; v693 < 32; v693 += 1) {	// L1282
-          int8_t v694;	// L1283
-          v694 = (int8_t)0.000000;	// L1284
-          if (((-v691) + 223) >= 0 && ((-v692) + 223) >= 0) {	// L1285
-            int8_t v695 = v686[v690][v693][v691][v692];	// L1286
-            v694 = v695;	// L1287
+  for (int v663 = 0; v663 < 1; v663 += 1) {	// L1245
+    for (int v664 = 0; v664 < 226; v664 += 1) {	// L1246
+      for (int v665 = 0; v665 < 226; v665 += 1) {	// L1247
+        for (int v666 = 0; v666 < 32; v666 += 1) {	// L1248
+          ap_int<8> v667;	// L1249
+          v667 = (ap_int<8>)43;	// L1250
+          if (((-v664) + 223) >= 0 && ((-v665) + 223) >= 0) {	// L1251
+            ap_int<8> v668 = v659[v663][v666][v664][v665];	// L1252
+            v667 = v668;	// L1253
           }
-          int8_t v696 = v694;	// L1289
-          v689[v690][v693][v691][v692] = v696;	// L1290
+          ap_int<8> v669 = v667;	// L1255
+          v662[v663][v666][v664][v665] = v669;	// L1256
         }
       }
     }
   }
-  int8_t v697[1][32][224][224];	// L1295
-  #pragma HLS stream variable=v697 depth=10 type=fifo
+  ap_int<8> v670[1][32][224][224];	// L1261
+  #pragma HLS stream variable=v670 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v697 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v670 type=ram_t2p impl=bram
 
-  int8_t v698[1][32][3][226];	// L1296
-  #pragma HLS array_partition variable=v698 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v698 type=ram_2p impl=bram
+  ap_int<8> v671[1][32][3][226];	// L1262
+  #pragma HLS array_partition variable=v671 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v671 type=ram_2p impl=bram
 
-  int8_t v699[1][32][3][3];	// L1297
-  #pragma HLS array_partition variable=v699 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v699 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v699 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v699 type=ram_2p impl=lutram
+  ap_int<8> v672[1][32][3][3];	// L1263
+  #pragma HLS array_partition variable=v672 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v672 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v672 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v672 type=ram_2p impl=lutram
 
-  for (int v700 = 0; v700 < 1; v700 += 1) {	// L1298
-    for (int v701 = 0; v701 < 226; v701 += 1) {	// L1299
-      for (int v702 = 0; v702 < 226; v702 += 1) {	// L1300
-        for (int v703 = 0; v703 < 32; v703 += 1) {	// L1301
-          int8_t v704 = v698[v700][v703][1][v702];	// L1302
-          v698[v700][v703][0][v702] = v704;	// L1303
-          int8_t v705 = v698[v700][v703][2][v702];	// L1304
-          v698[v700][v703][1][v702] = v705;	// L1305
-          int8_t v706 = v689[v700][v703][v701][v702];	// L1306
-          v698[v700][v703][2][v702] = v706;	// L1307
+  for (int v673 = 0; v673 < 1; v673 += 1) {	// L1264
+    for (int v674 = 0; v674 < 226; v674 += 1) {	// L1265
+      for (int v675 = 0; v675 < 226; v675 += 1) {	// L1266
+        for (int v676 = 0; v676 < 32; v676 += 1) {	// L1267
+          ap_int<8> v677 = v671[v673][v676][1][v675];	// L1268
+          v671[v673][v676][0][v675] = v677;	// L1269
+          ap_int<8> v678 = v671[v673][v676][2][v675];	// L1270
+          v671[v673][v676][1][v675] = v678;	// L1271
+          ap_int<8> v679 = v662[v673][v676][v674][v675];	// L1272
+          v671[v673][v676][2][v675] = v679;	// L1273
         }
-        if ((v701 - 2) >= 0) {	// L1309
-          for (int v707 = 0; v707 < 32; v707 += 1) {	// L1310
-            for (int v708 = 0; v708 < 3; v708 += 1) {	// L1311
-              int8_t v709 = v699[v700][v707][v708][1];	// L1312
-              v699[v700][v707][v708][0] = v709;	// L1313
-              int8_t v710 = v699[v700][v707][v708][2];	// L1314
-              v699[v700][v707][v708][1] = v710;	// L1315
-              int8_t v711 = v698[v700][v707][v708][v702];	// L1316
-              v699[v700][v707][v708][2] = v711;	// L1317
+        if ((v674 - 2) >= 0) {	// L1275
+          for (int v680 = 0; v680 < 32; v680 += 1) {	// L1276
+            for (int v681 = 0; v681 < 3; v681 += 1) {	// L1277
+              ap_int<8> v682 = v672[v673][v680][v681][1];	// L1278
+              v672[v673][v680][v681][0] = v682;	// L1279
+              ap_int<8> v683 = v672[v673][v680][v681][2];	// L1280
+              v672[v673][v680][v681][1] = v683;	// L1281
+              ap_int<8> v684 = v671[v673][v680][v681][v675];	// L1282
+              v672[v673][v680][v681][2] = v684;	// L1283
             }
           }
-          if ((v702 - 2) >= 0) {	// L1320
-            int8_t v712[32];	// L1321
-            #pragma HLS bind_storage variable=v712 type=ram_2p impl=bram
+          if ((v675 - 2) >= 0) {	// L1286
+            ap_int<8> v685[32];	// L1287
+            #pragma HLS bind_storage variable=v685 type=ram_2p impl=bram
 
-            for (int v713 = 0; v713 < 32; v713 += 1) {	// L1322
-              v712[v713] = (int8_t)0.000000;	// L1323
-              for (int v714 = 0; v714 < 2; v714 += 1) {	// L1324
+            for (int v686 = 0; v686 < 32; v686 += 1) {	// L1288
+              v685[v686] = (ap_int<8>)0;	// L1289
+              for (int v687 = 0; v687 < 2; v687 += 1) {	// L1290
                 #pragma HLS pipeline II=1
-                for (int v715 = 0; v715 < 16; v715 += 1) {	// L1325
-                  for (int v716 = 0; v716 < 3; v716 += 1) {	// L1326
-                    for (int v717 = 0; v717 < 3; v717 += 1) {	// L1327
-                      int8_t v718 = v699[v700][(v715 + (v714 * 16))][v716][v717];	// L1328
-                      int8_t v719 = v687[v713][(v715 + (v714 * 16))][v716][v717];	// L1329
-                      int8_t v720 = v718 * v719;	// L1330
-                      int8_t v721 = v712[v713];	// L1331
-                      int8_t v722 = v721 + v720;	// L1332
-                      v712[v713] = v722;	// L1333
+                for (int v688 = 0; v688 < 16; v688 += 1) {	// L1291
+                  for (int v689 = 0; v689 < 3; v689 += 1) {	// L1292
+                    for (int v690 = 0; v690 < 3; v690 += 1) {	// L1293
+                      ap_int<8> v691 = v672[v673][(v688 + (v687 * 16))][v689][v690];	// L1294
+                      ap_int<8> v692 = v660[v686][(v688 + (v687 * 16))][v689][v690];	// L1295
+                      ap_int<8> v693 = v691 * v692;	// L1296
+                      ap_int<8> v694 = v685[v686];	// L1297
+                      ap_int<8> v695 = v694 + v693;	// L1298
+                      v685[v686] = v695;	// L1299
                     }
                   }
                 }
               }
-              int8_t v723 = v712[v713];	// L1338
-              v697[v700][v713][(v701 - 2)][(v702 - 2)] = v723;	// L1339
+              ap_int<8> v696 = v685[v686];	// L1304
+              v670[v673][v686][(v674 - 2)][(v675 - 2)] = v696;	// L1305
             }
           }
         }
       }
     }
   }
-  for (int v724 = 0; v724 < 1; v724 += 1) {	// L1346
-    for (int v725 = 0; v725 < 224; v725 += 1) {	// L1347
-      for (int v726 = 0; v726 < 224; v726 += 1) {	// L1348
-        for (int v727 = 0; v727 < 32; v727 += 1) {	// L1349
-          int8_t v728 = v697[0][v727][v725][v726];	// L1350
-          bool v729 = v728 > (int8_t)0.000000;	// L1351
-          int8_t v730 = v729 ? v728 : (int8_t)0.000000;	// L1352
-          v688[v724][v727][v725][v726] = v730;	// L1353
+  for (int v697 = 0; v697 < 1; v697 += 1) {	// L1312
+    for (int v698 = 0; v698 < 224; v698 += 1) {	// L1313
+      for (int v699 = 0; v699 < 224; v699 += 1) {	// L1314
+        for (int v700 = 0; v700 < 32; v700 += 1) {	// L1315
+          ap_int<8> v701 = v670[0][v700][v698][v699];	// L1316
+          bool v702 = v701 > (ap_int<8>)43;	// L1317
+          ap_int<8> v703 = v702 ? v701 : (ap_int<8>)43;	// L1318
+          v661[v697][v700][v698][v699] = v703;	// L1319
         }
       }
     }
   }
-  return ;	// L1358
+  return ;	// L1324
 }
 
 void main_graph_node22(
-  int8_t v731[1][3][224][224],
-  int8_t v732[32][3][3][3],
-  int8_t v733[1][32][224][224]
-) {	// L1360
+  ap_int<8> v704[32][3][3][3],
+  ap_int<8> v705[1][3][224][224],
+  ap_int<8> v706[1][32][224][224]
+) {	// L1326
   #pragma HLS dataflow
 
-  int8_t v734[1][3][226][226];	// L1362
-  #pragma HLS stream variable=v734 depth=10 type=fifo
+  ap_int<8> v707[1][3][226][226];	// L1329
+  #pragma HLS stream variable=v707 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v734 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v707 type=ram_t2p impl=bram
 
-  for (int v735 = 0; v735 < 1; v735 += 1) {	// L1363
-    for (int v736 = 0; v736 < 226; v736 += 1) {	// L1364
-      for (int v737 = 0; v737 < 226; v737 += 1) {	// L1365
-        for (int v738 = 0; v738 < 3; v738 += 1) {	// L1366
-          int8_t v739;	// L1367
-          v739 = (int8_t)0.000000;	// L1368
-          if (((-v736) + 223) >= 0 && ((-v737) + 223) >= 0) {	// L1369
-            int8_t v740 = v731[v735][v738][v736][v737];	// L1370
-            v739 = v740;	// L1371
+  for (int v708 = 0; v708 < 1; v708 += 1) {	// L1330
+    for (int v709 = 0; v709 < 226; v709 += 1) {	// L1331
+      for (int v710 = 0; v710 < 226; v710 += 1) {	// L1332
+        for (int v711 = 0; v711 < 3; v711 += 1) {	// L1333
+          ap_int<8> v712;	// L1334
+          v712 = (ap_int<8>)43;	// L1335
+          if (((-v709) + 223) >= 0 && ((-v710) + 223) >= 0) {	// L1336
+            ap_int<8> v713 = v705[v708][v711][v709][v710];	// L1337
+            v712 = v713;	// L1338
           }
-          int8_t v741 = v739;	// L1373
-          v734[v735][v738][v736][v737] = v741;	// L1374
+          ap_int<8> v714 = v712;	// L1340
+          v707[v708][v711][v709][v710] = v714;	// L1341
         }
       }
     }
   }
-  int8_t v742[1][32][224][224];	// L1379
-  #pragma HLS stream variable=v742 depth=10 type=fifo
+  ap_int<8> v715[1][32][224][224];	// L1346
+  #pragma HLS stream variable=v715 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v742 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v715 type=ram_t2p impl=bram
 
-  int8_t v743[1][3][3][226];	// L1380
-  #pragma HLS array_partition variable=v743 cyclic factor=3 dim=3
-  #pragma HLS bind_storage variable=v743 type=ram_2p impl=lutram
+  ap_int<8> v716[1][3][3][226];	// L1347
+  #pragma HLS array_partition variable=v716 cyclic factor=3 dim=3
+  #pragma HLS bind_storage variable=v716 type=ram_2p impl=lutram
 
-  int8_t v744[1][3][3][3];	// L1381
-  #pragma HLS array_partition variable=v744 cyclic factor=3 dim=2
-  #pragma HLS array_partition variable=v744 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v744 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v744 type=ram_2p impl=lutram
+  ap_int<8> v717[1][3][3][3];	// L1348
+  #pragma HLS array_partition variable=v717 cyclic factor=3 dim=2
+  #pragma HLS array_partition variable=v717 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v717 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v717 type=ram_2p impl=lutram
 
-  for (int v745 = 0; v745 < 1; v745 += 1) {	// L1382
-    for (int v746 = 0; v746 < 226; v746 += 1) {	// L1383
-      for (int v747 = 0; v747 < 226; v747 += 1) {	// L1384
-        for (int v748 = 0; v748 < 3; v748 += 1) {	// L1385
-          int8_t v749 = v743[v745][v748][1][v747];	// L1386
-          v743[v745][v748][0][v747] = v749;	// L1387
-          int8_t v750 = v743[v745][v748][2][v747];	// L1388
-          v743[v745][v748][1][v747] = v750;	// L1389
-          int8_t v751 = v734[v745][v748][v746][v747];	// L1390
-          v743[v745][v748][2][v747] = v751;	// L1391
+  for (int v718 = 0; v718 < 1; v718 += 1) {	// L1349
+    for (int v719 = 0; v719 < 226; v719 += 1) {	// L1350
+      for (int v720 = 0; v720 < 226; v720 += 1) {	// L1351
+        for (int v721 = 0; v721 < 3; v721 += 1) {	// L1352
+          ap_int<8> v722 = v716[v718][v721][1][v720];	// L1353
+          v716[v718][v721][0][v720] = v722;	// L1354
+          ap_int<8> v723 = v716[v718][v721][2][v720];	// L1355
+          v716[v718][v721][1][v720] = v723;	// L1356
+          ap_int<8> v724 = v707[v718][v721][v719][v720];	// L1357
+          v716[v718][v721][2][v720] = v724;	// L1358
         }
-        if ((v746 - 2) >= 0) {	// L1393
-          for (int v752 = 0; v752 < 3; v752 += 1) {	// L1394
-            for (int v753 = 0; v753 < 3; v753 += 1) {	// L1395
-              int8_t v754 = v744[v745][v752][v753][1];	// L1396
-              v744[v745][v752][v753][0] = v754;	// L1397
-              int8_t v755 = v744[v745][v752][v753][2];	// L1398
-              v744[v745][v752][v753][1] = v755;	// L1399
-              int8_t v756 = v743[v745][v752][v753][v747];	// L1400
-              v744[v745][v752][v753][2] = v756;	// L1401
+        if ((v719 - 2) >= 0) {	// L1360
+          for (int v725 = 0; v725 < 3; v725 += 1) {	// L1361
+            for (int v726 = 0; v726 < 3; v726 += 1) {	// L1362
+              ap_int<8> v727 = v717[v718][v725][v726][1];	// L1363
+              v717[v718][v725][v726][0] = v727;	// L1364
+              ap_int<8> v728 = v717[v718][v725][v726][2];	// L1365
+              v717[v718][v725][v726][1] = v728;	// L1366
+              ap_int<8> v729 = v716[v718][v725][v726][v720];	// L1367
+              v717[v718][v725][v726][2] = v729;	// L1368
             }
           }
-          if ((v747 - 2) >= 0) {	// L1404
-            int8_t v757[32];	// L1405
-            #pragma HLS bind_storage variable=v757 type=ram_2p impl=bram
+          if ((v720 - 2) >= 0) {	// L1371
+            ap_int<8> v730[32];	// L1372
+            #pragma HLS bind_storage variable=v730 type=ram_2p impl=bram
 
-            for (int v758 = 0; v758 < 32; v758 += 1) {	// L1406
+            for (int v731 = 0; v731 < 32; v731 += 1) {	// L1373
               #pragma HLS pipeline II=1
-              for (int v759 = 0; v759 < 1; v759 += 1) {	// L1407
-                v757[(v758 + v759)] = (int8_t)0.000000;	// L1408
-                for (int v760 = 0; v760 < 3; v760 += 1) {	// L1409
-                  for (int v761 = 0; v761 < 3; v761 += 1) {	// L1410
-                    for (int v762 = 0; v762 < 3; v762 += 1) {	// L1411
-                      int8_t v763 = v744[v745][v760][v761][v762];	// L1412
-                      int8_t v764 = v732[(v758 + v759)][v760][v761][v762];	// L1413
-                      int8_t v765 = v763 * v764;	// L1414
-                      int8_t v766 = v757[(v758 + v759)];	// L1415
-                      int8_t v767 = v766 + v765;	// L1416
-                      v757[(v758 + v759)] = v767;	// L1417
+              for (int v732 = 0; v732 < 1; v732 += 1) {	// L1374
+                v730[(v731 + v732)] = (ap_int<8>)0;	// L1375
+                for (int v733 = 0; v733 < 3; v733 += 1) {	// L1376
+                  for (int v734 = 0; v734 < 3; v734 += 1) {	// L1377
+                    for (int v735 = 0; v735 < 3; v735 += 1) {	// L1378
+                      ap_int<8> v736 = v717[v718][v733][v734][v735];	// L1379
+                      ap_int<8> v737 = v704[(v731 + v732)][v733][v734][v735];	// L1380
+                      ap_int<8> v738 = v736 * v737;	// L1381
+                      ap_int<8> v739 = v730[(v731 + v732)];	// L1382
+                      ap_int<8> v740 = v739 + v738;	// L1383
+                      v730[(v731 + v732)] = v740;	// L1384
                     }
                   }
                 }
-                int8_t v768 = v757[(v758 + v759)];	// L1421
-                v742[v745][(v758 + v759)][(v746 - 2)][(v747 - 2)] = v768;	// L1422
+                ap_int<8> v741 = v730[(v731 + v732)];	// L1388
+                v715[v718][(v731 + v732)][(v719 - 2)][(v720 - 2)] = v741;	// L1389
               }
             }
           }
@@ -1842,275 +1786,275 @@ void main_graph_node22(
       }
     }
   }
-  for (int v769 = 0; v769 < 1; v769 += 1) {	// L1430
-    for (int v770 = 0; v770 < 224; v770 += 1) {	// L1431
-      for (int v771 = 0; v771 < 224; v771 += 1) {	// L1432
-        for (int v772 = 0; v772 < 32; v772 += 1) {	// L1433
-          int8_t v773 = v742[0][v772][v770][v771];	// L1434
-          bool v774 = v773 > (int8_t)0.000000;	// L1435
-          int8_t v775 = v774 ? v773 : (int8_t)0.000000;	// L1436
-          v733[v769][v772][v770][v771] = v775;	// L1437
+  for (int v742 = 0; v742 < 1; v742 += 1) {	// L1397
+    for (int v743 = 0; v743 < 224; v743 += 1) {	// L1398
+      for (int v744 = 0; v744 < 224; v744 += 1) {	// L1399
+        for (int v745 = 0; v745 < 32; v745 += 1) {	// L1400
+          ap_int<8> v746 = v715[0][v745][v743][v744];	// L1401
+          bool v747 = v746 > (ap_int<8>)43;	// L1402
+          ap_int<8> v748 = v747 ? v746 : (ap_int<8>)43;	// L1403
+          v706[v742][v745][v743][v744] = v748;	// L1404
         }
       }
     }
   }
-  return ;	// L1442
+  return ;	// L1409
 }
 
 /// This is top function.
 void main_graph(
-  int8_t v776[1][3][224][224],
-  int8_t v777[1000],
-  int8_t v778[2048],
-  int8_t v779[2048][512][7][7],
-  int8_t v780[512][512][3][3],
-  int8_t v781[512][512][3][3],
-  int8_t v782[512][256][3][3],
-  int8_t v783[256][256][3][3],
-  int8_t v784[256][256][3][3],
-  int8_t v785[256][128][3][3],
-  int8_t v786[128][128][3][3],
-  int8_t v787[128][128][3][3],
-  int8_t v788[128][64][3][3],
-  int8_t v789[64][64][3][3],
-  int8_t v790[64][32][3][3],
-  int8_t v791[32][32][3][3],
-  int8_t v792[32][3][3][3],
-  int8_t v793[2048][2048],
-  int8_t v794[2048][1000],
-  int8_t v795[1][1000]
-) {	// L1444
+  ap_int<8> v749[1][3][224][224],
+  ap_int<8> v750[1000],
+  ap_int<8> v751[2048],
+  ap_int<8> v752[2048][512][7][7],
+  ap_int<8> v753[512][512][3][3],
+  ap_int<8> v754[512][512][3][3],
+  ap_int<8> v755[512][256][3][3],
+  ap_int<8> v756[256][256][3][3],
+  ap_int<8> v757[256][256][3][3],
+  ap_int<8> v758[256][128][3][3],
+  ap_int<8> v759[128][128][3][3],
+  ap_int<8> v760[128][128][3][3],
+  ap_int<8> v761[128][64][3][3],
+  ap_int<8> v762[64][64][3][3],
+  ap_int<8> v763[64][32][3][3],
+  ap_int<8> v764[32][32][3][3],
+  ap_int<8> v765[32][3][3][3],
+  ap_int<8> v766[2048][2048],
+  ap_int<8> v767[2048][1000],
+  ap_int<8> v768[1][1000]
+) {	// L1411
   #pragma HLS DATAFLOW
   #pragma HLS interface s_axilite port=return bundle=ctrl
-  #pragma HLS interface bram port=v776 bundle=gmem1
-  #pragma HLS bind_storage variable=v776 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v749 bundle=gmem1
+  #pragma HLS bind_storage variable=v749 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v777 bundle=gmem2
-  #pragma HLS bind_storage variable=v777 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v750 bundle=gmem2
+  #pragma HLS bind_storage variable=v750 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v778 bundle=gmem3
-  #pragma HLS bind_storage variable=v778 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v751 bundle=gmem3
+  #pragma HLS bind_storage variable=v751 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v779 bundle=gmem4
-  #pragma HLS array_partition variable=v779 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v779 cyclic factor=7 dim=3
-  #pragma HLS array_partition variable=v779 cyclic factor=7 dim=4
-  #pragma HLS bind_storage variable=v779 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v752 bundle=gmem4
+  #pragma HLS array_partition variable=v752 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v752 cyclic factor=7 dim=3
+  #pragma HLS array_partition variable=v752 cyclic factor=7 dim=4
+  #pragma HLS bind_storage variable=v752 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v780 bundle=gmem5
-  #pragma HLS array_partition variable=v780 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v780 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v780 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v780 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v753 bundle=gmem5
+  #pragma HLS array_partition variable=v753 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v753 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v753 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v753 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v781 bundle=gmem6
-  #pragma HLS array_partition variable=v781 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v781 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v781 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v781 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v754 bundle=gmem6
+  #pragma HLS array_partition variable=v754 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v754 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v754 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v754 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v782 bundle=gmem7
-  #pragma HLS array_partition variable=v782 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v782 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v782 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v782 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v755 bundle=gmem7
+  #pragma HLS array_partition variable=v755 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v755 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v755 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v755 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v783 bundle=gmem8
-  #pragma HLS array_partition variable=v783 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v783 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v783 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v783 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v756 bundle=gmem8
+  #pragma HLS array_partition variable=v756 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v756 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v756 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v756 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v784 bundle=gmem9
-  #pragma HLS array_partition variable=v784 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v784 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v784 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v784 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v757 bundle=gmem9
+  #pragma HLS array_partition variable=v757 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v757 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v757 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v757 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v785 bundle=gmem10
-  #pragma HLS array_partition variable=v785 cyclic factor=4 dim=2
-  #pragma HLS array_partition variable=v785 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v785 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v785 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v758 bundle=gmem10
+  #pragma HLS array_partition variable=v758 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v758 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v758 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v758 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v786 bundle=gmem11
-  #pragma HLS array_partition variable=v786 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v786 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v786 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v786 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v759 bundle=gmem11
+  #pragma HLS array_partition variable=v759 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v759 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v759 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v759 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v787 bundle=gmem12
-  #pragma HLS array_partition variable=v787 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v787 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v787 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v787 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v760 bundle=gmem12
+  #pragma HLS array_partition variable=v760 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v760 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v760 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v760 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v788 bundle=gmem13
-  #pragma HLS array_partition variable=v788 cyclic factor=4 dim=2
-  #pragma HLS array_partition variable=v788 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v788 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v788 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v761 bundle=gmem13
+  #pragma HLS array_partition variable=v761 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v761 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v761 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v761 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v789 bundle=gmem14
-  #pragma HLS array_partition variable=v789 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v789 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v789 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v789 type=ram_2p impl=lutram
+  #pragma HLS interface bram port=v762 bundle=gmem14
+  #pragma HLS array_partition variable=v762 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v762 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v762 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v762 type=ram_2p impl=lutram
 
-  #pragma HLS interface bram port=v790 bundle=gmem15
-  #pragma HLS array_partition variable=v790 cyclic factor=8 dim=2
-  #pragma HLS array_partition variable=v790 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v790 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v790 type=ram_2p impl=lutram
+  #pragma HLS interface bram port=v763 bundle=gmem15
+  #pragma HLS array_partition variable=v763 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v763 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v763 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v763 type=ram_2p impl=lutram
 
-  #pragma HLS interface bram port=v791 bundle=gmem16
-  #pragma HLS array_partition variable=v791 cyclic factor=16 dim=2
-  #pragma HLS array_partition variable=v791 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v791 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v791 type=ram_2p impl=lutram
+  #pragma HLS interface bram port=v764 bundle=gmem16
+  #pragma HLS array_partition variable=v764 cyclic factor=16 dim=2
+  #pragma HLS array_partition variable=v764 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v764 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v764 type=ram_2p impl=lutram
 
-  #pragma HLS interface bram port=v792 bundle=gmem17
-  #pragma HLS array_partition variable=v792 cyclic factor=3 dim=2
-  #pragma HLS array_partition variable=v792 cyclic factor=3 dim=3
-  #pragma HLS array_partition variable=v792 cyclic factor=3 dim=4
-  #pragma HLS bind_storage variable=v792 type=ram_2p impl=lutram
+  #pragma HLS interface bram port=v765 bundle=gmem17
+  #pragma HLS array_partition variable=v765 cyclic factor=3 dim=2
+  #pragma HLS array_partition variable=v765 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v765 cyclic factor=3 dim=4
+  #pragma HLS bind_storage variable=v765 type=ram_2p impl=lutram
 
-  #pragma HLS interface bram port=v793 bundle=gmem18
-  #pragma HLS bind_storage variable=v793 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v766 bundle=gmem18
+  #pragma HLS bind_storage variable=v766 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v794 bundle=gmem19
-  #pragma HLS bind_storage variable=v794 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v767 bundle=gmem19
+  #pragma HLS bind_storage variable=v767 type=ram_t2p impl=bram
 
-  #pragma HLS interface bram port=v795 bundle=gmem20
-  #pragma HLS bind_storage variable=v795 type=ram_t2p impl=bram
+  #pragma HLS interface bram port=v768 bundle=gmem20
+  #pragma HLS bind_storage variable=v768 type=ram_t2p impl=bram
 
   #pragma HLS dataflow
 
-  int8_t v796[1][32][224][224];	// L1446
-  #pragma HLS stream variable=v796 depth=10 type=fifo
+  ap_int<8> v769[1][32][224][224];	// L1413
+  #pragma HLS stream variable=v769 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v796 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v769 type=ram_t2p impl=bram
 
-  main_graph_node22(v776, v792, v796);	// L1447
-  int8_t v797[1][32][224][224];	// L1448
-  #pragma HLS stream variable=v797 depth=10 type=fifo
+  main_graph_node22(v765, v749, v769);	// L1414
+  ap_int<8> v770[1][32][224][224];	// L1415
+  #pragma HLS stream variable=v770 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v797 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v770 type=ram_t2p impl=bram
 
-  main_graph_node21(v796, v791, v797);	// L1449
-  int8_t v798[1][32][112][112];	// L1450
-  #pragma HLS stream variable=v798 depth=10 type=fifo
+  main_graph_node21(v769, v764, v770);	// L1416
+  ap_int<8> v771[1][32][112][112];	// L1417
+  #pragma HLS stream variable=v771 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v798 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v771 type=ram_t2p impl=bram
 
-  main_graph_node20(v797, v798);	// L1451
-  int8_t v799[1][64][112][112];	// L1452
-  #pragma HLS stream variable=v799 depth=10 type=fifo
+  main_graph_node20(v770, v771);	// L1418
+  ap_int<8> v772[1][64][112][112];	// L1419
+  #pragma HLS stream variable=v772 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v799 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v772 type=ram_t2p impl=bram
 
-  main_graph_node19(v790, v798, v799);	// L1453
-  int8_t v800[1][64][112][112];	// L1454
-  #pragma HLS stream variable=v800 depth=10 type=fifo
+  main_graph_node19(v771, v763, v772);	// L1420
+  ap_int<8> v773[1][64][112][112];	// L1421
+  #pragma HLS stream variable=v773 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v800 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v773 type=ram_t2p impl=bram
 
-  main_graph_node18(v789, v799, v800);	// L1455
-  int8_t v801[1][64][56][56];	// L1456
-  #pragma HLS stream variable=v801 depth=10 type=fifo
+  main_graph_node18(v772, v762, v773);	// L1422
+  ap_int<8> v774[1][64][56][56];	// L1423
+  #pragma HLS stream variable=v774 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v801 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v774 type=ram_t2p impl=bram
 
-  main_graph_node17(v800, v801);	// L1457
-  int8_t v802[1][128][56][56];	// L1458
-  #pragma HLS stream variable=v802 depth=10 type=fifo
+  main_graph_node17(v773, v774);	// L1424
+  ap_int<8> v775[1][128][56][56];	// L1425
+  #pragma HLS stream variable=v775 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v802 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v775 type=ram_t2p impl=bram
 
-  main_graph_node16(v788, v801, v802);	// L1459
-  int8_t v803[1][128][56][56];	// L1460
-  #pragma HLS stream variable=v803 depth=10 type=fifo
+  main_graph_node16(v774, v761, v775);	// L1426
+  ap_int<8> v776[1][128][56][56];	// L1427
+  #pragma HLS stream variable=v776 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v803 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v776 type=ram_t2p impl=bram
 
-  main_graph_node15(v787, v802, v803);	// L1461
-  int8_t v804[1][128][56][56];	// L1462
-  #pragma HLS stream variable=v804 depth=10 type=fifo
+  main_graph_node15(v760, v775, v776);	// L1428
+  ap_int<8> v777[1][128][56][56];	// L1429
+  #pragma HLS stream variable=v777 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v804 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v777 type=ram_t2p impl=bram
 
-  main_graph_node14(v803, v786, v804);	// L1463
-  int8_t v805[1][128][28][28];	// L1464
-  #pragma HLS stream variable=v805 depth=10 type=fifo
+  main_graph_node14(v776, v759, v777);	// L1430
+  ap_int<8> v778[1][128][28][28];	// L1431
+  #pragma HLS stream variable=v778 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v805 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v778 type=ram_t2p impl=bram
 
-  main_graph_node13(v804, v805);	// L1465
-  int8_t v806[1][256][28][28];	// L1466
-  #pragma HLS stream variable=v806 depth=10 type=fifo
+  main_graph_node13(v777, v778);	// L1432
+  ap_int<8> v779[1][256][28][28];	// L1433
+  #pragma HLS stream variable=v779 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v806 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v779 type=ram_t2p impl=bram
 
-  main_graph_node12(v805, v785, v806);	// L1467
-  int8_t v807[1][256][28][28];	// L1468
-  #pragma HLS stream variable=v807 depth=10 type=fifo
+  main_graph_node12(v758, v778, v779);	// L1434
+  ap_int<8> v780[1][256][28][28];	// L1435
+  #pragma HLS stream variable=v780 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v807 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v780 type=ram_t2p impl=bram
 
-  main_graph_node11(v806, v784, v807);	// L1469
-  int8_t v808[1][256][28][28];	// L1470
-  #pragma HLS stream variable=v808 depth=10 type=fifo
+  main_graph_node11(v779, v757, v780);	// L1436
+  ap_int<8> v781[1][256][28][28];	// L1437
+  #pragma HLS stream variable=v781 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v808 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v781 type=ram_t2p impl=bram
 
-  main_graph_node10(v807, v783, v808);	// L1471
-  int8_t v809[1][256][14][14];	// L1472
-  #pragma HLS stream variable=v809 depth=10 type=fifo
+  main_graph_node10(v780, v756, v781);	// L1438
+  ap_int<8> v782[1][256][14][14];	// L1439
+  #pragma HLS stream variable=v782 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v809 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v782 type=ram_t2p impl=bram
 
-  main_graph_node9(v808, v809);	// L1473
-  int8_t v810[1][512][14][14];	// L1474
-  #pragma HLS stream variable=v810 depth=10 type=fifo
+  main_graph_node9(v781, v782);	// L1440
+  ap_int<8> v783[1][512][14][14];	// L1441
+  #pragma HLS stream variable=v783 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v810 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v783 type=ram_t2p impl=bram
 
-  main_graph_node8(v809, v782, v810);	// L1475
-  int8_t v811[1][512][14][14];	// L1476
-  #pragma HLS stream variable=v811 depth=10 type=fifo
+  main_graph_node8(v782, v755, v783);	// L1442
+  ap_int<8> v784[1][512][14][14];	// L1443
+  #pragma HLS stream variable=v784 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v811 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v784 type=ram_t2p impl=bram
 
-  main_graph_node7(v810, v781, v811);	// L1477
-  int8_t v812[1][512][14][14];	// L1478
-  #pragma HLS stream variable=v812 depth=10 type=fifo
+  main_graph_node7(v754, v783, v784);	// L1444
+  ap_int<8> v785[1][512][14][14];	// L1445
+  #pragma HLS stream variable=v785 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v812 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v785 type=ram_t2p impl=bram
 
-  main_graph_node6(v780, v811, v812);	// L1479
-  int8_t v813[1][512][7][7];	// L1480
-  #pragma HLS stream variable=v813 depth=10 type=fifo
+  main_graph_node6(v784, v753, v785);	// L1446
+  ap_int<8> v786[1][512][7][7];	// L1447
+  #pragma HLS stream variable=v786 depth=10 type=fifo
 
-  #pragma HLS bind_storage variable=v813 type=ram_t2p impl=bram
+  #pragma HLS bind_storage variable=v786 type=ram_t2p impl=bram
 
-  main_graph_node5(v812, v813);	// L1481
-  int8_t v814[1][2048][1][1];	// L1482
-  #pragma HLS bind_storage variable=v814 type=ram_t2p impl=bram
+  main_graph_node5(v785, v786);	// L1448
+  ap_int<8> v787[1][2048][1][1];	// L1449
+  #pragma HLS bind_storage variable=v787 type=ram_t2p impl=bram
 
-  main_graph_node4(v813, v779, v814);	// L1483
-  int8_t v815[1][2048];	// L1484
-  #pragma HLS bind_storage variable=v815 type=ram_t2p impl=bram
+  main_graph_node4(v752, v786, v787);	// L1450
+  ap_int<8> v788[1][2048];	// L1451
+  #pragma HLS bind_storage variable=v788 type=ram_t2p impl=bram
 
-  main_graph_node3(v814, v793, v815);	// L1485
-  int8_t v816[1][2048];	// L1486
-  #pragma HLS bind_storage variable=v816 type=ram_t2p impl=bram
+  main_graph_node3(v787, v766, v788);	// L1452
+  ap_int<8> v789[1][2048];	// L1453
+  #pragma HLS bind_storage variable=v789 type=ram_t2p impl=bram
 
-  main_graph_node2(v815, v778, v816);	// L1487
-  int8_t v817[1][1000];	// L1488
-  #pragma HLS bind_storage variable=v817 type=ram_t2p impl=bram
+  main_graph_node2(v788, v751, v789);	// L1454
+  ap_int<8> v790[1][1000];	// L1455
+  #pragma HLS bind_storage variable=v790 type=ram_t2p impl=bram
 
-  main_graph_node1(v816, v794, v817);	// L1489
-  main_graph_node0(v817, v777, v795);	// L1490
-  return ;	// L1491
+  main_graph_node1(v789, v767, v790);	// L1456
+  main_graph_node0(v790, v750, v768);	// L1457
+  return ;	// L1458
 }
 

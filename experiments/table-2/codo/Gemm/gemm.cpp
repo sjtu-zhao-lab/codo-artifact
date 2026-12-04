@@ -19,8 +19,8 @@
 using namespace std;
 
 void main_graph_node0(
-  float v0[200][240],
-  float v1[240][220],
+  float v0[240][220],
+  float v1[200][240],
   float v2[200][220],
   float v3[200][220]
 ) {	// L5
@@ -73,12 +73,12 @@ void main_graph_node0(
           for (int v17 = 0; v17 < 5; v17 += 1) {	// L27
             for (int v18 = 0; v18 < 5; v18 += 1) {	// L28
               if ((v18 + (v15 * 5)) == 0) {	// L29
-                float v19 = v0[(v16 + (v13 * 5))][(v17 + (v14 * 5))];	// L30
+                float v19 = v1[(v16 + (v13 * 5))][(v17 + (v14 * 5))];	// L30
                 v5[(v16 + (v13 * 5))][(v17 + (v14 * 5))] = v19;	// L31
               }
               float v20 = v5[(v16 + (v13 * 5))][(v17 + (v14 * 5))];	// L33
               if ((v16 + (v13 * 5)) == 0) {	// L34
-                float v21 = v1[(v17 + (v14 * 5))][(v18 + (v15 * 5))];	// L35
+                float v21 = v0[(v17 + (v14 * 5))][(v18 + (v15 * 5))];	// L35
                 v4[(v17 + (v14 * 5))][(v18 + (v15 * 5))] = v21;	// L36
               }
               float v22 = v4[(v17 + (v14 * 5))][(v18 + (v15 * 5))];	// L38
@@ -150,7 +150,7 @@ void main_graph(
 
   #pragma HLS dataflow
 
-  main_graph_node0(v38, v39, v40, v41);	// L76
+  main_graph_node0(v39, v38, v40, v41);	// L76
   return ;	// L77
 }
 
