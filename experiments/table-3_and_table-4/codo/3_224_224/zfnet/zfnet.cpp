@@ -41,7 +41,6 @@ void main_graph_node1(
   int8_t v9[4096][1000],
   int8_t v10[1][1000]
 ) {	// L21
-  #pragma HLS array_partition variable=v8 cyclic factor=16 dim=1
   for (int v11 = 0; v11 < 1; v11 += 1) {	// L23
     for (int v12 = 0; v12 < 1000; v12 += 1) {	// L24
       v10[v11][v12] = (int8_t)53;	// L25
@@ -88,8 +87,6 @@ void main_graph_node3(
   int8_t v32[4096][4096],
   int8_t v33[1][4096]
 ) {	// L56
-  #pragma HLS array_partition variable=v31 cyclic factor=16 dim=1
-  #pragma HLS array_partition variable=v33 cyclic factor=16 dim=1
   for (int v34 = 0; v34 < 1; v34 += 1) {	// L58
     for (int v35 = 0; v35 < 4096; v35 += 1) {	// L59
       v33[v34][v35] = (int8_t)53;	// L60
@@ -757,11 +754,6 @@ void main_graph_node12(
 ) {	// L590
   #pragma HLS dataflow
 
-  #pragma HLS array_partition variable=v315 cyclic factor=2 dim=1
-  #pragma HLS array_partition variable=v315 cyclic factor=3 dim=2
-  #pragma HLS array_partition variable=v315 cyclic factor=7 dim=3
-  #pragma HLS array_partition variable=v315 cyclic factor=7 dim=4
-  #pragma HLS array_partition variable=v317 cyclic factor=2 dim=1
   int8_t v318[1][3][226][226];	// L593
   #pragma HLS stream variable=v318 depth=10 type=fifo
 
@@ -843,7 +835,6 @@ void main_graph_node12(
             #pragma HLS bind_storage variable=v349 type=ram_2p impl=lutram
 
             for (int v350 = 0; v350 < 48; v350 += 1) {	// L653
-              #pragma HLS unroll factor=8
               #pragma HLS pipeline II=1
               for (int v351 = 0; v351 < 2; v351 += 1) {	// L654
                 v349[(v351 + (v350 * 2))] = (int8_t)0;	// L655

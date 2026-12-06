@@ -70,6 +70,7 @@ void main_graph_node2(
 ) {	// L47
   #pragma HLS dataflow
 
+  #pragma HLS array_partition variable=v23 cyclic factor=16 dim=1
   for (int zi0 = 0; zi0 < 1; zi0 += 1) {
     for (int zi1 = 0; zi1 < 512; zi1 += 1) {
       for (int zi2 = 0; zi2 < 1; zi2 += 1) {
@@ -1772,6 +1773,45 @@ void main_graph(
 
   #pragma HLS dataflow
 
+  #pragma HLS array_partition variable=v652 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v652 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v652 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v653 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v653 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v653 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v654 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v654 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v654 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v655 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v655 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v655 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v656 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v656 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v656 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v657 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v657 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v657 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v658 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v658 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v658 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v659 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v659 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v659 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v660 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v660 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v660 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v661 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v661 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v661 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v662 cyclic factor=4 dim=2
+  #pragma HLS array_partition variable=v662 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v662 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v663 cyclic factor=8 dim=2
+  #pragma HLS array_partition variable=v663 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v663 cyclic factor=3 dim=4
+  #pragma HLS array_partition variable=v664 cyclic factor=3 dim=2
+  #pragma HLS array_partition variable=v664 cyclic factor=3 dim=3
+  #pragma HLS array_partition variable=v664 cyclic factor=3 dim=4
   int8_t v667[1][64][32][32];	// L1230
   #pragma HLS stream variable=v667 depth=10 type=fifo
 

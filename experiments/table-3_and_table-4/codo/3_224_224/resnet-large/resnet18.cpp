@@ -68,15 +68,6 @@ void main_graph_node2(
 ) {	// L49
   #pragma HLS dataflow
 
-  for (int zi0 = 0; zi0 < 1; zi0 += 1) {
-    for (int zi1 = 0; zi1 < 512; zi1 += 1) {
-      for (int zi2 = 0; zi2 < 1; zi2 += 1) {
-        for (int zi3 = 0; zi3 < 1; zi3 += 1) {
-          v23[zi0][zi1][zi2][zi3] = 0;
-        }
-      }
-    }
-  }
   for (int v24 = 0; v24 < 1; v24 += 1) {	// L50
     for (int v25 = 0; v25 < 512; v25 += 1) {	// L51
       for (int v26 = 0; v26 < 1; v26 += 1) {	// L52
@@ -406,6 +397,7 @@ void main_graph_node8(
     for (int v172 = 0; v172 < 7; v172 += 1) {	// L312
       for (int v173 = 0; v173 < 7; v173 += 1) {	// L313
         for (int v174 = 0; v174 < 512; v174 += 1) {	// L314
+          #pragma HLS pipeline II=1
           int8_t v175 = v168[v171][v174][v172][v173];	// L315
           v169[v171][v174][v172][v173] = v175;	// L316
           int8_t v176 = v168[v171][v174][v172][v173];	// L317
@@ -459,12 +451,14 @@ void main_graph_node10(
     for (int v195 = 0; v195 < 14; v195 += 1) {	// L348
       for (int v196 = 0; v196 < 14; v196 += 1) {	// L349
         for (int v197 = 0; v197 < 256; v197 += 1) {	// L350
+          #pragma HLS pipeline II=1
           int8_t v198 = v190[v194][v197][v195][v196];	// L351
           v192[v194][v197][0][v196] = v198;	// L352
         }
         if ((v195 - 7) >= 0) {	// L354
           for (int v199 = 0; v199 < 256; v199 += 1) {	// L355
             for (int v200 = 0; v200 < 1; v200 += 1) {	// L356
+              #pragma HLS pipeline II=1
               int8_t v201 = v192[v194][v199][v200][v196];	// L357
               v193[v194][v199][v200][0] = v201;	// L358
             }
@@ -713,6 +707,7 @@ void main_graph_node13(
     for (int v300 = 0; v300 < 14; v300 += 1) {	// L548
       for (int v301 = 0; v301 < 14; v301 += 1) {	// L549
         for (int v302 = 0; v302 < 256; v302 += 1) {	// L550
+          #pragma HLS pipeline II=1
           int8_t v303 = v296[v299][v302][v300][v301];	// L551
           v297[v299][v302][v300][v301] = v303;	// L552
           int8_t v304 = v296[v299][v302][v300][v301];	// L553
@@ -960,6 +955,7 @@ void main_graph_node17(
     for (int v403 = 0; v403 < 14; v403 += 1) {	// L738
       for (int v404 = 0; v404 < 14; v404 += 1) {	// L739
         for (int v405 = 0; v405 < 256; v405 += 1) {	// L740
+          #pragma HLS pipeline II=1
           int8_t v406 = v399[v402][v405][v403][v404];	// L741
           v400[v402][v405][v403][v404] = v406;	// L742
           int8_t v407 = v399[v402][v405][v403][v404];	// L743
@@ -1013,12 +1009,14 @@ void main_graph_node19(
     for (int v426 = 0; v426 < 28; v426 += 1) {	// L774
       for (int v427 = 0; v427 < 28; v427 += 1) {	// L775
         for (int v428 = 0; v428 < 128; v428 += 1) {	// L776
+          #pragma HLS pipeline II=1
           int8_t v429 = v420[v425][v428][v426][v427];	// L777
           v423[v425][v428][0][v427] = v429;	// L778
         }
         if ((v426 - 14) >= 0) {	// L780
           for (int v430 = 0; v430 < 128; v430 += 1) {	// L781
             for (int v431 = 0; v431 < 1; v431 += 1) {	// L782
+              #pragma HLS pipeline II=1
               int8_t v432 = v423[v425][v430][v431][v427];	// L783
               v424[v425][v430][v431][0] = v432;	// L784
             }
@@ -1267,6 +1265,7 @@ void main_graph_node22(
     for (int v531 = 0; v531 < 28; v531 += 1) {	// L974
       for (int v532 = 0; v532 < 28; v532 += 1) {	// L975
         for (int v533 = 0; v533 < 128; v533 += 1) {	// L976
+          #pragma HLS pipeline II=1
           int8_t v534 = v527[v530][v533][v531][v532];	// L977
           v528[v530][v533][v531][v532] = v534;	// L978
           int8_t v535 = v527[v530][v533][v531][v532];	// L979
@@ -1514,6 +1513,7 @@ void main_graph_node26(
     for (int v634 = 0; v634 < 28; v634 += 1) {	// L1164
       for (int v635 = 0; v635 < 28; v635 += 1) {	// L1165
         for (int v636 = 0; v636 < 128; v636 += 1) {	// L1166
+          #pragma HLS pipeline II=1
           int8_t v637 = v630[v633][v636][v634][v635];	// L1167
           v631[v633][v636][v634][v635] = v637;	// L1168
           int8_t v638 = v630[v633][v636][v634][v635];	// L1169
@@ -1567,12 +1567,14 @@ void main_graph_node28(
     for (int v657 = 0; v657 < 56; v657 += 1) {	// L1200
       for (int v658 = 0; v658 < 56; v658 += 1) {	// L1201
         for (int v659 = 0; v659 < 64; v659 += 1) {	// L1202
+          #pragma HLS pipeline II=1
           int8_t v660 = v652[v656][v659][v657][v658];	// L1203
           v654[v656][v659][0][v658] = v660;	// L1204
         }
         if ((v657 - 28) >= 0) {	// L1206
           for (int v661 = 0; v661 < 64; v661 += 1) {	// L1207
             for (int v662 = 0; v662 < 1; v662 += 1) {	// L1208
+              #pragma HLS pipeline II=1
               int8_t v663 = v654[v656][v661][v662][v658];	// L1209
               v655[v656][v661][v662][0] = v663;	// L1210
             }
@@ -1821,6 +1823,7 @@ void main_graph_node31(
     for (int v762 = 0; v762 < 56; v762 += 1) {	// L1400
       for (int v763 = 0; v763 < 56; v763 += 1) {	// L1401
         for (int v764 = 0; v764 < 64; v764 += 1) {	// L1402
+          #pragma HLS pipeline II=1
           int8_t v765 = v758[v761][v764][v762][v763];	// L1403
           v759[v761][v764][v762][v763] = v765;	// L1404
           int8_t v766 = v758[v761][v764][v762][v763];	// L1405
@@ -2068,6 +2071,7 @@ void main_graph_node35(
     for (int v865 = 0; v865 < 56; v865 += 1) {	// L1590
       for (int v866 = 0; v866 < 56; v866 += 1) {	// L1591
         for (int v867 = 0; v867 < 64; v867 += 1) {	// L1592
+          #pragma HLS pipeline II=1
           int8_t v868 = v861[v864][v867][v865][v866];	// L1593
           v862[v864][v867][v865][v866] = v868;	// L1594
           int8_t v869 = v861[v864][v867][v865][v866];	// L1595
@@ -2315,6 +2319,7 @@ void main_graph_node39(
     for (int v968 = 0; v968 < 56; v968 += 1) {	// L1780
       for (int v969 = 0; v969 < 56; v969 += 1) {	// L1781
         for (int v970 = 0; v970 < 64; v970 += 1) {	// L1782
+          #pragma HLS pipeline II=1
           int8_t v971 = v964[v967][v970][v968][v969];	// L1783
           v965[v967][v970][v968][v969] = v971;	// L1784
           int8_t v972 = v964[v967][v970][v968][v969];	// L1785

@@ -9,3 +9,6 @@ imp/
 syn/
 *.xclbin
 *.exe
+# synthesis logs
+**/hls_*.log
+**/vitis_hls.log
