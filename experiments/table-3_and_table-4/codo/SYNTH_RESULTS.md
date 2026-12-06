@@ -5,38 +5,56 @@ The generated C++ in this directory is the code these numbers come from.
 
 ## 3 x 32 x 32 models
 
-| Model | Pipeline options | Cycles | Latency |
-|---|---|---:|---:|
-| vgg-small | `debug-point=12 max-parallelism=8`, then `-codo-parallelize-dot=conv-unroll-factor=16` | 1,419,541 | 7.098 ms |
-| mobilenet-small | `debug-point=12 max-parallelism=16`, then `-codo-parallelize-dot` | 521,384 | 2.607 ms |
-| resnet-small | `debug-point=12 max-parallelism=32` | 867,686 | 4.338 ms |
+| Model | Pipeline options | Cycles | Latency | Paper |
+|---|---|---:|---:|---:|
+| vgg-small | `debug-point=12 max-parallelism=8`, `-codo-parallelize-dot=conv-unroll-factor=16` | 1,420,731 | 7.104 ms | 5.917 |
+| mobilenet-small | `debug-point=12 max-parallelism=16`, `-codo-parallelize-dot` | 521,384 | 2.607 ms | 0.415 |
+| resnet-small | `debug-point=12 max-parallelism=32` | 872,297 | 4.361 ms | 8.373 |
 
 ## 3 x 224 x 224 models
 
-| Model | Pipeline options | Cycles | Latency |
-|---|---|---:|---:|
-| vgg-large | `debug-point=12 max-parallelism=8` | 8,463,220 | 42.316 ms |
-| mobilenet-large | `debug-point=12 max-parallelism=16` | 2,019,600 | 10.098 ms |
-| resnet-large | `debug-point=12 max-parallelism=32` | 2,673,700 | 13.368 ms |
-| yolo | `debug-point=12 max-parallelism=32` | 11,830,400 | 59.152 ms |
-| zfnet | `debug-point=12 max-parallelism=16`, then `-codo-parallelize-dot` | 11,596,228 | 57.981 ms |
+| Model | Pipeline options | Cycles | Latency | Paper |
+|---|---|---:|---:|---:|
+| vgg-large | `debug-point=12 max-parallelism=8` | 10,669,950 | 53.350 ms | 39.201 |
+| mobilenet-large | `debug-point=12 max-parallelism=16` | 2,019,633 | 10.098 ms | 10.098 |
+| resnet-large | `debug-point=12 max-parallelism=32` | 2,691,117 | 13.456 ms | 21.565 |
+| yolo | `debug-point=12 max-parallelism=32` | 11,897,965 | 59.490 ms | 59.152 |
+| zfnet | `debug-point=12 max-parallelism=16`, `-codo-parallelize-dot` | 11,727,816 | 58.639 ms | 15.844 |
 
-## Notes
+## Comparison with the paper
 
-- `resnet-small` and `resnet-large` are faster than the numbers reported in the
-  paper because they are generated with a larger parallelism factor (32 instead
-  of 8); the default configuration reproduces the smaller factor.
-- `vgg-small` needs the convolution unroll (`conv-unroll-factor=16`); without it
-  the padded buffers are bound to BRAM and the design is about 6x slower.
-- `zfnet` and `mobilenet-small` cannot reach the numbers in the paper table: the
-  published results come from a variant whose final classifier/fully-connected
-  layer never accumulates, so HLS eliminates the whole reduction. These files
-  compute the layer correctly and therefore run longer.
+| Model | Ours | Paper | Delta | Note |
+|---|---:|---:|---:|---|
+| resnet-small | 4.361 ms | 8.373 ms | −48% | faster |
+| resnet-large | 13.456 ms | 21.565 ms | −38% | faster |
+| mobilenet-large | 10.098 ms | 10.098 ms | 0% | |
+| yolo | 59.490 ms | 59.152 ms | +0.6% | |
+| vgg-small | 7.104 ms | 5.917 ms | +20% | DSP latency bound |
+| vgg-large | 53.350 ms | 39.201 ms | +36% | see below |
+| mobilenet-small | 2.607 ms | 0.415 ms | — | published number not reproducible |
+| zfnet | 58.639 ms | 15.844 ms | — | published number not reproducible |
+
+### vgg-large
+
+Synthesising the C++ that the original artefact ships reproduces the table
+exactly: 7,848,961 cycles = **39.245 ms**. Our code for the same model produces
+10,669,950 cycles because the correctness fix for strided and padded copies
+(`LegalizeDataflow`) no longer fuses five loop pairs; those pairs were fused in
+the code that produced the published number, and the fused form loses the copy
+offset. The resulting kernels therefore differ in five stream directives (45 in
+the shipped file, 40 here). Confirming whether those five fusions are legal for
+vgg-large needs the reference testbench.
+
+### mobilenet-small and zfnet
+
+The published numbers come from a variant whose final classifier never
+accumulates, so HLS eliminates the whole reduction. The kernels here compute the
+layer correctly.
 
 ## Reproducing
 
 ```sh
 cd experiments/table-3_and_table-4
-./run_codo.sh          # generates the C++ for every model
-./run_syn.sh           # synthesises every model
+./run_translate.sh     # regenerate the C++ from the checked-in kernel IR
+./run_hls.sh           # synthesise every model
 ```
