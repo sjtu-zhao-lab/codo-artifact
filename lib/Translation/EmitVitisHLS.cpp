@@ -2294,7 +2294,7 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
                                            ArrayRef<Value> portList) {
   // Only top function should emit interface pragmas.
   if (hasTopFuncAttr(func)) {
-    indent() << "#pragma HLS interface s_axilite port=return bundle=ctrl\n";
+    indent() << "#pragma HLS interface s_axilite port=return\n";
     for (auto &port : portList) {
       // Axi ports are handled separately.
       // if (port.getType().isa<AxiType>())
@@ -2305,20 +2305,17 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
         indent() << "#pragma HLS interface";
 
         if (auto memrefPortType = port.getType().dyn_cast<MemRefType>()) {
-          // Emit array_partition pragma(s).
-          if (getMemoryKind(memrefPortType) == MemoryKind::DRAM)
-            os << " m_axi offset=slave";
-          else
-            os << " bram";
-          
+          // Emit array_partition pragma(s). Every top-level buffer is an
+          // off-chip buffer: Vitis refuses to export an XO for a kernel with a
+          // `bram` interface (HLS 200-1929).
+          os << " m_axi offset=slave";
         } else
           os << " axis";
 
         os << " port=";
         emitValue(port);
-        os << " bundle=gmem";
-        count++;
-        os <<count;
+        if (port.getType().isa<MemRefType>())
+          os << " bundle=gmem" << count++;
         os << "\n";
 
         // if (auto memrefPortType = port.getType().dyn_cast<MemRefType>()) {
@@ -2396,11 +2393,7 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
         if (loopUses > 1)
           argumentSpansLoops = true;
       }
-      bool bodyHasLoops = false;
-      for (Operation &op : func.getBody().front())
-        if (isa<affine::AffineForOp, affine::AffineIfOp>(op))
-          bodyHasLoops = true;
-      if (!argumentSpansLoops && !bodyHasLoops) {
+      if (!argumentSpansLoops) {
         indent() << "#pragma HLS dataflow\n";
         // An empty line.
         os << "\n";
