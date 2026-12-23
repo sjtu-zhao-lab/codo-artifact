@@ -518,6 +518,7 @@ struct LoopLevelDSE_v1 : public LoopLevelDSE_v1Base<LoopLevelDSE_v1> {
   auto inputTypes2 = subFunc2.front().getArgumentTypes();
   subFunc2.setType(builder2.getFunctionType(inputTypes2, resultTypes2));
 
+    return WalkResult::advance();
   }
 );
 

@@ -2,12 +2,14 @@ FROM ubuntu:20.04
 
 ARG UID=1000
 ARG GID=1000
-ARG VHLS_PATH=/opt/Xilinx  # 建议将外部工具挂载到 /opt
+# Mount external Xilinx Vitis/HLS tools under /opt/Xilinx inside the container.
+ARG VHLS_PATH=/opt/Xilinx
 ARG VHLS_VER=2023.2
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
-ENV PATH="/usr/local/bin:${PATH}:/home/devuser/.local/bin"
+ENV LIBRARY_PATH="/usr/lib/x86_64-linux-gnu"
+ENV PATH="/home/devuser/workspace/build/bin:/home/devuser/workspace/third-party/torch-mlir/build/bin:/usr/local/bin:${PATH}:/home/devuser/.local/bin:${VHLS_PATH}/Vitis_HLS/${VHLS_VER}/bin:${VHLS_PATH}/Vitis/${VHLS_VER}/bin:${VHLS_PATH}/Vivado/${VHLS_VER}/bin"
 
 RUN apt-get update && apt-get install -y \
     apt-utils tzdata ca-certificates \
@@ -28,19 +30,51 @@ RUN pip3 install --no-cache-dir pybind11==2.11.1 pybind11-global==2.11.1 \
         torch torchvision numpy pandas matplotlib pyyaml onnx \
     && rm -rf /root/.cache/pip
 
+# Configure global bash environment so any UID (including --user with HOME=/tmp)
+# inherits LIBRARY_PATH, Vitis/HLS paths, and project binaries automatically.
+RUN printf '%s\n' \
+    '' \
+    '# Library Path' \
+    'export LIBRARY_PATH=/usr/lib/x86_64-linux-gnu${LIBRARY_PATH:+:$LIBRARY_PATH}' \
+    '# Vitis / Vitis HLS / Vivado setup' \
+    "if [ -d \"${VHLS_PATH}/Vitis_HLS/${VHLS_VER}\" ]; then" \
+    "    export XILINX_HLS=\"${VHLS_PATH}/Vitis_HLS/${VHLS_VER}\"" \
+    '    export PATH="$PATH:$XILINX_HLS/bin"' \
+    'fi' \
+    "if [ -d \"${VHLS_PATH}/Vitis/${VHLS_VER}\" ]; then" \
+    "    export XILINX_VITIS=\"${VHLS_PATH}/Vitis/${VHLS_VER}\"" \
+    '    export PATH="$PATH:$XILINX_VITIS/bin"' \
+    'fi' \
+    "if [ -d \"${VHLS_PATH}/Vivado/${VHLS_VER}\" ]; then" \
+    "    export XILINX_VIVADO=\"${VHLS_PATH}/Vivado/${VHLS_VER}\"" \
+    '    export PATH="$PATH:$XILINX_VIVADO/bin"' \
+    'fi' \
+    '# Project Executable Paths' \
+    'export PATH="/home/devuser/workspace/build/bin:/home/devuser/workspace/third-party/torch-mlir/build/bin:$PATH"' \
+    >> /etc/bash.bashrc
+
 USER devuser
 WORKDIR /home/devuser/workspace
 
-RUN printf "\
-\n# Library Path \
-\nexport LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:\$LIBRARY_PATH \
-\n# Vitis HLS setup \
-\nif [ -d \"${VHLS_PATH}/Vitis_HLS/${VHLS_VER}\" ]; then \
-\n    source ${VHLS_PATH}/Vitis/${VHLS_VER}/settings64.sh > /dev/null 2>&1 \
-\n    source ${VHLS_PATH}/Vitis_HLS/${VHLS_VER}/settings64.sh > /dev/null 2>&1 \
-\nfi \
-\n# Project Executable Paths  \
-\nexport PATH=\$PATH:./build/bin:./third-party/torch-mlir/build/bin \
-\n" >> ~/.bashrc
+RUN printf '%s\n' \
+    '' \
+    '# Library Path' \
+    'export LIBRARY_PATH=/usr/lib/x86_64-linux-gnu${LIBRARY_PATH:+:$LIBRARY_PATH}' \
+    '# Vitis / Vitis HLS / Vivado setup' \
+    "if [ -d \"${VHLS_PATH}/Vitis_HLS/${VHLS_VER}\" ]; then" \
+    "    export XILINX_HLS=\"${VHLS_PATH}/Vitis_HLS/${VHLS_VER}\"" \
+    '    export PATH="$PATH:$XILINX_HLS/bin"' \
+    'fi' \
+    "if [ -d \"${VHLS_PATH}/Vitis/${VHLS_VER}\" ]; then" \
+    "    export XILINX_VITIS=\"${VHLS_PATH}/Vitis/${VHLS_VER}\"" \
+    '    export PATH="$PATH:$XILINX_VITIS/bin"' \
+    'fi' \
+    "if [ -d \"${VHLS_PATH}/Vivado/${VHLS_VER}\" ]; then" \
+    "    export XILINX_VIVADO=\"${VHLS_PATH}/Vivado/${VHLS_VER}\"" \
+    '    export PATH="$PATH:$XILINX_VIVADO/bin"' \
+    'fi' \
+    '# Project Executable Paths' \
+    'export PATH="/home/devuser/workspace/build/bin:/home/devuser/workspace/third-party/torch-mlir/build/bin:$PATH"' \
+    >> ~/.bashrc
 
 CMD ["/bin/bash"]

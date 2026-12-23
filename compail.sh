@@ -1,40 +1,32 @@
 #!/bin/bash
 
-# Exit immediately if a command exits with a non-zero status
-set -e
+set -euo pipefail
 
-# Capture the start time in seconds
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 START_TIME=$(date +%s)
 echo "-------------------------------------------"
 echo "Build started at: $(date)"
 echo "-------------------------------------------"
 
-# Define paths for dependencies
-# Adjust these paths if your directory structure changes
-TORCH_MLIR_BUILD_DIR="/home/devuser/workspace/third-party/torch-mlir/build"
+TORCH_MLIR_BUILD_DIR="${TORCH_MLIR_BUILD_DIR:-$SCRIPT_DIR/third-party/torch-mlir/build}"
 MLIR_CMAKE_DIR="$TORCH_MLIR_BUILD_DIR/lib/cmake/mlir"
 LLVM_LIT_PATH="$TORCH_MLIR_BUILD_DIR/bin/llvm-lit"
+CMAKE_BIN="$(command -v cmake)"
 
-# Step 1: Create and enter the build directory
-# Use -p to avoid errors if the directory already exists
 echo "[1/3] Creating build directory..."
-mkdir -p build 
-cd build
+mkdir -p "$SCRIPT_DIR/build"
+cd "$SCRIPT_DIR/build"
 
-# Step 2: Configure the project using CMake and Ninja
-echo "[2/3] Configuring project with CMake..."
-/usr/local/bin/cmake -G Ninja .. \
+echo "[2/3] Configuring project with CMake (Release)..."
+"$CMAKE_BIN" -G Ninja "$SCRIPT_DIR" \
+   -DCMAKE_BUILD_TYPE=Release \
    -DMLIR_DIR="$MLIR_CMAKE_DIR" \
    -DLLVM_EXTERNAL_LIT="$LLVM_LIT_PATH"
 
-# Step 3: Compile the project
 echo "[3/3] Compiling project..."
-/usr/local/bin/cmake --build . 
+"$CMAKE_BIN" --build . -j "${JOBS:-$(nproc)}"
 
-# Capture the end time
 END_TIME=$(date +%s)
-
-# Calculate duration
 DURATION=$((END_TIME - START_TIME))
 MINUTES=$((DURATION / 60))
 SECONDS=$((DURATION % 60))

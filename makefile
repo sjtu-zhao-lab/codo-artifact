@@ -1,11 +1,10 @@
 clean:
 	rm -rf $(shell pwd)/build/*
 
-
 # Build docker container
-build-docker: 
-	(cd Docker; docker build . --tag codo:codo-temp)
+build-docker:
+	docker build --build-arg UID=$$(id -u) --build-arg GID=$$(id -g) -f Docker/Dockerfile.ae -t codo_ae_image:v2 .
 
 # Enter docker container
-shell: build-docker
-	docker run -it -v $(shell pwd):/home/xzzhang/code/temp codo:codo-temp /bin/bash 
+shell:
+	./run_ae.sh

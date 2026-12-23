@@ -536,6 +536,7 @@ struct LoopLevelDSE : public LoopLevelDSEBase<LoopLevelDSE> {
     subFunc2.setType(builder2.getFunctionType(inputTypes2, resultTypes2));
 
     }
+    return WalkResult::advance();
   }
 );
 

@@ -2,9 +2,23 @@
 
 set -e
 
-BIN_DIR="/home/devuser/workspace/build/bin"
-CODO_OPT="$BIN_DIR/codo-opt"
-CODO_TRANSLATE="$BIN_DIR/codo-translate"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+if [ -n "${BIN_DIR:-}" ]; then
+    RESOLVED_BIN_DIR="$BIN_DIR"
+elif [ -n "${CODO_BIN:-}" ]; then
+    if [ -d "$CODO_BIN" ]; then
+        RESOLVED_BIN_DIR="$CODO_BIN"
+    else
+        RESOLVED_BIN_DIR="$(dirname "$CODO_BIN")"
+    fi
+else
+    RESOLVED_BIN_DIR="$ROOT_DIR/build/bin"
+fi
+BIN_DIR="$RESOLVED_BIN_DIR"
+CODO_OPT="${CODO_OPT:-$BIN_DIR/codo-opt}"
+CODO_TRANSLATE="${CODO_TRANSLATE:-$BIN_DIR/codo-translate}"
+cd "$SCRIPT_DIR"
 CSV_FILE="./CompilationTime.csv"
 DATASET_NAMES_32=()
 COMPILATION_TIMES_32=()

@@ -9,3 +9,11 @@ imp/
 syn/
 *.xclbin
 *.exe
+# synthesis logs
+**/hls_*.log
+**/vitis_hls.log
+CMakeCache.txt
+CMakeFiles/
+build/
+!tests/correctness/*.mlir
+!samples/correctness/*.mlir

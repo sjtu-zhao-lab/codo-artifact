@@ -91,6 +91,7 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
 
       return WalkResult::interrupt();
     }
+    return WalkResult::advance();
   });
 
   mlir::Value temp_value_3;
@@ -172,16 +173,23 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
   ci = inputLoopBounds[2];
   batch = inputLoopBounds[3];
 
+  // The line-buffer rewrite below assumes a stride-1 convolution: it primes the
+  // window for kh - 1 rows and writes each output row as soon as the window is
+  // full. For stride > 1 the window advance and the output write-back differ,
+  // so keep the plain loop nest instead of emitting wrong code.
+  if ((ho2 > 1 && ho - kh != ho2 - 1) || (wo2 > 1 && wo - kw != wo2 - 1))
+    return;
+
   auto loc = outerFor.getLoc();
   // Create line buffer and window buffer
-  auto line_buffer_type = mlir::MemRefType::get({batch, ci, kh, wo}, rewriter.getF32Type());
+  auto line_buffer_type = mlir::MemRefType::get({batch, ci, kh, wo}, input.getType().cast<MemRefType>().getElementType());
   auto new_line_buffer_type = MemRefType::get(
         line_buffer_type.getShape(), line_buffer_type.getElementType(),line_buffer_type.getLayout().getAffineMap(),
         MemoryKindAttr::get(line_buffer_type.getContext(), MemoryKind::BRAM_2P));
   auto line_buffer = rewriter.create<BufferOp>(loc, new_line_buffer_type);
   line_buffer.setStringAttr(StringRef("reuse_buffer"));
 
-  auto window_buffer_type = mlir::MemRefType::get({batch, ci, kh, kw}, rewriter.getF32Type());
+  auto window_buffer_type = mlir::MemRefType::get({batch, ci, kh, kw}, input.getType().cast<MemRefType>().getElementType());
   auto new_window_buffer_type = MemRefType::get(
         window_buffer_type.getShape(), window_buffer_type.getElementType(),window_buffer_type.getLayout().getAffineMap(),
         MemoryKindAttr::get(window_buffer_type.getContext(), MemoryKind::BRAM_2P));
@@ -238,6 +246,7 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
       AffineExpr expr2 = rewriter.getAffineDimExpr(2) * convFactor;  // arg1 * 2
       AffineExpr expr3 = rewriter.getAffineDimExpr(3) * convFactor;  // arg2 * 2
 
+      // Step 2: 创建新的 AffineMap 用于传递这些表达式
       AffineMap map = AffineMap::get(4, 0, {expr0, expr1, expr2, expr3},rewriter.getContext());
       auto loadOp = rewriter.create<mlir::affine::AffineLoadOp>(
           loc, input, map, ValueRange({arg0, arg3, arg1, arg2}));
@@ -307,12 +316,15 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
   rewriter.setInsertionPointToStart(ifOp2.getThenBlock());
 
     // Create the temp buffer which stores the conv results
-  FloatAttr floatZero = rewriter.getFloatAttr(rewriter.getF32Type(), 0.0);
+  auto convElemType = input.getType().cast<MemRefType>().getElementType();
+  TypedAttr floatZero = convElemType.isa<FloatType>()
+      ? TypedAttr(rewriter.getFloatAttr(convElemType.cast<FloatType>(), 0.0))
+      : TypedAttr(rewriter.getIntegerAttr(convElemType, 0));
   auto initValue = rewriter.create<mlir::arith::ConstantOp>(loc, floatZero);
   // auto loadInitValue = rewriter.create<mlir::affine::AffineLoadOp>(
   //         loc, initValue, ValueRange({arg0, arg6, arg1, arg2}));
 
-  auto temp_buffer_type = mlir::MemRefType::get({ci}, rewriter.getF32Type());
+  auto temp_buffer_type = mlir::MemRefType::get({ci}, input.getType().cast<MemRefType>().getElementType());
   auto new_temp_buffer_type = MemRefType::get(
         temp_buffer_type.getShape(), temp_buffer_type.getElementType(),temp_buffer_type.getLayout().getAffineMap(),
         MemoryKindAttr::get(temp_buffer_type.getContext(), MemoryKind::BRAM_2P));
@@ -332,6 +344,8 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
   int tripCount = batch*ho*wo*ci/kw/kh;
   IntegerAttr tripCountAttr = IntegerAttr::get(IntegerType::get(func.getContext(), 64), tripCount);
   
+
+  // 将 tripCount 属性添加到 FuncOp 上
   // func.setAttr("tripcount", tripCountAttr);
   func.getOperation()->setAttr("tripcount", tripCountAttr);
 
@@ -359,11 +373,15 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
   mlir::Value weight = loadOps[1].getMemRef();
   auto loadWeight = rewriter.create<mlir::affine::AffineLoadOp>(
           loc, weight, ValueRange({arg6, arg8, arg9}));
-  auto mulResult = rewriter.create<arith::MulFOp>(loc, loadInput, loadWeight);
+  Value mulResult = loadInput.getType().isa<FloatType>()
+      ? rewriter.create<arith::MulFOp>(loc, loadInput, loadWeight).getResult()
+      : rewriter.create<arith::MulIOp>(loc, loadInput, loadWeight).getResult();
   auto loadtemp = rewriter.create<mlir::affine::AffineLoadOp>(
           loc, temp_buffer, ValueRange({arg6}));
 
-  auto addResult = rewriter.create<arith::AddFOp>(loc, loadtemp, mulResult);
+  Value addResult = loadtemp.getType().isa<FloatType>()
+      ? rewriter.create<arith::AddFOp>(loc, loadtemp, mulResult).getResult()
+      : rewriter.create<arith::AddIOp>(loc, loadtemp, mulResult).getResult();
 
   auto storetemp = rewriter.create<mlir::affine::AffineStoreOp>(
         loc, addResult, temp_buffer, ValueRange({arg6}));
@@ -371,8 +389,8 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
 
   // Write back the results to the output array
   rewriter.setInsertionPointAfter(forOp8);
-  SmallVector<AffineExpr, 4> indexList = {rewriter.getAffineDimExpr(0), //
-        rewriter.getAffineDimExpr(1), // 
+  SmallVector<AffineExpr, 4> indexList = {rewriter.getAffineDimExpr(0), // 对应 b
+        rewriter.getAffineDimExpr(1), // 对应 co
         rewriter.getAffineDimExpr(2) - (ho-ho2), // ho - 2
         rewriter.getAffineDimExpr(3) - (ho-ho2)};
   AffineMap map = AffineMap::get(4, 0, ArrayRef<mlir::AffineExpr> (indexList), rewriter.getContext());
@@ -406,6 +424,7 @@ void buildNewLoopStructureForDepthConv(PatternRewriter &rewriter, mlir::affine::
 
       return WalkResult::interrupt();
     }
+    return WalkResult::advance();
   });
 
   func.getOperation()->setAttr("conv_node", UnitAttr::get(func->getContext()));
@@ -459,6 +478,7 @@ void buildNewLoopStructureForConv(PatternRewriter &rewriter, mlir::affine::Affin
 
       return WalkResult::interrupt();
     }
+    return WalkResult::advance();
   });
 
   mlir::Value temp_value_3;
@@ -540,16 +560,23 @@ void buildNewLoopStructureForConv(PatternRewriter &rewriter, mlir::affine::Affin
   ci = inputLoopBounds[2];
   batch = inputLoopBounds[3];
 
+  // The line-buffer rewrite below assumes a stride-1 convolution: it primes the
+  // window for kh - 1 rows and writes each output row as soon as the window is
+  // full. For stride > 1 the window advance and the output write-back differ,
+  // so keep the plain loop nest instead of emitting wrong code.
+  if ((ho2 > 1 && ho - kh != ho2 - 1) || (wo2 > 1 && wo - kw != wo2 - 1))
+    return;
+
   auto loc = outerFor.getLoc();
   // Create line buffer and window buffer
-  auto line_buffer_type = mlir::MemRefType::get({batch, ci, kh, wo}, rewriter.getF32Type());
+  auto line_buffer_type = mlir::MemRefType::get({batch, ci, kh, wo}, input.getType().cast<MemRefType>().getElementType());
   auto new_line_buffer_type = MemRefType::get(
         line_buffer_type.getShape(), line_buffer_type.getElementType(),line_buffer_type.getLayout().getAffineMap(),
         MemoryKindAttr::get(line_buffer_type.getContext(), MemoryKind::BRAM_2P));
   auto line_buffer = rewriter.create<BufferOp>(loc, new_line_buffer_type);
   line_buffer.setStringAttr(StringRef("reuse_buffer"));
 
-  auto window_buffer_type = mlir::MemRefType::get({batch, ci, kh, kw}, rewriter.getF32Type());
+  auto window_buffer_type = mlir::MemRefType::get({batch, ci, kh, kw}, input.getType().cast<MemRefType>().getElementType());
   auto new_window_buffer_type = MemRefType::get(
         window_buffer_type.getShape(), window_buffer_type.getElementType(),window_buffer_type.getLayout().getAffineMap(),
         MemoryKindAttr::get(window_buffer_type.getContext(), MemoryKind::BRAM_2P));
@@ -607,6 +634,7 @@ void buildNewLoopStructureForConv(PatternRewriter &rewriter, mlir::affine::Affin
       AffineExpr expr2 = rewriter.getAffineDimExpr(2) * convFactor;  // arg1 * 2
       AffineExpr expr3 = rewriter.getAffineDimExpr(3) * convFactor;  // arg2 * 2
 
+      // Step 2: 创建新的 AffineMap 用于传递这些表达式
       AffineMap map = AffineMap::get(4, 0, {expr0, expr1, expr2, expr3},rewriter.getContext());
       auto loadOp = rewriter.create<mlir::affine::AffineLoadOp>(
           loc, input, map, ValueRange({arg0, arg3, arg1, arg2}));
@@ -676,12 +704,15 @@ void buildNewLoopStructureForConv(PatternRewriter &rewriter, mlir::affine::Affin
   rewriter.setInsertionPointToStart(ifOp2.getThenBlock());
 
     // Create the temp buffer which stores the conv results
-  FloatAttr floatZero = rewriter.getFloatAttr(rewriter.getF32Type(), 0.0);
+  auto convElemType = input.getType().cast<MemRefType>().getElementType();
+  TypedAttr floatZero = convElemType.isa<FloatType>()
+      ? TypedAttr(rewriter.getFloatAttr(convElemType.cast<FloatType>(), 0.0))
+      : TypedAttr(rewriter.getIntegerAttr(convElemType, 0));
   auto initValue = rewriter.create<mlir::arith::ConstantOp>(loc, floatZero);
   // auto loadInitValue = rewriter.create<mlir::affine::AffineLoadOp>(
   //         loc, initValue, ValueRange({arg0, arg6, arg1, arg2}));
 
-  auto temp_buffer_type = mlir::MemRefType::get({co}, rewriter.getF32Type());
+  auto temp_buffer_type = mlir::MemRefType::get({co}, input.getType().cast<MemRefType>().getElementType());
   auto new_temp_buffer_type = MemRefType::get(
         temp_buffer_type.getShape(), temp_buffer_type.getElementType(),temp_buffer_type.getLayout().getAffineMap(),
         MemoryKindAttr::get(temp_buffer_type.getContext(), MemoryKind::BRAM_2P));
@@ -743,11 +774,15 @@ void buildNewLoopStructureForConv(PatternRewriter &rewriter, mlir::affine::Affin
   mlir::Value weight = loadOps[1].getMemRef();
   auto loadWeight = rewriter.create<mlir::affine::AffineLoadOp>(
           loc, weight, ValueRange({arg6, arg7, arg8, arg9}));
-  auto mulResult = rewriter.create<arith::MulFOp>(loc, loadInput, loadWeight);
+  Value mulResult = loadInput.getType().isa<FloatType>()
+      ? rewriter.create<arith::MulFOp>(loc, loadInput, loadWeight).getResult()
+      : rewriter.create<arith::MulIOp>(loc, loadInput, loadWeight).getResult();
   auto loadtemp = rewriter.create<mlir::affine::AffineLoadOp>(
           loc, temp_buffer, ValueRange({arg6}));
 
-  auto addResult = rewriter.create<arith::AddFOp>(loc, loadtemp, mulResult);
+  Value addResult = loadtemp.getType().isa<FloatType>()
+      ? rewriter.create<arith::AddFOp>(loc, loadtemp, mulResult).getResult()
+      : rewriter.create<arith::AddIOp>(loc, loadtemp, mulResult).getResult();
 
   auto storetemp = rewriter.create<mlir::affine::AffineStoreOp>(
         loc, addResult, temp_buffer, ValueRange({arg6}));
@@ -755,8 +790,8 @@ void buildNewLoopStructureForConv(PatternRewriter &rewriter, mlir::affine::Affin
 
   // Write back the results to the output array
   rewriter.setInsertionPointAfter(forOp7);
-  SmallVector<AffineExpr, 4> indexList = {rewriter.getAffineDimExpr(0), // 
-        rewriter.getAffineDimExpr(1), //
+  SmallVector<AffineExpr, 4> indexList = {rewriter.getAffineDimExpr(0), // 对应 b
+        rewriter.getAffineDimExpr(1), // 对应 co
         rewriter.getAffineDimExpr(2) - (ho-ho2), // ho - 2
         rewriter.getAffineDimExpr(3) - (ho-ho2)};
   AffineMap map = AffineMap::get(4, 0, ArrayRef<mlir::AffineExpr> (indexList), rewriter.getContext());
@@ -790,6 +825,7 @@ void buildNewLoopStructureForConv(PatternRewriter &rewriter, mlir::affine::Affin
 
       return WalkResult::interrupt();
     }
+    return WalkResult::advance();
   });
 
   func.getOperation()->setAttr("conv_node", UnitAttr::get(func->getContext()));
@@ -894,10 +930,10 @@ static bool isPooling(Operation *op) {
       // llvm::outs()<<*op<<"\n";
         // TODO: other types of maxOp: arith::MaxSIOp, arith::MaxUIOp,arith::MaximumFOp
         if (isa<arith::MaximumFOp>(op)) {
-          // llvm::outs()<<"checking isPooling loops"<<"\n";
             isPool = true;
-            return WalkResult::interrupt();  // 
+            return WalkResult::interrupt();
         }
+        return WalkResult::advance();
     });
     return isPool;
 
@@ -917,7 +953,7 @@ struct SimplifyPool3 : public OpRewritePattern<AffineForOp> {
       // llvm::outs()<<"matchAndRewrite"<<"\n";
       // op.dump();
       auto func = op->getParentOfType<func::FuncOp>();
-      auto args = func.getArguments(); // 
+      auto args = func.getArguments(); // 通过值拷贝将返回的临时对象存储在变量中
       bool loadFuncArg = false;
       bool storeFuncArg = false;
       llvm::SmallVector<affine::AffineLoadOp, 8> loadOps;
@@ -937,8 +973,10 @@ struct SimplifyPool3 : public OpRewritePattern<AffineForOp> {
             }
           } 
           else if (auto storeOp = dyn_cast<AffineStoreOp>(innerOp)) {
+            // 获取AffineStoreOp的MemRef
             MemRefType memRefType = storeOp.getMemRefType();
             Value memRef = storeOp.getMemRef();
+            // 检查这个MemRef是否是函数参数
             if (std::find(args.begin(), args.end(), memRef) != args.end()) {
                 // llvm::errs() << "AffineStoreOp writes to array which is a function argument.\n";
                 storeFuncArg = true;
@@ -996,9 +1034,12 @@ struct SimplifyPool3 : public OpRewritePattern<AffineForOp> {
       Value oldMemRef = loadOps[0].getMemRef();
       AffineMap affineMap = loadOps[0].getAffineMap();
       
+      // 获取当前操作的索引（用于加载的维度索引）
       SmallVector<Value, 4> indices(loadOps[0].getMapOperands());
+    // 创建一个新的 AffineLoadOp，使用新的 MemRef 和现有的 AffineMap
     auto newLoadOp = rewriter.create<AffineLoadOp>(loc, temp_buffer, affineMap, indices);
     
+    // 用新的 Load 操作替换原来的操作
     // rewriter.replaceOp(loadOp, newLoadOp.getResult());
       // loadOps[0].replace
       rewriter.replaceOp(loadOps[0], newLoadOp);
@@ -1028,8 +1069,10 @@ struct SimplifyPool : public OpRewritePattern<AffineForOp> {
 
   LogicalResult matchAndRewrite(AffineForOp op,
                                 PatternRewriter &rewriter) const override {
-    // llvm::outs()<<"matchAndRewrite"<<"\n";
-    if (isPooling(op)==true && !op->hasAttrOfType<UnitAttr>("pool_loop")){
+    // Disabled: this pattern created a function-level accumulator that is never
+    // reset per window and left the read-modify-write pair pointing at two
+    // different buffers. SimplifyPool2 now performs the whole rewrite.
+    if (false && isPooling(op)==true && !op->hasAttrOfType<UnitAttr>("pool_loop")){
       // llvm::outs()<<"matchAndRewrite"<<"\n";
       // op.dump();
       auto func = op->getParentOfType<func::FuncOp>();
@@ -1044,6 +1087,9 @@ struct SimplifyPool : public OpRewritePattern<AffineForOp> {
             // storeOp.dump();
         }
       });
+
+      if (loadOps.size() < 2 || storeOps.empty())
+        return failure();
 
       auto loc = op.getLoc();
       auto temp_value = loadOps[1].getMemRef();
@@ -1063,7 +1109,9 @@ struct SimplifyPool : public OpRewritePattern<AffineForOp> {
       auto storeInitValue = rewriter.create<mlir::affine::AffineStoreOp>(
                                         loc, initValue, temp_buffer, ValueRange({}));
       temp_buffer.setStringAttr(StringRef("reuse_buffer"));
+      // 遍历函数中的所有 store 操作
       func.walk([&](affine::AffineStoreOp storeOp) {
+          // 如果 store 操作使用的是 temp_value 内存引用
           if (storeOp.getMemref() == temp_value) {
               // llvm::outs() << "matchAndRewrite\n";
               // llvm::outs() << temp_value << "\n";
@@ -1080,7 +1128,7 @@ struct SimplifyPool : public OpRewritePattern<AffineForOp> {
               //     auto newloadOp = rewriter.create<mlir::affine::AffineLoadOp>(
               //     loc, temp_buffer, ValueRange({}));
               //     rewriter.replaceOp(loadOp, newloadOp);
-              //     return WalkResult::interrupt();  
+              //     return WalkResult::interrupt();  // 找到并替换后中断遍历
               //   }
               //             // return WalkResult::advance();
               // });
@@ -1098,6 +1146,7 @@ struct SimplifyPool : public OpRewritePattern<AffineForOp> {
               return WalkResult::interrupt();
           }
 
+        return WalkResult::advance();
       });
     }
     return success();
@@ -1126,15 +1175,27 @@ struct SimplifyPool2 : public OpRewritePattern<AffineForOp> {
               AffineLoopBand band;
               
               getLoopBandFromOutermost(op, band);
-              // auto topParentForOp = getLoopBandFromInnermost(parentForOp, band);
-              // TODO: general design
-              // if(storeOp.getIndices().size()==4){
-                // band.resize(4);
-                rewriter.setInsertionPoint(band[4]);
+              if (band.size() < 5)
+                return WalkResult::advance();
+              rewriter.setInsertionPoint(band[4]);
 
 
-                FloatAttr floatZero = rewriter.getFloatAttr(rewriter.getF32Type(), 0.0);
-                auto initValue2 = rewriter.create<mlir::arith::ConstantOp>(loc, floatZero);
+                // Identity element of the reduction: -inf for max pooling, 0 for
+                // sum pooling. A 0.0 initial value silently clamps every negative
+                // input of a max pool.
+                bool isMaxPool = false;
+                op.walk([&](mlir::Operation *inner) {
+                  if (isa<arith::MaximumFOp, arith::MaxSIOp>(inner))
+                    isMaxPool = true;
+                });
+                FloatAttr identityAttr =
+                    isMaxPool
+                        ? rewriter.getFloatAttr(
+                              rewriter.getF32Type(),
+                              llvm::APFloat::getInf(
+                                  rewriter.getF32Type().getFloatSemantics(), true))
+                        : rewriter.getFloatAttr(rewriter.getF32Type(), 0.0);
+                auto initValue2 = rewriter.create<mlir::arith::ConstantOp>(loc, identityAttr);
                 auto temp_type = mlir::MemRefType::get({}, rewriter.getF32Type());
                 auto new_temp_type = MemRefType::get(
                   temp_type.getShape(), temp_type.getElementType(),temp_type.getLayout().getAffineMap(),
@@ -1144,6 +1205,20 @@ struct SimplifyPool2 : public OpRewritePattern<AffineForOp> {
                 auto storeInitValue2 = rewriter.create<mlir::affine::AffineStoreOp>(
                                           loc, initValue2, temp_buffer2, ValueRange({}));
                 
+                // Redirect the accumulator read as well, so the reduction really
+                // accumulates inside the per-window buffer.
+                SmallVector<affine::AffineLoadOp> accumulatorLoads;
+                op.walk([&](affine::AffineLoadOp loadOp) {
+                  if (loadOp.getMemRef() == memref)
+                    accumulatorLoads.push_back(loadOp);
+                });
+                for (auto loadOp : accumulatorLoads) {
+                  rewriter.setInsertionPointAfter(loadOp);
+                  auto newAccLoad = rewriter.create<affine::AffineLoadOp>(
+                      loc, temp_buffer2, ValueRange({}));
+                  rewriter.replaceOp(loadOp, newAccLoad);
+                }
+
                 // storeOp.setMemref(temp_buffer);
                 rewriter.setInsertionPointAfter(storeOp);
                 Value valueToStore = storeOp.getValue();
@@ -1152,32 +1227,26 @@ struct SimplifyPool2 : public OpRewritePattern<AffineForOp> {
 
                 auto newTempStoreOp = rewriter.create<AffineStoreOp>(loc, valueToStore, temp_buffer2, ValueRange({}));
                 // op.dump();
-                // AffineStoreOp
+                // Erase original AffineStoreOp via PatternRewriter (keeps worklist valid)
                 rewriter.setInsertionPointAfter(band[4]);
-                // rewriter.setInsertionPointAfter(band[4]);
                 auto newloadOp = rewriter.create<mlir::affine::AffineLoadOp>(
                     loc, temp_buffer2, ValueRange({}));
-                // op.dump();
-                auto newStoreOp = rewriter.create<AffineStoreOp>(loc, newloadOp, memref, 
+                rewriter.create<AffineStoreOp>(loc, newloadOp, memref,
                                               ValueRange({
                                                 band[0].getInductionVar(),
                                                 band[1].getInductionVar(),
                                                 band[2].getInductionVar(),
                                                 band[3].getInductionVar()}));
-                // rewriter.replaceOp(storeOp, newTempStoreOp);
-                storeOp.erase();
-                // op.dump();
+                rewriter.eraseOp(storeOp);
                 op.getOperation()->setAttr("pool_loop_opted", UnitAttr::get(op->getContext()));
                 func.getOperation()->setAttr("pool_opted", UnitAttr::get(func->getContext()));
                 return WalkResult::interrupt();
-
-              // }
-              
-
           }
+          return WalkResult::advance();
       });
+      return success();
     }
-    return success();
+    return failure();
   }
 };
 } 
@@ -1188,7 +1257,7 @@ struct EraseRedundantLoop : public OpRewritePattern<AffineForOp> {
 
   LogicalResult matchAndRewrite(AffineForOp forOp,
                                 PatternRewriter &rewriter) const override {
-    
+    return failure();
   }
 };
 } // namespace
@@ -1200,7 +1269,28 @@ struct GenerateReuseBuffer
 
   void runOnOperation() override {
     auto func = getOperation();
-    
+
+    // The rewrite patterns below assume convolution / pooling loop nests
+    // (6- or 7-deep bands, 3 loads + 1 store, 4-D tensors). Running them on
+    // other kernels (e.g. a plain matmul reduction) indexes out of bounds and
+    // segfaults in a Release build, so skip functions without such a shape.
+    bool interesting = false;
+    func.walk([&](Operation *op) {
+      if (isa<arith::MaximumFOp>(op)) {
+        interesting = true;
+        return WalkResult::interrupt();
+      }
+      if (auto forOp = dyn_cast<AffineForOp>(op)) {
+        if (countLoopDepth(forOp) >= 6) {
+          interesting = true;
+          return WalkResult::interrupt();
+        }
+      }
+      return WalkResult::advance();
+    });
+    if (!interesting)
+      return;
+
     auto context = func.getContext();
     mlir::RewritePatternSet patterns(context);
     patterns.add<ReuseBufferGen>(context);

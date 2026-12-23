@@ -700,6 +700,9 @@ bool ExprVisitor::visitOp(arith::CmpIOp op) {
   case arith::CmpIPredicate::sge:
   case arith::CmpIPredicate::uge:
     return emitter.emitBinary(op, ">="), true;
+  default:
+    op.emitError("has unsupported compare type.");
+    return false;
   }
 }
 

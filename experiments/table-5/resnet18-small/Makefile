@@ -1,5 +1,6 @@
 VPP := $(XILINX_VITIS)/bin/v++
 EMCONFIGUTIL := $(XILINX_VITIS)/bin/emconfigutil
+XILINX_HLS ?= /opt/Xilinx/Vitis_HLS/2023.2
 TARGET:= hw
 DEVICE:= xilinx_u280_gen3x16_xdma_1_202211_1
 
@@ -21,7 +22,7 @@ VPP_OPTS += --log_dir ./all_logs/$(TARGET)
 
 VPP_LINK_OPTS := --profile.data all:all:all --config connectivity.cfg
 
-CFLAGS := -g -std=c++1y -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include  -I../../xcl2 -I/home/tools/Vitis_2023.2/Vitis_HLS/2023.2/include/
+CFLAGS := -g -std=c++1y -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include  -I../../xcl2 -I$(XILINX_HLS)/include/
 LFLAGS := -L$(XILINX_XRT)/lib -lOpenCL -lxrt_coreutil -lrt -luuid -pthread
 
 # run time args

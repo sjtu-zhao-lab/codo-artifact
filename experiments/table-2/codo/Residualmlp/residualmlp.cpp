@@ -236,8 +236,8 @@ void main_graph_node3(
 
 void main_graph_node4(
   float v76[8][512],
-  float v77[512],
-  float v78[8][512],
+  float v77[8][512],
+  float v78[512],
   float v79[8][512]
 ) {	// L151
   #pragma HLS dataflow
@@ -253,11 +253,11 @@ void main_graph_node4(
         for (int v84 = 0; v84 < 4; v84 += 1) {	// L157
           float v85 = v76[(v83 + (v81 * 2))][(v84 + (v82 * 4))];	// L158
           if ((v83 + (v81 * 2)) == 0) {	// L159
-            float v86 = v77[(v84 + (v82 * 4))];	// L160
+            float v86 = v78[(v84 + (v82 * 4))];	// L160
             v80[(v84 + (v82 * 4))] = v86;	// L161
           }
           float v87 = v80[(v84 + (v82 * 4))];	// L163
-          float v88 = v78[(v83 + (v81 * 2))][(v84 + (v82 * 4))];	// L164
+          float v88 = v77[(v83 + (v81 * 2))][(v84 + (v82 * 4))];	// L164
           float v89 = v85 + v87;	// L165
           float v90 = v89 + v88;	// L166
           bool v91 = v90 > (float)0.000000;	// L167
@@ -616,7 +616,7 @@ void main_graph(
   #pragma HLS array_partition variable=v190 cyclic factor=4 dim=2
   #pragma HLS bind_storage variable=v190 type=ram_2p impl=lutram
 
-  main_graph_node4(v189, v177, v186, v190);	// L342
+  main_graph_node4(v189, v186, v177, v190);	// L342
   float v191[8][256];	// L343
   #pragma HLS stream variable=v191 depth=10 type=fifo
 

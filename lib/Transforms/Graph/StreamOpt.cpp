@@ -244,6 +244,7 @@ struct StreamOpt : public StreamOptBase<StreamOpt> {
               
             }
             
+            return WalkResult::advance();
           });
           
           // Consumer index access order
@@ -485,6 +486,7 @@ struct StreamOpt : public StreamOptBase<StreamOpt> {
                 }
               }
             }
+            return WalkResult::advance();
           });
           
         }
@@ -579,6 +581,7 @@ struct StreamOpt : public StreamOptBase<StreamOpt> {
               
             }
             
+            return WalkResult::advance();
           });
           
           // Consumer index access order
@@ -821,6 +824,7 @@ struct StreamOpt : public StreamOptBase<StreamOpt> {
                 }
               }
             }
+            return WalkResult::advance();
           });
           
         }

@@ -1272,6 +1272,7 @@ func::FuncOp codoExplorer::applyDesignSpaceExplore(func::FuncOp func,
                   return WalkResult::interrupt();
                 }
               }
+              return WalkResult::advance();
             });
             applyAutoArrayPartition(clonedConsumerFunc, partitionsMap, 1024);
           }
@@ -1287,6 +1288,7 @@ func::FuncOp codoExplorer::applyDesignSpaceExplore(func::FuncOp func,
       applyFullyLoopUnrolling(*tiledBand[0].getBody()); 
       applyAutoArrayPartition(clonedFunc, partitionsMap, 1024);
    }
+    return WalkResult::advance();
   });
 
   func.walk([&](AffineForOp forOp) {
@@ -1543,6 +1545,7 @@ func::FuncOp codoExplorer::applyDesignSpaceExplore(func::FuncOp func,
                   // }
                 }
               }
+              return WalkResult::advance();
             });
             // applyAutoArrayPartition(clonedConsumerFunc, partitionsMap, 128);
           }
@@ -1550,6 +1553,7 @@ func::FuncOp codoExplorer::applyDesignSpaceExplore(func::FuncOp func,
         }
       } 
   // }
+    return WalkResult::advance();
   });
 
 
@@ -1698,7 +1702,9 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
     
     // Level division
     int currentLevel = 1;
-    funcLevelMapping.push_back(std::make_pair(tripCountList[0].second, currentLevel));
+    if (!tripCountList.empty())
+      funcLevelMapping.push_back(
+          std::make_pair(tripCountList[0].second, currentLevel));
     for (size_t i = 1; i < tripCountList.size(); ++i) {
         // Determine the difference between the current value and the previous value
         if (tripCountList[i].first <= tripCountList[i-1].first * 1.1) { // Configurable parameter: difference number
@@ -1920,6 +1926,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
               
             }
             
+            return WalkResult::advance();
           });
           
           // Consumer index access order
@@ -2173,8 +2180,15 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                           }
                         });
                         // op.setStringAttr(StringRef("non_fifo"));
-                      }else{
-                        permuteLoops(band, targetPerm);
+                      }else if (band.size() >= targetPerm.size() &&
+                                targetPerm.size() >= 4) {
+                        band.resize(targetPerm.size());
+                        bool validPerm = true;
+                        for (unsigned value : targetPerm)
+                          if (value >= band.size())
+                            validPerm = false;
+                        if (validPerm)
+                          permuteLoops(band, targetPerm);
                         topLevelFor.getOperation()->setAttr("conv_guided_opt", UnitAttr::get(topLevelFor->getContext()));
                       }
                       
@@ -2193,8 +2207,13 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                       // }
                       // FIXME: ResNet18-small, targetRePerm=2！
                       if(band.size()>=targetRePerm.size()&&targetRePerm.size()>=4){
-                          band.resize(4);
-                          permuteLoops(band, targetRePerm);
+                          band.resize(targetRePerm.size());
+                          bool validPerm = true;
+                          for (unsigned value : targetRePerm)
+                            if (value >= band.size())
+                              validPerm = false;
+                          if (validPerm)
+                            permuteLoops(band, targetRePerm);
                       }else{}
                       
                       
@@ -2214,6 +2233,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                 }
               }
             }
+            return WalkResult::advance();
           });
           
         }
@@ -2309,6 +2329,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
               
             }
             
+            return WalkResult::advance();
           });
           
           // Consumer index access order
@@ -2557,6 +2578,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                 }
               }
             }
+            return WalkResult::advance();
           });
           
         }
@@ -2593,7 +2615,6 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
     //                 // auto dspNum = codo::getResource(loop).getDsp();
     //                 // llvm::outs()<<"dsp: "+std::to_string(dspNum)<<"\n";
     //                 // std::string errorMessage;
-    //                 // auto csvFile = mlir::openOutputFile("/home/wczhang/codo/samples/output.mlir", &errorMessage);
 
     //                 // if (!csvFile) {
     //                 //     llvm::outs() << "Error opening file: " << errorMessage << "\n";
@@ -3059,6 +3080,7 @@ func::FuncOp codo::applyOptStrategy(func::FuncOp func, llvm::DenseMap<affine::Af
                   return WalkResult::interrupt();
                 }
               }
+              return WalkResult::advance();
             });
             applyAutoArrayPartition(clonedConsumerFunc, partitionsMap, 1024);
           }
@@ -3074,6 +3096,7 @@ func::FuncOp codo::applyOptStrategy(func::FuncOp func, llvm::DenseMap<affine::Af
       applyFullyLoopUnrolling(*tiledBand[0].getBody()); 
       applyAutoArrayPartition(clonedFunc, partitionsMap, 1024);
    }
+    return WalkResult::advance();
   });
 
   func.walk([&](AffineForOp forOp) {
@@ -3330,6 +3353,7 @@ func::FuncOp codo::applyOptStrategy(func::FuncOp func, llvm::DenseMap<affine::Af
                   // }
                 }
               }
+              return WalkResult::advance();
             });
             // applyAutoArrayPartition(clonedConsumerFunc, partitionsMap, 128);
           }
@@ -3337,6 +3361,7 @@ func::FuncOp codo::applyOptStrategy(func::FuncOp func, llvm::DenseMap<affine::Af
         }
       } 
   // }
+    return WalkResult::advance();
   });
 
 

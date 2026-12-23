@@ -194,6 +194,7 @@ void codo::registerCodoGraphPasses() {
         // pm.addPass(codo::createMemoryTransferBetweenDRAMAndSRAMPass());
         pm.addPass(codo::createConvertDataflowToFuncPass());   
         pm.addPass(codo::createLowerCopyToAffinePass());
+        pm.addPass(codo::createFuseFillCopyPass());
 
         if (opts.debugPoint == 6)
           return;
@@ -208,7 +209,7 @@ void codo::registerCodoGraphPasses() {
           return;
         pm.addPass(codo::createGenerateReuseBufferPass());
         // pm.addPass(codo::createArrayPartitionPass());
-        // pm.addPass(codo::createQuantizationPass());
+        pm.addPass(codo::createQuantizationPass());
         // pm.addPass(mlir::createCanonicalizerPass());
         
         if (opts.debugPoint == 8)

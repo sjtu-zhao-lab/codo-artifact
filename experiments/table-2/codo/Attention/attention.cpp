@@ -54,8 +54,8 @@ void main_graph_node0(
 }
 
 void main_graph_node1(
-  float v14[512][512],
-  float v15[1][8][16][64],
+  float v14[1][8][16][64],
+  float v15[512][512],
   float v16[1][16][512]
 ) {	// L32
   #pragma HLS dataflow
@@ -89,7 +89,7 @@ void main_graph_node1(
             for (int v25 = 0; v25 < 2; v25 += 1) {	// L42
               for (int v26 = 0; v26 < 2; v26 += 1) {	// L43
                 for (int v27 = 0; v27 < 2; v27 += 1) {	// L44
-                  float v28 = v15[(v20 + v24)][(v25 + (v21 * 2))][(v26 + (v22 * 2))][(v27 + (v23 * 2))];	// L45
+                  float v28 = v14[(v20 + v24)][(v25 + (v21 * 2))][(v26 + (v22 * 2))][(v27 + (v23 * 2))];	// L45
                   v19[(v20 + v24)][(v26 + (v22 * 2))][(v25 + (v21 * 2))][(v27 + (v23 * 2))] = v28;	// L46
                 }
               }
@@ -154,7 +154,7 @@ void main_graph_node1(
                     v30[(v44 + v48)][(v49 + (v45 * 2))][(v50 + (v46 * 4))] = v52;	// L94
                   }
                   float v53 = v30[(v44 + v48)][(v49 + (v45 * 2))][(v50 + (v46 * 4))];	// L96
-                  float v54 = v14[(v50 + (v46 * 4))][(v51 + (v47 * 4))];	// L97
+                  float v54 = v15[(v50 + (v46 * 4))][(v51 + (v47 * 4))];	// L97
                   if ((v50 + (v46 * 4)) == 0) {	// L98
                     float v55 = v17[(v44 + v48)][(v49 + (v45 * 2))][(v51 + (v47 * 4))];	// L99
                     v18[(v44 + v48)][(v49 + (v45 * 2))][(v51 + (v47 * 4))] = v55;	// L100
@@ -179,10 +179,10 @@ void main_graph_node1(
 }
 
 void main_graph_node2(
-  float v60[1][8][16][16],
-  float v61[1][8][16][1],
-  float v62[1][16][512],
-  float v63[1][8][16][64],
+  float v60[1][8][16][1],
+  float v61[1][8][16][16],
+  float v62[1][8][16][64],
+  float v63[1][16][512],
   float v64[1][8][16][64]
 ) {	// L120
   #pragma HLS dataflow
@@ -226,7 +226,7 @@ void main_graph_node2(
             for (int v75 = 0; v75 < 2; v75 += 1) {	// L131
               for (int v76 = 0; v76 < 2; v76 += 1) {	// L132
                 for (int v77 = 0; v77 < 2; v77 += 1) {	// L133
-                  float v78 = v63[(v70 + v74)][(v75 + (v71 * 2))][(v76 + (v72 * 2))][(v77 + (v73 * 2))];	// L134
+                  float v78 = v62[(v70 + v74)][(v75 + (v71 * 2))][(v76 + (v72 * 2))][(v77 + (v73 * 2))];	// L134
                   v68[(v70 + v74)][(v75 + (v71 * 2))][(v76 + (v72 * 2))][(v77 + (v73 * 2))] = v78;	// L135
                 }
               }
@@ -248,17 +248,17 @@ void main_graph_node2(
                   for (int v87 = 0; v87 < 2; v87 += 1) {	// L152
                     for (int v88 = 0; v88 < 2; v88 += 1) {	// L153
                       if ((v88 + (v83 * 2)) == 0) {	// L154
-                        float v89 = v60[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][(v87 + (v82 * 2))];	// L155
+                        float v89 = v61[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][(v87 + (v82 * 2))];	// L155
                         v67[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][(v87 + (v82 * 2))] = v89;	// L156
                       }
                       float v90 = v67[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][(v87 + (v82 * 2))];	// L158
                       if ((v88 + (v83 * 2)) == 0) {	// L159
-                        float v91 = v61[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][0];	// L160
+                        float v91 = v60[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][0];	// L160
                         v66[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][0] = v91;	// L161
                       }
                       float v92 = v66[0][(v85 + (v80 * 2))][(v86 + (v81 * 2))][0];	// L163
                       if ((v86 + (v81 * 2)) == 0) {	// L164
-                        float v93 = v62[0][(v87 + (v82 * 2))][((((v85 * 64) + (v80 * 128)) + v88) + (v83 * 2))];	// L165
+                        float v93 = v63[0][(v87 + (v82 * 2))][((((v85 * 64) + (v80 * 128)) + v88) + (v83 * 2))];	// L165
                         v65[0][(v87 + (v82 * 2))][((((v85 * 64) + (v80 * 128)) + v88) + (v83 * 2))] = v93;	// L166
                       }
                       float v94 = v65[0][(v87 + (v82 * 2))][((((v85 * 64) + (v80 * 128)) + v88) + (v83 * 2))];	// L168
@@ -850,8 +850,8 @@ void main_graph_node14(
 }
 
 void main_graph_node15(
-  float v314[512][512],
-  float v315[1][16][512],
+  float v314[1][16][512],
+  float v315[512][512],
   float v316[1][16][512]
 ) {	// L603
   #pragma HLS dataflow
@@ -897,11 +897,11 @@ void main_graph_node15(
               for (int v332 = 0; v332 < 4; v332 += 1) {	// L627
                 for (int v333 = 0; v333 < 4; v333 += 1) {	// L628
                   if ((v333 + (v329 * 4)) == 0) {	// L629
-                    float v334 = v315[(v326 + v330)][(v331 + (v327 * 2))][(v332 + (v328 * 4))];	// L630
+                    float v334 = v314[(v326 + v330)][(v331 + (v327 * 2))][(v332 + (v328 * 4))];	// L630
                     v317[(v326 + v330)][(v331 + (v327 * 2))][(v332 + (v328 * 4))] = v334;	// L631
                   }
                   float v335 = v317[(v326 + v330)][(v331 + (v327 * 2))][(v332 + (v328 * 4))];	// L633
-                  float v336 = v314[(v332 + (v328 * 4))][(v333 + (v329 * 4))];	// L634
+                  float v336 = v315[(v332 + (v328 * 4))][(v333 + (v329 * 4))];	// L634
                   if ((v332 + (v328 * 4)) == 0) {	// L635
                     float v337 = v318[(v326 + v330)][(v331 + (v327 * 2))][(v333 + (v329 * 4))];	// L636
                     v319[(v326 + v330)][(v331 + (v327 * 2))][(v333 + (v329 * 4))] = v337;	// L637
@@ -1204,7 +1204,7 @@ void main_graph(
   #pragma HLS array_partition variable=v420 cyclic factor=4 dim=3
   #pragma HLS bind_storage variable=v420 type=ram_t2p impl=bram
 
-  main_graph_node15(v410, v416, v420);	// L784
+  main_graph_node15(v416, v410, v420);	// L784
   float v421[1][16][512];	// L785
   #pragma HLS stream variable=v421 depth=10 type=fifo
 
@@ -1332,7 +1332,7 @@ void main_graph(
   #pragma HLS array_partition variable=v435 cyclic factor=2 dim=4
   #pragma HLS bind_storage variable=v435 type=ram_t2p impl=bram
 
-  main_graph_node2(v431, v433, v423, v434, v435);	// L812
+  main_graph_node2(v433, v431, v434, v423, v435);	// L812
   float v436[1][16][512];	// L813
   #pragma HLS stream variable=v436 depth=10 type=fifo
 
@@ -1340,7 +1340,7 @@ void main_graph(
   #pragma HLS array_partition variable=v436 cyclic factor=4 dim=3
   #pragma HLS bind_storage variable=v436 type=ram_t2p impl=bram
 
-  main_graph_node1(v412, v435, v436);	// L814
+  main_graph_node1(v435, v412, v436);	// L814
   main_graph_node0(v436, v409, v413);	// L815
   return ;	// L816
 }

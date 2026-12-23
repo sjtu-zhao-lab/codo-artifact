@@ -310,6 +310,7 @@ bool isComputeLoopReduction(affine::AffineForOp computeLoopCandidate,
                 return WalkResult::interrupt();
             }
         }
+      return WalkResult::advance();
     });
 
     if (!foundStoreOp) {

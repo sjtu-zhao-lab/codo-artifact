@@ -1,8 +1,22 @@
 #!/bin/bash
 
-BIN_DIR="/home/devuser/workspace/build/bin"
-CODO_OPT="$BIN_DIR/codo-opt"
-CODO_TRANS="$BIN_DIR/codo-translate"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+if [ -n "${BIN_DIR:-}" ]; then
+    RESOLVED_BIN_DIR="$BIN_DIR"
+elif [ -n "${CODO_BIN:-}" ]; then
+    if [ -d "$CODO_BIN" ]; then
+        RESOLVED_BIN_DIR="$CODO_BIN"
+    else
+        RESOLVED_BIN_DIR="$(dirname "$CODO_BIN")"
+    fi
+else
+    RESOLVED_BIN_DIR="$ROOT_DIR/build/bin"
+fi
+BIN_DIR="$RESOLVED_BIN_DIR"
+CODO_OPT="${CODO_OPT:-$BIN_DIR/codo-opt}"
+CODO_TRANS="${CODO_TRANS:-$BIN_DIR/codo-translate}"
+cd "$SCRIPT_DIR"
 
 if [[ ! -f "$CODO_OPT" || ! -f "$CODO_TRANS" ]]; then
     echo "Error: codo-opt or codo-translate not found in $BIN_DIR"

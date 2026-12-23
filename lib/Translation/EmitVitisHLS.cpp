@@ -104,6 +104,18 @@ static std::string getDataTypeName(Type type) {
       // 对于非标准位宽，在 Host 上通常也只能映射到最接近的 int
       return intType.isUnsigned() ? "unsigned int" : "int";
     }
+    switch (width) {
+    case 8:
+      return intType.isUnsigned() ? "uint8_t" : "int8_t";
+    case 16:
+      return intType.isUnsigned() ? "uint16_t" : "int16_t";
+    case 32:
+      return intType.isUnsigned() ? "uint32_t" : "int32_t";
+    case 64:
+      return intType.isUnsigned() ? "uint64_t" : "int64_t";
+    default:
+      break;
+    }
     std::string intName = "ap_";
     intName += intType.isUnsigned() ? "u" : "";
     intName += "int<" + std::to_string(width) + ">";
@@ -295,8 +307,24 @@ static SmallString<8> getConstantString(Type type, Attribute attr) {
       signedness = "u";
 
     string.append("(");
-    string.append("ap_" + signedness + "int<" +
-                  std::to_string(intType.getWidth()) + ">)");
+    switch (intType.getWidth()) {
+    case 8:
+      string.append(signedness.empty() ? "int8_t)" : "uint8_t)");
+      break;
+    case 16:
+      string.append(signedness.empty() ? "int16_t)" : "uint16_t)");
+      break;
+    case 32:
+      string.append(signedness.empty() ? "int32_t)" : "uint32_t)");
+      break;
+    case 64:
+      string.append(signedness.empty() ? "int64_t)" : "uint64_t)");
+      break;
+    default:
+      string.append("ap_" + signedness + "int<" +
+                    std::to_string(intType.getWidth()) + ">)");
+      break;
+    }
 
     if (intType.isSigned()) {
       auto value = attr.cast<IntegerAttr>().getValue().getSExtValue();
@@ -357,6 +385,7 @@ public:
 
   /// Affine statement emitters.
   void emitAffineFor(affine::AffineForOp op);
+  void emitZeroInitForAccumulatedOutputs(func::FuncOp func);
   void emitAffineIf(affine::AffineIfOp op);
   void emitAffineParallel(affine::AffineParallelOp op);
   void emitAffineApply(affine::AffineApplyOp op);
@@ -634,7 +663,7 @@ public:
     return emitter.emitUnary(op, "log10"), true;
   }
   bool visitOp(arith::NegFOp op) { return emitter.emitUnary(op, "-"), true; }
-  bool visitOp(math::ErfOp op) { return emitter.emitUnary(op, "erf"), true; }
+  bool visitOp(math::ErfOp op) { return emitter.emitUnary(op, "hls::erf"), true; }
 
   /// Float binary expressions.
   bool visitOp(arith::CmpFOp op);
@@ -743,6 +772,9 @@ bool ExprVisitor::visitOp(arith::CmpIOp op) {
   case arith::CmpIPredicate::sge:
   case arith::CmpIPredicate::uge:
     return emitter.emitBinary(op, ">="), true;
+  default:
+    op.emitError("has unsupported compare type.");
+    return false;
   }
 }
 
@@ -1089,6 +1121,46 @@ void ModuleEmitter::emitScfYield(scf::YieldOp op) {
 }
 
 /// Affine statement emitters.
+void ModuleEmitter::emitZeroInitForAccumulatedOutputs(func::FuncOp func) {
+  for (auto arg : func.getArguments()) {
+    auto memrefType = arg.getType().dyn_cast<MemRefType>();
+    if (!memrefType || !memrefType.hasStaticShape())
+      continue;
+
+    bool loaded = false, stored = false, constantFilled = false;
+    func.walk([&](Operation *op) {
+      if (auto load = dyn_cast<affine::AffineLoadOp>(op))
+        if (load.getMemRef() == arg)
+          loaded = true;
+      if (auto store = dyn_cast<affine::AffineStoreOp>(op))
+        if (store.getMemRef() == arg) {
+          stored = true;
+          if (store.getValueToStore().getDefiningOp<arith::ConstantOp>())
+            constantFilled = true;
+        }
+    });
+    if (!loaded || !stored || constantFilled)
+      continue;
+
+    for (unsigned i = 0; i < memrefType.getRank(); ++i) {
+      indent();
+      os << "for (int zi" << i << " = 0; zi" << i << " < "
+         << memrefType.getShape()[i] << "; zi" << i << " += 1) {\n";
+      addIndent();
+    }
+    indent();
+    emitValue(arg);
+    for (unsigned i = 0; i < memrefType.getRank(); ++i)
+      os << "[zi" << i << "]";
+    os << " = 0;\n";
+    for (unsigned i = 0; i < memrefType.getRank(); ++i) {
+      reduceIndent();
+      indent();
+      os << "}\n";
+    }
+  }
+}
+
 void ModuleEmitter::emitAffineFor(affine::AffineForOp op) {
   indent() << "for (";
   auto iterVar = op.getInductionVar();
@@ -2051,10 +2123,51 @@ void ModuleEmitter::emitBlock(Block &block) {
   }
 }
 
+static bool isPureCopyLoop(affine::AffineForOp forOp) {
+  unsigned loads = 0, stores = 0;
+  for (auto &op : forOp.getBody()->getOperations()) {
+    if (isa<affine::AffineLoadOp>(op)) {
+      ++loads;
+      continue;
+    }
+    if (isa<affine::AffineStoreOp>(op)) {
+      ++stores;
+      continue;
+    }
+    if (op.hasTrait<OpTrait::IsTerminator>())
+      continue;
+    if (isa<arith::ConstantOp, affine::AffineApplyOp>(op))
+      continue;
+    return false;
+  }
+  // Only a flat one-load/one-store copy benefits from the pragma; fork-style
+  // copies with two loads and a nested loop must keep the reference structure.
+  if (loads != 1 || stores != 1)
+    return false;
+  // Only a top-level copy loop: inside a stencil nest the pragma forces a bad
+  // schedule (Feedforward node3 went from 8,203 to 262,211 cycles).
+  if (!isa<func::FuncOp>(forOp->getParentOp()))
+    return false;
+  for (Operation &op : forOp.getBody()->getOperations())
+    if (isa<affine::AffineForOp>(op))
+      return false;
+  return true;
+}
+
 void ModuleEmitter::emitLoopDirectives(Operation *loop) {
+  if (auto unrollFactor = loop->getAttrOfType<IntegerAttr>("codo.unroll")) {
+    indent();
+    os << "#pragma HLS unroll factor=" << unrollFactor.getInt() << "\n";
+  }
   auto loopDirect = getLoopDirective(loop);
-  if (!loopDirect)
+  if (!loopDirect) {
+    if (auto forOp = dyn_cast<affine::AffineForOp>(loop))
+      if (isPureCopyLoop(forOp)) {
+        indent();
+        os << "#pragma HLS pipeline II=1\n";
+      }
     return;
+  }
 
   if (!hasParallelAttr(loop) && !loopDirect.getDataflow() &&
       enforceFalseDependency.getValue())
@@ -2079,8 +2192,36 @@ void ModuleEmitter::emitArrayDirectives(Value memref, bool isInterface) {
   // For now, we assume all memrefs are FIFOs. This is not correct. 
   // FIFOs cannot be partitioned, so we need to handle this case.
   // TODO: We need to identify the reuse buffers and signal them as non-FIFOs.
-  // Emit HLS stream pragma for stream type.              
-  if (!isInterface && !isHost) {
+  // A buffer that a callee both reads and writes cannot be a FIFO stream
+  // (HLS 200-975); implement it as a BRAM instead.
+  bool readWriteInSameCallee = false;
+  for (auto &use : memref.getUses()) {
+    auto call = dyn_cast<func::CallOp>(use.getOwner());
+    if (!call)
+      continue;
+    auto callee = SymbolTable::lookupNearestSymbolFrom<func::FuncOp>(
+        call, call.getCalleeAttr());
+    if (!callee)
+      continue;
+    unsigned index = use.getOperandNumber();
+    if (index >= callee.getNumArguments())
+      continue;
+    Value argument = callee.getArgument(index);
+    bool hasLoad = false, hasStore = false;
+    callee.walk([&](Operation *inner) {
+      if (auto load = dyn_cast<affine::AffineLoadOp>(inner))
+        if (load.getMemRef() == argument)
+          hasLoad = true;
+      if (auto store = dyn_cast<affine::AffineStoreOp>(inner))
+        if (store.getMemRef() == argument)
+          hasStore = true;
+    });
+    if (hasLoad && hasStore)
+      readWriteInSameCallee = true;
+  }
+
+  // Emit HLS stream pragma for stream type.
+  if (!isInterface && !isHost && !readWriteInSameCallee) {
     indent();
     os << "#pragma HLS stream variable=";
     emitValue(memref);
@@ -2156,7 +2297,7 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
                                            ArrayRef<Value> portList) {
   // Only top function should emit interface pragmas.
   if (hasTopFuncAttr(func)) {
-    indent() << "#pragma HLS interface s_axilite port=return bundle=ctrl\n";
+    indent() << "#pragma HLS interface s_axilite port=return\n";
     for (auto &port : portList) {
       // Axi ports are handled separately.
       // if (port.getType().isa<AxiType>())
@@ -2167,20 +2308,17 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
         indent() << "#pragma HLS interface";
 
         if (auto memrefPortType = port.getType().dyn_cast<MemRefType>()) {
-          // Emit array_partition pragma(s).
-          if (getMemoryKind(memrefPortType) == MemoryKind::DRAM)
-            os << " m_axi offset=slave";
-          else
-            os << " bram";
-          
+          // Emit array_partition pragma(s). Every top-level buffer is an
+          // off-chip buffer: Vitis refuses to export an XO for a kernel with a
+          // `bram` interface (HLS 200-1929).
+          os << " m_axi offset=slave";
         } else
           os << " axis";
 
         os << " port=";
         emitValue(port);
-        os << " bundle=gmem";
-        count++;
-        os <<count;
+        if (port.getType().isa<MemRefType>())
+          os << " bundle=gmem" << count++;
         os << "\n";
 
         // if (auto memrefPortType = port.getType().dyn_cast<MemRefType>()) {
@@ -2235,9 +2373,34 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
       // An empty line.
       os << "\n";
     } else if (funcDirect.getDataflow()) {
-      indent() << "#pragma HLS dataflow\n";
-      // An empty line.
-      os << "\n";
+      // HLS 200-977 rejects a dataflow function whose argument is used by more
+      // than one process function. Initialization + read-modify-write nodes do
+      // exactly that, and their loops are dependent, so emit them as plain
+      // sequential code instead.
+      bool argumentSpansLoops = false;
+      for (BlockArgument argument : func.getArguments()) {
+        unsigned loopUses = 0;
+        for (Block &block : func.getBody())
+          for (Operation &op : block) {
+            if (!isa<affine::AffineForOp>(op))
+              continue;
+            bool used = false;
+            op.walk([&](Operation *inner) {
+              for (Value operand : inner->getOperands())
+                if (operand == argument)
+                  used = true;
+            });
+            if (used)
+              ++loopUses;
+          }
+        if (loopUses > 1)
+          argumentSpansLoops = true;
+      }
+      if (!argumentSpansLoops) {
+        indent() << "#pragma HLS dataflow\n";
+        // An empty line.
+        os << "\n";
+      }
     }
   }
 }
@@ -2467,6 +2630,42 @@ void ModuleEmitter::emitFunction(func::FuncOp func) {
   // 发射 HLS 接口指令 (如 #pragma HLS INTERFACE)
   emitFunctionDirectives(func, portList);
 
+  // Argument arrays can carry a partition layout; emit those pragmas here since
+  // the interface directive emission above only handles storage mode. Skip the
+  // top function: partitioning its ports changes the AXI interface.
+  bool parallelized = false;
+  func.walk([&](Operation *inner) {
+    if (inner->getAttrOfType<IntegerAttr>("codo.unroll"))
+      parallelized = true;
+  });
+  for (Value port : portList) {
+    if (hasTopFuncAttr(func) || !parallelized)
+      break;
+    auto memrefType = port.getType().dyn_cast<MemRefType>();
+    if (!memrefType)
+      continue;
+    if (!memrefType.getElementType().isInteger(8))
+      continue;
+    auto layout = memrefType.getLayout().dyn_cast<PartitionLayoutAttr>();
+    if (!layout)
+      continue;
+    unsigned dim = 1;
+    for (auto [kind, factor] :
+         llvm::zip(layout.getKinds(), layout.getActualFactors(memrefType.getShape()))) {
+      if (factor != 1) {
+        indent();
+        os << "#pragma HLS array_partition variable=";
+        emitValue(port);
+        os << " " << stringifyPartitionKind(kind) << " factor=" << factor;
+        auto directiveDim = dim;
+        if (memrefType.getShape().front() == 1)
+          directiveDim = dim - 1;
+        os << " dim=" << directiveDim << "\n";
+      }
+      ++dim;
+    }
+  }
+
   // 如果有 systolic 属性，添加 scop 标记
   if (func->hasAttr("systolic")) {
     indent();
@@ -2474,6 +2673,8 @@ void ModuleEmitter::emitFunction(func::FuncOp func) {
   }
 
   // 递归发射 Block 内部的所有操作 (Constants, Loads, Stores, Calls...)
+  emitZeroInitForAccumulatedOutputs(func);
+
   emitBlock(func.front());
 
   if (func->hasAttr("systolic")) {
