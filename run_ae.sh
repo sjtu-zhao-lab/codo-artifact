@@ -13,29 +13,11 @@ LOCALE_ENV=(-e LANG=C.UTF-8 -e LC_ALL=C.UTF-8)
 TTY_ARGS=()
 if [ -t 0 ] && [ -t 1 ]; then
     TTY_ARGS=(-it)
-else
+elif [ $# -eq 0 ]; then
     TTY_ARGS=(-i)
 fi
 
-if [ $# -gt 0 ]; then
-    CMD_ARGS=("$@")
-else
-    CMD_ARGS=(/bin/bash)
-fi
-
-if [ -n "$(docker ps -q -f name=^/${CONTAINER_NAME}$)" ]; then
-    echo "Container is already running. Entering..."
-    docker exec "${TTY_ARGS[@]}" "${LOCALE_ENV[@]}" "$CONTAINER_NAME" "${CMD_ARGS[@]}"
-
-elif [ -n "$(docker ps -aq -f name=^/${CONTAINER_NAME}$)" ]; then
-    echo "Container exists but is stopped. Starting..."
-    docker start "$CONTAINER_NAME" >/dev/null
-    docker exec "${TTY_ARGS[@]}" "${LOCALE_ENV[@]}" "$CONTAINER_NAME" "${CMD_ARGS[@]}"
-
-else
-    echo "Creating a new container with volume mounting..."
-    echo "Mounting $PROJECT_ROOT to /home/devuser/workspace"
-
+prepare_container_args() {
     MOUNT_ARGS=(-v "$PROJECT_ROOT:/home/devuser/workspace")
     CONTAINER_PATH="/home/devuser/workspace/build/bin:/home/devuser/workspace/third-party/torch-mlir/build/bin:/usr/local/bin:/usr/bin:/bin"
     EXTRA_ENV=(
@@ -69,6 +51,37 @@ else
     fi
 
     EXTRA_ENV+=(-e "PATH=$CONTAINER_PATH")
+}
+
+# Explicit command mode: run in an ephemeral container so repeated invocations
+# never collide with a stopped or running persistent container.
+if [ $# -gt 0 ]; then
+    prepare_container_args
+    docker run --rm "${TTY_ARGS[@]}" \
+        --user "$(id -u):$(id -g)" \
+        --shm-size=8g \
+        "${LOCALE_ENV[@]}" \
+        "${EXTRA_ENV[@]}" \
+        "${MOUNT_ARGS[@]}" \
+        -w /home/devuser/workspace \
+        "$IMAGE_NAME" "$@"
+    exit $?
+fi
+
+# Interactive mode: attach to or create the persistent named container.
+if [ -n "$(docker ps -q -f name=^/${CONTAINER_NAME}$)" ]; then
+    echo "Container is already running. Entering..."
+    docker exec "${TTY_ARGS[@]}" "${LOCALE_ENV[@]}" "$CONTAINER_NAME" /bin/bash
+
+elif [ -n "$(docker ps -aq -f name=^/${CONTAINER_NAME}$)" ]; then
+    echo "Container exists but is stopped. Starting..."
+    docker start "$CONTAINER_NAME" >/dev/null
+    docker exec "${TTY_ARGS[@]}" "${LOCALE_ENV[@]}" "$CONTAINER_NAME" /bin/bash
+
+else
+    echo "Creating a new container with volume mounting..."
+    echo "Mounting $PROJECT_ROOT to /home/devuser/workspace"
+    prepare_container_args
 
     # Pass host UID:GID so the mounted workspace is always writable even when using
     # a prebuilt image whose built-in user UID differs from the host user.
@@ -80,5 +93,5 @@ else
         "${EXTRA_ENV[@]}" \
         "${MOUNT_ARGS[@]}" \
         -w /home/devuser/workspace \
-        "$IMAGE_NAME" "${CMD_ARGS[@]}"
+        "$IMAGE_NAME" /bin/bash
 fi

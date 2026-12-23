@@ -1,61 +1,119 @@
-VPP := $(XILINX_VITIS)/bin/v++
+# Makefile for GPT-2 Medium W4A8 Prefill (S=32, 3-SLR pipeline)
+
+TARGET      ?= hw
+PLATFORM    ?= xilinx_u280_gen3x16_xdma_1_202211_1
+FREQ        ?= 250
+DEVICE      ?=
+RUNS        ?= 25
+WARMUP      ?= 2
+GOLDEN_DIR  ?= golden
+
+XILINX_XRT  ?= /opt/xilinx/xrt
+VPP         := $(XILINX_VITIS)/bin/v++
 EMCONFIGUTIL := $(XILINX_VITIS)/bin/emconfigutil
-TARGET:= hw
-DEVICE:= xilinx_u280_gen3x16_xdma_1_202211_1
+CXX         := g++
 
-# kernel targets
-KRNL_XO := kernel.$(TARGET).xo
-XCLBIN := kernel.$(TARGET).xclbin
+# Kernel & bitstream targets
+KRNL_SRCS   := part0.cpp part1.cpp part2.cpp
+XO_PART0    := main_graph_part0.$(TARGET).xo
+XO_PART1    := main_graph_part1.$(TARGET).xo
+XO_PART2    := main_graph_part2.$(TARGET).xo
+KRNL_XOS    := $(XO_PART0) $(XO_PART1) $(XO_PART2)
+XCLBIN      := kernel.$(TARGET).xclbin
 
-# host target
-HOST_EXE := host.exe
-
-# config files target
+# Host & C-Sim targets
+HOST_EXE    := host.exe
+CSIM_EXE    := test_equiv
 EMCONFIG_FILE := emconfig.json
 
-VPP_OPTS := -s -t $(TARGET) --platform $(DEVICE)
+VPP_OPTS := -s -t $(TARGET) --platform $(PLATFORM) --kernel_frequency $(FREQ)
 VPP_OPTS += --temp_dir ./all_builds/$(TARGET)
 VPP_OPTS += --report_dir ./all_logs/$(TARGET)
 VPP_OPTS += --log_dir ./all_logs/$(TARGET)
 
+VPP_LINK_OPTS := --config connectivity.cfg
 
-VPP_LINK_OPTS := --profile.data all:all:all --config connectivity.cfg
+CSIM_CFLAGS := -O3 -std=c++14 -I$(XILINX_HLS)/include
+HOST_CFLAGS := -O3 -std=c++14 -I$(XILINX_XRT)/include
+HOST_LFLAGS := -L$(XILINX_XRT)/lib -lxilinxopencl -pthread
 
-CFLAGS := -g -std=c++1y -I$(XILINX_XRT)/include -I$(XILINX_VIVADO)/include  -I../xcl2 -I/home/tools/Vitis_2023.2/Vitis_HLS/2023.2/include/
-LFLAGS := -L$(XILINX_XRT)/lib -lOpenCL -lxrt_coreutil -lrt -luuid -pthread
+BDF_FLAG  := $(if $(strip $(DEVICE)),--bdf=$(DEVICE),)
+HOST_ARGS := $(XCLBIN) $(BDF_FLAG) --runs=$(RUNS) --warmup=$(WARMUP) --in-dir=$(GOLDEN_DIR) --ref-dir=$(GOLDEN_DIR)
 
-# run time args
-CMD_ARGS:= kernel.${TARGET}.xclbin
+.PHONY: all csim golden host xo xclbin run clean cleanall
 
-# primary build targets
-.PHONY: xclbin host all
+all: host xclbin
 
-xclbin:  $(XCLBIN)
-host: $(HOST_EXE) 
+csim: $(CSIM_EXE)
+	./$(CSIM_EXE)
 
-all: xclbin host 
+golden: $(CSIM_EXE)
+	./$(CSIM_EXE) --dump-golden=$(GOLDEN_DIR)
 
-clean:
-	-$(RM) $(EMCONFIG_FILE) $(HOST_EXE) $(XCLBIN) 
+host: $(HOST_EXE)
 
-cleanall: clean	
-	rm -rf all_* *.log *.xclbin *.compile_summary *.link_summary *.info *.xo
+xo: $(KRNL_XOS)
 
-# kernel rules
-$(KRNL_XO): ./gpt-32_16x16.cpp
-	$(RM) $@
-	$(VPP) $(VPP_OPTS) -c -k main_graph -I'$(<D)' -o $@ $+
+xclbin: $(XCLBIN)
 
-$(XCLBIN): $(KRNL_XO) 
-	$(VPP) $(VPP_OPTS) -l -o $@ $(KRNL_XO) $+ $(VPP_LINK_OPTS)
+# C-Sim equivalence testbench
+$(CSIM_EXE): test_equiv.cpp gpt2_w4a8_ref.h $(KRNL_SRCS)
+	@if [ -z "$(XILINX_HLS)" ] || [ ! -d "$(XILINX_HLS)/include" ]; then \
+		echo "ERROR: XILINX_HLS is not set or missing include/. Source Vitis HLS settings64.sh or pass XILINX_HLS=..."; \
+		exit 1; \
+	fi
+	$(CXX) $(CSIM_CFLAGS) test_equiv.cpp $(KRNL_SRCS) -o $@
 
-# host rules
-$(HOST_EXE): ./host.cpp ../xcl2/xcl2.cpp
-	g++ $(CFLAGS) -o $@ $+ $(LFLAGS)
-	@echo 'Compiled Host Executable: $(HOST_EXE)'
+# Standalone OpenCL/XRT host executable
+$(HOST_EXE): host.cpp
+	@if [ ! -d "$(XILINX_XRT)/include" ]; then \
+		echo "ERROR: XILINX_XRT ($(XILINX_XRT)) not found. Source XRT setup.sh or pass XILINX_XRT=..."; \
+		exit 1; \
+	fi
+	$(CXX) $(HOST_CFLAGS) host.cpp $(HOST_LFLAGS) -o $@
+	@echo "Compiled Host Executable: $(HOST_EXE)"
+
+# Kernel object compilation (3 SLR partitions)
+$(XO_PART0): part0.cpp
+	@if [ -z "$(XILINX_VITIS)" ] || [ ! -x "$(VPP)" ]; then \
+		echo "ERROR: XILINX_VITIS is not set or v++ not found. Source Vitis settings64.sh."; \
+		exit 1; \
+	fi
+	-$(RM) $@
+	$(VPP) $(VPP_OPTS) -c -k main_graph_part0 -I'$(<D)' -o $@ $<
+
+$(XO_PART1): part1.cpp
+	@if [ -z "$(XILINX_VITIS)" ] || [ ! -x "$(VPP)" ]; then \
+		echo "ERROR: XILINX_VITIS is not set or v++ not found. Source Vitis settings64.sh."; \
+		exit 1; \
+	fi
+	-$(RM) $@
+	$(VPP) $(VPP_OPTS) -c -k main_graph_part1 -I'$(<D)' -o $@ $<
+
+$(XO_PART2): part2.cpp
+	@if [ -z "$(XILINX_VITIS)" ] || [ ! -x "$(VPP)" ]; then \
+		echo "ERROR: XILINX_VITIS is not set or v++ not found. Source Vitis settings64.sh."; \
+		exit 1; \
+	fi
+	-$(RM) $@
+	$(VPP) $(VPP_OPTS) -c -k main_graph_part2 -I'$(<D)' -o $@ $<
+
+# Bitstream linking
+$(XCLBIN): $(KRNL_XOS) connectivity.cfg
+	@if [ -z "$(XILINX_VITIS)" ] || [ ! -x "$(VPP)" ]; then \
+		echo "ERROR: XILINX_VITIS is not set or v++ not found. Source Vitis settings64.sh."; \
+		exit 1; \
+	fi
+	$(VPP) $(VPP_OPTS) -l $(VPP_LINK_OPTS) -o $@ $(KRNL_XOS)
 
 $(EMCONFIG_FILE):
-	$(EMCONFIGUTIL) --nd 1 --od . --platform $(DEVICE)
+	$(EMCONFIGUTIL) --nd 1 --od . --platform $(PLATFORM)
 
-run: $(XCLBIN) $(HOST_EXE) $(EMCONFIG_FILE)
-	./$(HOST_EXE) $(CMD_ARGS) 
+run: $(XCLBIN) $(HOST_EXE) golden
+	./$(HOST_EXE) $(HOST_ARGS)
+
+clean:
+	-$(RM) $(EMCONFIG_FILE) $(HOST_EXE) $(CSIM_EXE) $(XCLBIN)
+
+cleanall: clean
+	rm -rf all_* $(GOLDEN_DIR) *.log *.xclbin *.xclbin.info *.xclbin.link_summary *.compile_summary *.link_summary *.info *.xo

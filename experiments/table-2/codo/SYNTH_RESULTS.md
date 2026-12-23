@@ -46,5 +46,6 @@ cd experiments/table-2
 ./run_syn.sh           # vitis_hls for every application
 ```
 
-`run_codo.sh` expects `codo-opt` and `codo-translate` in
-`/home/devuser/workspace/build/bin` (the AE container path).
+By default, `run_codo.sh` looks for `codo-opt` and `codo-translate` in
+`$ROOT_DIR/build/bin` (where `$ROOT_DIR` is the repository root; override with
+`BIN_DIR` or `CODO_BIN` if needed).

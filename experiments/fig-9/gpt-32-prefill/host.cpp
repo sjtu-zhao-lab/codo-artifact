@@ -1,380 +1,496 @@
-
 //===------------------------------------------------------------*- C++ -*-===//
 //
-// Automatically generated file for Vitis Host.
+// Automatically generated standalone OpenCL/XRT host for CODO.
+// Build:
+//   g++ -O2 -std=c++17 host.cpp -I$XILINX_XRT/include \
+//       -L$XILINX_XRT/lib -lOpenCL -pthread -o host
 //
 //===----------------------------------------------------------------------===//
 
-#include "xcl2.hpp"
-#include <iostream>
-#include <vector>
-#include <fcntl.h>
+#define CL_HPP_CL_1_2_DEFAULT_BUILD
+#define CL_HPP_TARGET_OPENCL_VERSION 120
+#define CL_HPP_MINIMUM_OPENCL_VERSION 120
+#define CL_HPP_ENABLE_PROGRAM_CONSTRUCTION_FROM_ARRAY_COMPATIBILITY 1
+#include <CL/cl2.hpp>
+#include <CL/cl_ext_xilinx.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
-#include <iosfwd>
 #include <iostream>
-#include <unistd.h>
-#include <ap_axi_sdata.h>
-#include <ap_fixed.h>
-#include <ap_int.h>
+#include <numeric>
+#include <string>
+#include <vector>
 
-using std::vector;
+#ifndef CL_DEVICE_PCIE_BDF
+#define CL_DEVICE_PCIE_BDF 0x1120
+#endif
 
+static void check_cl(cl_int err, const char *what, int line) {
+  if (err != CL_SUCCESS) {
+    std::cerr << "OpenCL ERROR " << err << " at line " << line << ": " << what
+              << "\n";
+    std::exit(1);
+  }
+}
+#define CL_CHECK(call) check_cl((call), #call, __LINE__)
 
-#include "experimental/xrt_bo.h"
-#include "experimental/xrt_device.h"
-#include "experimental/xrt_kernel.h"
-#include <regex>
-#include <thread>
-#include <atomic>
+static std::vector<unsigned char> read_binary_file(const std::string &path) {
+  std::ifstream ifs(path, std::ios::binary | std::ios::ate);
+  if (!ifs) {
+    std::cerr << "ERROR: cannot open file: " << path << "\n";
+    std::exit(1);
+  }
+  std::streamsize sz = ifs.tellg();
+  ifs.seekg(0, std::ios::beg);
+  std::vector<unsigned char> buf((size_t)sz);
+  if (!ifs.read(reinterpret_cast<char *>(buf.data()), sz)) {
+    std::cerr << "ERROR: failed reading file: " << path << "\n";
+    std::exit(1);
+  }
+  return buf;
+}
 
-#define MAX_HBM_CHANNEL_COUNT 32
-#define CHANNEL_NAME(n) n | XCL_MEM_TOPOLOGY
-const int HBM[MAX_HBM_CHANNEL_COUNT] = {
-    CHANNEL_NAME(0),  CHANNEL_NAME(1),  CHANNEL_NAME(2),  CHANNEL_NAME(3),  CHANNEL_NAME(4),
-    CHANNEL_NAME(5),  CHANNEL_NAME(6),  CHANNEL_NAME(7),  CHANNEL_NAME(8),  CHANNEL_NAME(9),
-    CHANNEL_NAME(10), CHANNEL_NAME(11), CHANNEL_NAME(12), CHANNEL_NAME(13), CHANNEL_NAME(14),
-    CHANNEL_NAME(15), CHANNEL_NAME(16), CHANNEL_NAME(17), CHANNEL_NAME(18), CHANNEL_NAME(19),
-    CHANNEL_NAME(20), CHANNEL_NAME(21), CHANNEL_NAME(22), CHANNEL_NAME(23), CHANNEL_NAME(24),
-    CHANNEL_NAME(25), CHANNEL_NAME(26), CHANNEL_NAME(27), CHANNEL_NAME(28), CHANNEL_NAME(29),
-    CHANNEL_NAME(30), CHANNEL_NAME(31)};
-
-const int DDR[2] = {CHANNEL_NAME(32), CHANNEL_NAME(33)};
-
-  int main(int argc, char** argv) {
-
-    if (argc != 2) {
-        std::cout << "Usage: " << argv[0] << " <XCLBIN File>" << std::endl;
-        return EXIT_FAILURE;
+static bool load_bin_exact(const std::string &dir, const std::string &name,
+                           void *dst, size_t nbytes, bool required) {
+  if (dir.empty())
+    return false;
+  std::string path = dir + "/" + name + ".bin";
+  std::ifstream ifs(path, std::ios::binary | std::ios::ate);
+  if (!ifs) {
+    if (required) {
+      std::cerr << "ERROR: required binary file missing: " << path << "\n";
+      std::exit(1);
     }
+    return false;
+  }
+  std::streamsize fsz = ifs.tellg();
+  if (fsz != (std::streamsize)nbytes) {
+    std::cerr << "ERROR: size mismatch for " << path << ": expected " << nbytes
+              << " B, got " << fsz << " B\n";
+    std::exit(1);
+  }
+  ifs.seekg(0, std::ios::beg);
+  if (!ifs.read(reinterpret_cast<char *>(dst), (std::streamsize)nbytes)) {
+    std::cerr << "ERROR: failed reading " << path << "\n";
+    std::exit(1);
+  }
+  return true;
+}
 
-    std::string binaryFile = argv[1];
-    cl_int err;
-    cl::Context context;
-    cl::CommandQueue q;
-    cl::Kernel kernel;
-    cl::Program program;
+static void *aligned_alloc_64(size_t nbytes) {
+  size_t aligned = ((nbytes + 4095) / 4096) * 4096;
+  void *ptr = nullptr;
+  if (posix_memalign(&ptr, 4096, aligned) != 0 || !ptr) {
+    std::cerr << "ERROR: posix_memalign failed for " << aligned << " bytes\n";
+    std::exit(1);
+  }
+  std::memset(ptr, 0, aligned);
+  return ptr;
+}
 
-    auto devices = xcl::get_xil_devices();
-    auto fileBuf = xcl::read_binary_file(binaryFile);
-    cl::Program::Binaries bins{{fileBuf.data(), fileBuf.size()}};
-    bool valid_device = false;
-    
-    for (unsigned int i = 0; i < devices.size(); i++) {
-        // for (auto device : devices) {
-        auto device = devices[i];
-        // Creating Context and Command Queue for selected Device
-        OCL_CHECK(err, context = cl::Context(device, nullptr, nullptr, nullptr, &err));
-        OCL_CHECK(err, q = cl::CommandQueue(context, device, CL_QUEUE_PROFILING_ENABLE, &err));
-        std::cout << "Trying to program device[" << i << "]: " << device.getInfo<CL_DEVICE_NAME>() << std::endl;
-        OCL_CHECK(err, program = cl::Program(context, {device}, bins, nullptr, &err));
-        if (err != CL_SUCCESS) {
-            std::cout << "Failed to program device[" << i << "] with xclbin file!\n";
-        } else {
-            std::cout << "Device[" << i << "]: program successful!\n";
-            valid_device = true;
-    
-            OCL_CHECK(err, kernel = cl::Kernel(program, "main_graph", &err));
-            break; // we break because we found a valid device
-        }
+struct HostGuard {
+  std::vector<void *> ptrs;
+  void *track(void *p) { ptrs.push_back(p); return p; }
+  ~HostGuard() { for (void *p : ptrs) std::free(p); }
+};
+
+int main(int argc, char **argv) {
+  if (argc < 2) {
+    std::cerr << "Usage: " << argv[0]
+              << " <xclbin> [--bdf=0000:18:00.1] [--runs=10] [--warmup=2]"
+                 " [--in-dir=DIR] [--ref-dir=DIR] [--dump-dir=DIR]\n";
+    return 1;
+  }
+  std::string xclbin_path = argv[1];
+  std::string target_bdf = "";
+  std::string in_dir = "";
+  std::string ref_dir = "";
+  std::string dump_dir = "";
+  int runs = 10;
+  int warmup = 2;
+
+  for (int i = 2; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a.rfind("--bdf=", 0) == 0)
+      target_bdf = a.substr(6);
+    else if (a.rfind("--runs=", 0) == 0)
+      runs = std::max(1, std::atoi(a.substr(7).c_str()));
+    else if (a.rfind("--warmup=", 0) == 0)
+      warmup = std::max(0, std::atoi(a.substr(9).c_str()));
+    else if (a.rfind("--in-dir=", 0) == 0)
+      in_dir = a.substr(9);
+    else if (a.rfind("--ref-dir=", 0) == 0)
+      ref_dir = a.substr(10);
+    else if (a.rfind("--dump-dir=", 0) == 0)
+      dump_dir = a.substr(11);
+    else {
+      std::cerr << "ERROR: unknown argument: " << a << "\n";
+      return 1;
     }
-    if (!valid_device) {
-        std::cout << "Failed to program any device found, exit!\n";
-        exit(EXIT_FAILURE);
+  }
+
+  // 1. Discover Xilinx platform & select target device (by BDF if given).
+  std::vector<cl::Platform> platforms;
+  CL_CHECK(cl::Platform::get(&platforms));
+  cl::Device device;
+  bool found = false;
+  for (auto &plat : platforms) {
+    std::string pname = plat.getInfo<CL_PLATFORM_NAME>();
+    if (pname.find("Xilinx") == std::string::npos)
+      continue;
+    std::vector<cl::Device> devs;
+    if (plat.getDevices(CL_DEVICE_TYPE_ACCELERATOR, &devs) != CL_SUCCESS)
+      continue;
+    for (auto &d : devs) {
+      char bdf_buf[64] = {0};
+      cl_int bdf_err = clGetDeviceInfo(d(), CL_DEVICE_PCIE_BDF, sizeof(bdf_buf), bdf_buf, nullptr);
+      std::string bdf = (bdf_err == CL_SUCCESS) ? std::string(bdf_buf) : std::string("");
+      bool bdf_match = target_bdf.empty() || bdf == target_bdf ||
+                       (!bdf.empty() && bdf.size() > target_bdf.size() &&
+                        bdf.compare(bdf.size() - target_bdf.size(), target_bdf.size(), target_bdf) == 0);
+      if (bdf_match) {
+        device = d;
+        found = true;
+        std::cout << "Selected device: " << d.getInfo<CL_DEVICE_NAME>()
+                  << " (BDF=" << bdf << ")\n";
+        break;
+      }
     }
-    // Allocate Memory in Host Memory
+    if (found)
+      break;
+  }
+  if (!found) {
+    std::cerr << "ERROR: matching Xilinx device not found (target_bdf="
+              << target_bdf << ")\n";
+    return 1;
+  }
 
-    // void query_power(xrt::device &dev) {
-    //     while (keep_running) {
-    //         auto dev_info = dev.get_info<xrt::info::device::electrical>();
+  HostGuard host_guard; // Declared BEFORE OpenCL objects so cl::Buffer releases before std::free!
+  cl_int err = CL_SUCCESS;
+  cl::Context ctx(device, nullptr, nullptr, nullptr, &err);
+  CL_CHECK(err);
+  cl::CommandQueue q(
+      ctx, device,
+      CL_QUEUE_PROFILING_ENABLE | CL_QUEUE_OUT_OF_ORDER_EXEC_MODE_ENABLE, &err);
+  CL_CHECK(err);
 
-    //         auto bdf = dev.get_info<xrt::info::device::bdf>();
-    //         std::cout << bdf << std::endl;
+  auto xclbin = read_binary_file(xclbin_path);
+  cl::Program::Binaries bins{{xclbin.data(), xclbin.size()}};
+  cl::Program prog(ctx, {device}, bins, nullptr, &err);
+  CL_CHECK(err);
 
-    //         std::regex watts_regex(R"%%(\"power_consumption_watts\"\s*:\s*\"([0-9.]+)\")%%");
-    //         std::smatch matches;
+  // 2. Create kernels for all SLR partitions.
+  cl::Kernel kern_0(prog, "main_graph_part0", &err);
+  CL_CHECK(err);
+  cl::Kernel kern_1(prog, "main_graph_part1", &err);
+  CL_CHECK(err);
+  cl::Kernel kern_2(prog, "main_graph_part2", &err);
+  CL_CHECK(err);
 
-    //         if (std::regex_search(dev_info, matches, watts_regex)) {
-    //             std::string power_consumption_watts = matches[1];
-    //             std::cout << "Power consumption (watts): " << power_consumption_watts << std::endl;
-    //         }
-    //         std::this_thread::sleep_for(std::chrono::nanoseconds(10));
-    //     }
-    // }  
-      std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v834(32*32);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v835_1(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v835_2(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v836(32);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v837(32);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v838(32);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v839(32);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v840(128);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v841(32);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v842_1(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v842_2(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v843_1(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v843_2(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v844_1(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v844_2(16384);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v845_1(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v845_2(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v845_3(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v845_4(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v846_1(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v846_2(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v846_3(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v846_4(32768);
-    std::vector<ap_uint<256>, aligned_allocator<ap_uint<256>>> source_v847(32*32);
-    
-    cl_mem_ext_ptr_t source_v834_hbm;
-    source_v834_hbm.obj = source_v834.data();
-    source_v834_hbm.param = 0;
-    source_v834_hbm.flags = HBM[0];
-    
-    
-    cl_mem_ext_ptr_t source_v835_1_hbm;
-    source_v835_1_hbm.obj = source_v835_1.data();
-    source_v835_1_hbm.param = 0;
-    source_v835_1_hbm.flags = HBM[1];
-    
-    
-    cl_mem_ext_ptr_t source_v835_2_hbm;
-    source_v835_2_hbm.obj = source_v835_2.data();
-    source_v835_2_hbm.param = 0;
-    source_v835_2_hbm.flags = HBM[2];
-    
-    
-    cl_mem_ext_ptr_t source_v836_hbm;
-    source_v836_hbm.obj = source_v836.data();
-    source_v836_hbm.param = 0;
-    source_v836_hbm.flags = HBM[3];
-    
-    
-    cl_mem_ext_ptr_t source_v837_hbm;
-    source_v837_hbm.obj = source_v837.data();
-    source_v837_hbm.param = 0;
-    source_v837_hbm.flags = HBM[4];
-    
-    
-    cl_mem_ext_ptr_t source_v838_hbm;
-    source_v838_hbm.obj = source_v838.data();
-    source_v838_hbm.param = 0;
-    source_v838_hbm.flags = HBM[5];
-    
-    
-    cl_mem_ext_ptr_t source_v839_hbm;
-    source_v839_hbm.obj = source_v839.data();
-    source_v839_hbm.param = 0;
-    source_v839_hbm.flags = HBM[6];
-    
-    
-    cl_mem_ext_ptr_t source_v840_hbm;
-    source_v840_hbm.obj = source_v840.data();
-    source_v840_hbm.param = 0;
-    source_v840_hbm.flags = HBM[7];
-    
-    
-    cl_mem_ext_ptr_t source_v841_hbm;
-    source_v841_hbm.obj = source_v841.data();
-    source_v841_hbm.param = 0;
-    source_v841_hbm.flags = HBM[8];
-    
-    
-    cl_mem_ext_ptr_t source_v842_1_hbm;
-    source_v842_1_hbm.obj = source_v842_1.data();
-    source_v842_1_hbm.param = 0;
-    source_v842_1_hbm.flags = HBM[9];
-    
-    
-    cl_mem_ext_ptr_t source_v842_2_hbm;
-    source_v842_2_hbm.obj = source_v842_2.data();
-    source_v842_2_hbm.param = 0;
-    source_v842_2_hbm.flags = HBM[10];
-    
-    
-    cl_mem_ext_ptr_t source_v843_1_hbm;
-    source_v843_1_hbm.obj = source_v843_1.data();
-    source_v843_1_hbm.param = 0;
-    source_v843_1_hbm.flags = HBM[11];
-    
-    
-    cl_mem_ext_ptr_t source_v843_2_hbm;
-    source_v843_2_hbm.obj = source_v843_2.data();
-    source_v843_2_hbm.param = 0;
-    source_v843_2_hbm.flags = HBM[12];
-    
-    
-    cl_mem_ext_ptr_t source_v844_1_hbm;
-    source_v844_1_hbm.obj = source_v844_1.data();
-    source_v844_1_hbm.param = 0;
-    source_v844_1_hbm.flags = HBM[13];
-    
-    
-    cl_mem_ext_ptr_t source_v844_2_hbm;
-    source_v844_2_hbm.obj = source_v844_2.data();
-    source_v844_2_hbm.param = 0;
-    source_v844_2_hbm.flags = HBM[14];
-    
-    
-    cl_mem_ext_ptr_t source_v845_1_hbm;
-    source_v845_1_hbm.obj = source_v845_1.data();
-    source_v845_1_hbm.param = 0;
-    source_v845_1_hbm.flags = HBM[15];
-    
-    
-    cl_mem_ext_ptr_t source_v845_2_hbm;
-    source_v845_2_hbm.obj = source_v845_2.data();
-    source_v845_2_hbm.param = 0;
-    source_v845_2_hbm.flags = HBM[16];
-    
-    
-    cl_mem_ext_ptr_t source_v845_3_hbm;
-    source_v845_3_hbm.obj = source_v845_3.data();
-    source_v845_3_hbm.param = 0;
-    source_v845_3_hbm.flags = HBM[17];
-    
-    
-    cl_mem_ext_ptr_t source_v845_4_hbm;
-    source_v845_4_hbm.obj = source_v845_4.data();
-    source_v845_4_hbm.param = 0;
-    source_v845_4_hbm.flags = HBM[18];
-    
-    
-    cl_mem_ext_ptr_t source_v846_1_hbm;
-    source_v846_1_hbm.obj = source_v846_1.data();
-    source_v846_1_hbm.param = 0;
-    source_v846_1_hbm.flags = HBM[19];
-    
-    
-    cl_mem_ext_ptr_t source_v846_2_hbm;
-    source_v846_2_hbm.obj = source_v846_2.data();
-    source_v846_2_hbm.param = 0;
-    source_v846_2_hbm.flags = HBM[20];
-    
-    
-    cl_mem_ext_ptr_t source_v846_3_hbm;
-    source_v846_3_hbm.obj = source_v846_3.data();
-    source_v846_3_hbm.param = 0;
-    source_v846_3_hbm.flags = HBM[21];
-    
-    
-    cl_mem_ext_ptr_t source_v846_4_hbm;
-    source_v846_4_hbm.obj = source_v846_4.data();
-    source_v846_4_hbm.param = 0;
-    source_v846_4_hbm.flags = HBM[22];
-    
-    
-    cl_mem_ext_ptr_t source_v847_hbm;
-    source_v847_hbm.obj = source_v847.data();
-    source_v847_hbm.param = 0;
-    source_v847_hbm.flags = HBM[23];
-    
-OCL_CHECK(err, cl::Buffer v834_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32 *32, &source_v834_hbm, &err));
-OCL_CHECK(err, cl::Buffer v835_1_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v835_1_hbm, &err));
-OCL_CHECK(err, cl::Buffer v835_2_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v835_2_hbm, &err));
-OCL_CHECK(err, cl::Buffer v836_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32, &source_v836_hbm, &err));
-OCL_CHECK(err, cl::Buffer v837_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32, &source_v837_hbm, &err));
-OCL_CHECK(err, cl::Buffer v838_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32, &source_v838_hbm, &err));
-OCL_CHECK(err, cl::Buffer v839_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32, &source_v839_hbm, &err));
-OCL_CHECK(err, cl::Buffer v840_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 128, &source_v840_hbm, &err));
-OCL_CHECK(err, cl::Buffer v841_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32, &source_v841_hbm, &err));
-OCL_CHECK(err, cl::Buffer v842_1_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v842_1_hbm, &err));
-OCL_CHECK(err, cl::Buffer v842_2_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v842_2_hbm, &err));
-OCL_CHECK(err, cl::Buffer v843_1_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v843_1_hbm, &err));
-OCL_CHECK(err, cl::Buffer v843_2_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v843_2_hbm, &err));
-OCL_CHECK(err, cl::Buffer v844_1_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v844_1_hbm, &err));
-OCL_CHECK(err, cl::Buffer v844_2_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 16384, &source_v844_2_hbm, &err));
-OCL_CHECK(err, cl::Buffer v845_1_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v845_1_hbm, &err));
-OCL_CHECK(err, cl::Buffer v845_2_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v845_2_hbm, &err));
-OCL_CHECK(err, cl::Buffer v845_3_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v845_3_hbm, &err));
-OCL_CHECK(err, cl::Buffer v845_4_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v845_4_hbm, &err));
-OCL_CHECK(err, cl::Buffer v846_1_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v846_1_hbm, &err));
-OCL_CHECK(err, cl::Buffer v846_2_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v846_2_hbm, &err));
-OCL_CHECK(err, cl::Buffer v846_3_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v846_3_hbm, &err));
-OCL_CHECK(err, cl::Buffer v846_4_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32768, &source_v846_4_hbm, &err));
-OCL_CHECK(err, cl::Buffer v847_buf(context, CL_MEM_EXT_PTR_XILINX | CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, sizeof(ap_uint<256>) * 32*32, &source_v847_hbm, &err));
+  // 3. Allocate 4K-aligned host buffers & device OpenCL buffers.
+  const size_t actual_bytes_arg0 = 32768ULL;
+  const size_t bytes_arg0 = 32768ULL;
+  void *host_arg0 = host_guard.track(aligned_alloc_64(bytes_arg0));
+  if (!load_bin_exact(in_dir, "arg0", host_arg0, actual_bytes_arg0, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg0);
+    for (size_t idx = 0; idx < bytes_arg0; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg0(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg0, host_arg0, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg1 = 32768ULL;
+  const size_t bytes_arg1 = 32768ULL;
+  void *host_arg1 = host_guard.track(aligned_alloc_64(bytes_arg1));
+  if (!load_bin_exact(in_dir, "arg1", host_arg1, actual_bytes_arg1, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg1);
+    for (size_t idx = 0; idx < bytes_arg1; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg1(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg1, host_arg1, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg4 = 524288ULL;
+  const size_t bytes_arg4 = 524288ULL;
+  void *host_arg4 = host_guard.track(aligned_alloc_64(bytes_arg4));
+  if (!load_bin_exact(in_dir, "arg4", host_arg4, actual_bytes_arg4, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg4);
+    for (size_t idx = 0; idx < bytes_arg4; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg4(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg4, host_arg4, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg3 = 1024ULL;
+  const size_t bytes_arg3 = 1024ULL;
+  void *host_arg3 = host_guard.track(aligned_alloc_64(bytes_arg3));
+  if (!load_bin_exact(in_dir, "arg3", host_arg3, actual_bytes_arg3, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg3);
+    for (size_t idx = 0; idx < bytes_arg3; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg3(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg3, host_arg3, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg6 = 524288ULL;
+  const size_t bytes_arg6 = 524288ULL;
+  void *host_arg6 = host_guard.track(aligned_alloc_64(bytes_arg6));
+  if (!load_bin_exact(in_dir, "arg6", host_arg6, actual_bytes_arg6, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg6);
+    for (size_t idx = 0; idx < bytes_arg6; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg6(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg6, host_arg6, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg5 = 1024ULL;
+  const size_t bytes_arg5 = 1024ULL;
+  void *host_arg5 = host_guard.track(aligned_alloc_64(bytes_arg5));
+  if (!load_bin_exact(in_dir, "arg5", host_arg5, actual_bytes_arg5, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg5);
+    for (size_t idx = 0; idx < bytes_arg5; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg5(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg5, host_arg5, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg8 = 524288ULL;
+  const size_t bytes_arg8 = 524288ULL;
+  void *host_arg8 = host_guard.track(aligned_alloc_64(bytes_arg8));
+  if (!load_bin_exact(in_dir, "arg8", host_arg8, actual_bytes_arg8, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg8);
+    for (size_t idx = 0; idx < bytes_arg8; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg8(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg8, host_arg8, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg7 = 1024ULL;
+  const size_t bytes_arg7 = 1024ULL;
+  void *host_arg7 = host_guard.track(aligned_alloc_64(bytes_arg7));
+  if (!load_bin_exact(in_dir, "arg7", host_arg7, actual_bytes_arg7, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg7);
+    for (size_t idx = 0; idx < bytes_arg7; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg7(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg7, host_arg7, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg2 = 32768ULL;
+  const size_t bytes_arg2 = 32768ULL;
+  void *host_arg2 = host_guard.track(aligned_alloc_64(bytes_arg2));
+  if (!load_bin_exact(in_dir, "arg2", host_arg2, actual_bytes_arg2, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg2);
+    for (size_t idx = 0; idx < bytes_arg2; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg2(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg2, host_arg2, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg10 = 524288ULL;
+  const size_t bytes_arg10 = 524288ULL;
+  void *host_arg10 = host_guard.track(aligned_alloc_64(bytes_arg10));
+  if (!load_bin_exact(in_dir, "arg10", host_arg10, actual_bytes_arg10, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg10);
+    for (size_t idx = 0; idx < bytes_arg10; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg10(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg10, host_arg10, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg9 = 1024ULL;
+  const size_t bytes_arg9 = 1024ULL;
+  void *host_arg9 = host_guard.track(aligned_alloc_64(bytes_arg9));
+  if (!load_bin_exact(in_dir, "arg9", host_arg9, actual_bytes_arg9, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg9);
+    for (size_t idx = 0; idx < bytes_arg9; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg9(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg9, host_arg9, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg11 = 4096ULL;
+  const size_t bytes_arg11 = 4096ULL;
+  void *host_arg11 = host_guard.track(aligned_alloc_64(bytes_arg11));
+  if (!load_bin_exact(in_dir, "arg11", host_arg11, actual_bytes_arg11, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg11);
+    for (size_t idx = 0; idx < bytes_arg11; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg11(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg11, host_arg11, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg12_s0 = 524288ULL;
+  const size_t bytes_arg12_s0 = 524288ULL;
+  void *host_arg12_s0 = host_guard.track(aligned_alloc_64(bytes_arg12_s0));
+  if (!load_bin_exact(in_dir, "arg12_s0", host_arg12_s0, actual_bytes_arg12_s0, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg12_s0);
+    for (size_t idx = 0; idx < bytes_arg12_s0; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg12_s0(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg12_s0, host_arg12_s0, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg12_s1 = 524288ULL;
+  const size_t bytes_arg12_s1 = 524288ULL;
+  void *host_arg12_s1 = host_guard.track(aligned_alloc_64(bytes_arg12_s1));
+  if (!load_bin_exact(in_dir, "arg12_s1", host_arg12_s1, actual_bytes_arg12_s1, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg12_s1);
+    for (size_t idx = 0; idx < bytes_arg12_s1; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg12_s1(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg12_s1, host_arg12_s1, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg12_s2 = 524288ULL;
+  const size_t bytes_arg12_s2 = 524288ULL;
+  void *host_arg12_s2 = host_guard.track(aligned_alloc_64(bytes_arg12_s2));
+  if (!load_bin_exact(in_dir, "arg12_s2", host_arg12_s2, actual_bytes_arg12_s2, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg12_s2);
+    for (size_t idx = 0; idx < bytes_arg12_s2; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg12_s2(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg12_s2, host_arg12_s2, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg12_s3 = 524288ULL;
+  const size_t bytes_arg12_s3 = 524288ULL;
+  void *host_arg12_s3 = host_guard.track(aligned_alloc_64(bytes_arg12_s3));
+  if (!load_bin_exact(in_dir, "arg12_s3", host_arg12_s3, actual_bytes_arg12_s3, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg12_s3);
+    for (size_t idx = 0; idx < bytes_arg12_s3; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg12_s3(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg12_s3, host_arg12_s3, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg14_s0 = 524288ULL;
+  const size_t bytes_arg14_s0 = 524288ULL;
+  void *host_arg14_s0 = host_guard.track(aligned_alloc_64(bytes_arg14_s0));
+  if (!load_bin_exact(in_dir, "arg14_s0", host_arg14_s0, actual_bytes_arg14_s0, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg14_s0);
+    for (size_t idx = 0; idx < bytes_arg14_s0; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg14_s0(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg14_s0, host_arg14_s0, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg14_s1 = 524288ULL;
+  const size_t bytes_arg14_s1 = 524288ULL;
+  void *host_arg14_s1 = host_guard.track(aligned_alloc_64(bytes_arg14_s1));
+  if (!load_bin_exact(in_dir, "arg14_s1", host_arg14_s1, actual_bytes_arg14_s1, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg14_s1);
+    for (size_t idx = 0; idx < bytes_arg14_s1; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg14_s1(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg14_s1, host_arg14_s1, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg14_s2 = 524288ULL;
+  const size_t bytes_arg14_s2 = 524288ULL;
+  void *host_arg14_s2 = host_guard.track(aligned_alloc_64(bytes_arg14_s2));
+  if (!load_bin_exact(in_dir, "arg14_s2", host_arg14_s2, actual_bytes_arg14_s2, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg14_s2);
+    for (size_t idx = 0; idx < bytes_arg14_s2; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg14_s2(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg14_s2, host_arg14_s2, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg14_s3 = 524288ULL;
+  const size_t bytes_arg14_s3 = 524288ULL;
+  void *host_arg14_s3 = host_guard.track(aligned_alloc_64(bytes_arg14_s3));
+  if (!load_bin_exact(in_dir, "arg14_s3", host_arg14_s3, actual_bytes_arg14_s3, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg14_s3);
+    for (size_t idx = 0; idx < bytes_arg14_s3; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg14_s3(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg14_s3, host_arg14_s3, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_arg13 = 1024ULL;
+  const size_t bytes_arg13 = 1024ULL;
+  void *host_arg13 = host_guard.track(aligned_alloc_64(bytes_arg13));
+  if (!load_bin_exact(in_dir, "arg13", host_arg13, actual_bytes_arg13, /*required=*/true)) {
+    uint8_t *p = reinterpret_cast<uint8_t *>(host_arg13);
+    for (size_t idx = 0; idx < bytes_arg13; ++idx) p[idx] = uint8_t((idx * 37 + 11) & 0x0F);
+  }
+  cl::Buffer dev_arg13(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_READ_ONLY, bytes_arg13, host_arg13, &err);
+  CL_CHECK(err);
+  const size_t actual_bytes_out0 = 32768ULL;
+  const size_t bytes_out0 = 32768ULL;
+  void *host_out0 = host_guard.track(aligned_alloc_64(bytes_out0));
+  std::memset(host_out0, 0xAA, bytes_out0);
+  cl::Buffer dev_out0(ctx, CL_MEM_USE_HOST_PTR | CL_MEM_WRITE_ONLY, bytes_out0, host_out0, &err);
+  CL_CHECK(err);
 
-// Set kernel arguments
-    OCL_CHECK(err, err = kernel.setArg(0, v834_buf));
-    OCL_CHECK(err, err = kernel.setArg(1, v835_1_buf));
-    OCL_CHECK(err, err = kernel.setArg(2, v835_2_buf));
-    OCL_CHECK(err, err = kernel.setArg(3, v836_buf));
-    OCL_CHECK(err, err = kernel.setArg(4, v837_buf));
-    OCL_CHECK(err, err = kernel.setArg(5, v838_buf));
-    OCL_CHECK(err, err = kernel.setArg(6, v839_buf));
-    OCL_CHECK(err, err = kernel.setArg(7, v840_buf));
-    OCL_CHECK(err, err = kernel.setArg(8, v841_buf));
-    OCL_CHECK(err, err = kernel.setArg(9, v842_1_buf));
-    OCL_CHECK(err, err = kernel.setArg(10, v842_2_buf));
-    OCL_CHECK(err, err = kernel.setArg(11, v843_1_buf));
-    OCL_CHECK(err, err = kernel.setArg(12, v843_2_buf));
-    OCL_CHECK(err, err = kernel.setArg(13, v844_1_buf));
-    OCL_CHECK(err, err = kernel.setArg(14, v844_2_buf));
-    OCL_CHECK(err, err = kernel.setArg(15, v845_1_buf));
-    OCL_CHECK(err, err = kernel.setArg(16, v845_2_buf));
-    OCL_CHECK(err, err = kernel.setArg(17, v845_3_buf));
-    OCL_CHECK(err, err = kernel.setArg(18, v845_4_buf));
-    OCL_CHECK(err, err = kernel.setArg(19, v846_1_buf));
-    OCL_CHECK(err, err = kernel.setArg(20, v846_2_buf));
-    OCL_CHECK(err, err = kernel.setArg(21, v846_3_buf));
-    OCL_CHECK(err, err = kernel.setArg(22, v846_4_buf));
-    OCL_CHECK(err, err = kernel.setArg(23, v847_buf));
+  // 4. Bind kernel arguments (m_axi ports only; AXIS streams are wired in HW).
+  CL_CHECK(kern_0.setArg(0, dev_arg0));
+  CL_CHECK(kern_0.setArg(1, dev_arg1));
+  CL_CHECK(kern_0.setArg(2, dev_arg4));
+  CL_CHECK(kern_0.setArg(3, dev_arg3));
+  CL_CHECK(kern_0.setArg(4, dev_arg6));
+  CL_CHECK(kern_0.setArg(5, dev_arg5));
+  CL_CHECK(kern_0.setArg(6, dev_arg8));
+  CL_CHECK(kern_0.setArg(7, dev_arg7));
+  CL_CHECK(kern_0.setArg(8, dev_arg2));
+  CL_CHECK(kern_0.setArg(9, dev_arg10));
+  CL_CHECK(kern_0.setArg(10, dev_arg9));
+  CL_CHECK(kern_1.setArg(0, dev_arg11));
+  CL_CHECK(kern_1.setArg(1, dev_arg12_s0));
+  CL_CHECK(kern_1.setArg(2, dev_arg12_s1));
+  CL_CHECK(kern_1.setArg(3, dev_arg12_s2));
+  CL_CHECK(kern_1.setArg(4, dev_arg12_s3));
+  CL_CHECK(kern_2.setArg(0, dev_arg14_s0));
+  CL_CHECK(kern_2.setArg(1, dev_arg14_s1));
+  CL_CHECK(kern_2.setArg(2, dev_arg14_s2));
+  CL_CHECK(kern_2.setArg(3, dev_arg14_s3));
+  CL_CHECK(kern_2.setArg(4, dev_arg13));
+  CL_CHECK(kern_2.setArg(5, dev_out0));
 
-// Migrate buffers to device
-    OCL_CHECK(err, err = q.enqueueMigrateMemObjects({v834_buf, 
-v835_1_buf, 
-v835_2_buf, 
-v836_buf, 
-v837_buf, 
-v838_buf, 
-v839_buf, 
-v840_buf, 
-v841_buf, 
-v842_1_buf, 
-v842_2_buf, 
-v843_1_buf, 
-v843_2_buf, 
-v844_1_buf, 
-v844_2_buf, 
-v845_1_buf, 
-v845_2_buf, 
-v845_3_buf, 
-v845_4_buf, 
-v846_1_buf, 
-v846_2_buf, 
-v846_3_buf, 
-v846_4_buf, 
-v847_buf
-}, 0 /* from host */));
+  // 5. Migrate H2D inputs.
+  std::vector<cl::Memory> h2d_bufs = {dev_arg0, dev_arg1, dev_arg4, dev_arg3, dev_arg6, dev_arg5, dev_arg8, dev_arg7, dev_arg2, dev_arg10, dev_arg9, dev_arg11, dev_arg12_s0, dev_arg12_s1, dev_arg12_s2, dev_arg12_s3, dev_arg14_s0, dev_arg14_s1, dev_arg14_s2, dev_arg14_s3, dev_arg13};
+  if (!h2d_bufs.empty()) {
+    CL_CHECK(q.enqueueMigrateMemObjects(h2d_bufs, 0));
+    CL_CHECK(q.finish());
+  }
 
+  // 6. Warmup + timed concurrent multi-SLR execution.
+  std::vector<double> latencies_ms;
+  latencies_ms.reserve(runs);
+  for (int iter = 0; iter < warmup + runs; ++iter) {
+    std::vector<cl::Event> evs(3);
+    CL_CHECK(q.enqueueTask(kern_0, nullptr, &evs[0]));
+    CL_CHECK(q.enqueueTask(kern_1, nullptr, &evs[1]));
+    CL_CHECK(q.enqueueTask(kern_2, nullptr, &evs[2]));
+    CL_CHECK(q.finish());
+    if (iter >= warmup) {
+      cl_ulong tmin = UINT64_MAX, tmax = 0;
+      for (auto &ev : evs) {
+        cl_ulong s = 0, e = 0;
+        CL_CHECK(ev.getProfilingInfo(CL_PROFILING_COMMAND_START, &s));
+        CL_CHECK(ev.getProfilingInfo(CL_PROFILING_COMMAND_END, &e));
+        if (s < tmin) tmin = s;
+        if (e > tmax) tmax = e;
+      }
+      latencies_ms.push_back((tmax >= tmin) ? double(tmax - tmin) * 1e-6 : 0.0);
+    }
+  }
 
+  // 7. Migrate D2H outputs & verify write-back / golden reference.
+  std::vector<cl::Memory> d2h_bufs = {dev_out0};
+  if (!d2h_bufs.empty()) {
+    CL_CHECK(q.enqueueMigrateMemObjects(d2h_bufs, CL_MIGRATE_MEM_OBJECT_HOST));
+    CL_CHECK(q.finish());
+  }
 
+  int total_mismatches = 0;
+  {
+    const uint8_t *raw = reinterpret_cast<const uint8_t *>(host_out0);
+    size_t sentinel_aa = 0, nonzero_b = 0;
+    for (size_t i = 0; i < actual_bytes_out0; ++i) {
+      if (raw[i] == 0xAA) ++sentinel_aa;
+      if (raw[i] != 0) ++nonzero_b;
+    }
+    std::cout << "Output out0 (" << actual_bytes_out0 << " B): nonzero_bytes=" << nonzero_b << " sentinel_0xAA=" << sentinel_aa << "\n";
+    if (!dump_dir.empty()) {
+      std::ofstream ofs(dump_dir + "/out0.bin", std::ios::binary);
+      if (!ofs || !ofs.write(reinterpret_cast<const char *>(raw), actual_bytes_out0)) { std::cerr << "ERROR: failed writing dump for out0\n"; std::exit(1); }
+    }
+    if (!ref_dir.empty()) {
+      std::vector<uint8_t> ref(actual_bytes_out0);
+      if (load_bin_exact(ref_dir, "out0", ref.data(), actual_bytes_out0, /*required=*/true)) {
+        int mism = 0;
+        for (size_t i = 0; i < actual_bytes_out0; ++i) if (raw[i] != ref[i]) ++mism;
+        std::cout << "Ref check out0: byte_mismatches=" << mism << "/" << actual_bytes_out0 << "\n";
+        total_mismatches += mism;
+      }
+    } else if (actual_bytes_out0 > 0 && sentinel_aa == actual_bytes_out0) {
+      std::cerr << "ERROR: output out0 untouched (all 0xAA sentinel)!\n";
+      ++total_mismatches;
+    }
+  }
 
-
-
-
-
-    cl::Event event;
-    uint64_t nstimestart, nstimeend;
-    std::cout << "|-------------------------+-------------------------|"
-              << "| Kernel                  |    Wall-Clock Time (ns) |"
-              << "|-------------------------+-------------------------|";
-
-    // Launch the Kernel
-    OCL_CHECK(err, err = q.enqueueTask(kernel, nullptr, &event));
-    // Copy Result from Device Global Memory to Host Local Memory
-    // OCL_CHECK(err, err = q.enqueueMigrateMemObjects({v848_buf}, CL_MIGRATE_MEM_OBJECT_HOST));
-    q.finish();
-
-    // Get the execution time
-    OCL_CHECK(err, err = event.getProfilingInfo<uint64_t>(CL_PROFILING_COMMAND_START, &nstimestart));
-    OCL_CHECK(err, err = event.getProfilingInfo<uint64_t>(CL_PROFILING_COMMAND_END, &nstimeend));
-    auto exe_time = nstimeend - nstimestart;std::cout << "| " << std::left << std::setw(24) << "main_graph "
-              << "|" << std::right << std::setw(24) << exe_time << " |\n";
-
-    std::cout << "|-------------------------+-------------------------|";
-    std::cout << "Note: Wall Clock Time is meaningful for real hardware execution << only, not for emulation.";
-    std::cout << "Please refer to profile summary for kernel execution time for << hardware emulation.";
-    std::cout << "TEST PASSED";
-    return EXIT_SUCCESS;
+  std::sort(latencies_ms.begin(), latencies_ms.end());
+  double sum = std::accumulate(latencies_ms.begin(), latencies_ms.end(), 0.0);
+  double mean_ms = sum / double(latencies_ms.size());
+  double min_ms = latencies_ms.front();
+  double med_ms = latencies_ms[latencies_ms.size() / 2];
+  double p95_ms = latencies_ms[std::min(latencies_ms.size() - 1,
+                                        (latencies_ms.size() * 95) / 100)];
+  std::cout << std::fixed << std::setprecision(4)
+            << "Device span (runs=" << runs << "): min=" << min_ms
+            << " ms, median=" << med_ms << " ms, mean=" << mean_ms
+            << " ms, p95=" << p95_ms << " ms\n";
+  if (total_mismatches > 0) {
+    std::cerr << "FAIL: total_mismatches=" << total_mismatches << "\n";
+    return 2;
+  }
+  std::cout << "PASS\n";
+  return 0;
 }

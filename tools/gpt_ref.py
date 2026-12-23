@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Independent reference for the CODO INT8 operator semantics (A-02).
+"""Independent reference for the CODO INT8 operator semantics.
 
-This file is the executable companion of docs/NUMERICS.md. It implements the
-arithmetic that the CODO compiler emits for the GPT operators, so that a layer
-can be checked without re-running the compiler:
+This script implements the integer arithmetic that the CODO compiler emits for
+the GPT operators, allowing individual operators to be checked standalone
+without re-running the compiler:
 
   * storage is signed INT8
   * accumulation is INT8 (mod 256) unless the caller selects INT32
@@ -11,7 +11,7 @@ can be checked without re-running the compiler:
   * softmax uses the compiler's max-subtraction and reciprocal division
   * projections read signed INT4 weights packed two per byte
 
-Usage (the fixtures are the files the B side already exports):
+Usage:
 
     python3 gpt_ref.py layernorm  --x arg-0.bin --w ln_w.bin --b ln_b.bin \
                                   --eps 1e-5 --out ln_ref.bin
