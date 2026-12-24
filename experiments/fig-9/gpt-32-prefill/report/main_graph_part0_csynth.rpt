@@ -3,7 +3,7 @@
 ================================================================
 == Vitis HLS Report for 'main_graph_part0'
 ================================================================
-* Date:           Wed Dec 23 11:32:17 2026
+* Date:           Wed Dec 23 20:14:49 2026
 
 * Version:        2023.2 (Build 4023990 on Oct 11 2023)
 * Project:        main_graph_part0
@@ -29,7 +29,7 @@
     |  Latency (cycles) |  Latency (absolute) |    Interval   | Pipeline |
     |   min   |   max   |    min   |    max   |  min  |  max  |   Type   |
     +---------+---------+----------+----------+-------+-------+----------+
-    |   130451|   130451|  0.522 ms|  0.522 ms|  41550|  41550|  dataflow|
+    |   130419|   130419|  0.522 ms|  0.522 ms|  41550|  41550|  dataflow|
     +---------+---------+----------+----------+-------+-------+----------+
 
     + Detail: 
@@ -44,13 +44,13 @@
         |main_graph_part0_axi_unpack_arg0_U0   |main_graph_part0_axi_unpack_arg0   |     4170|     4170|  16.680 us|  16.680 us|   4170|   4170|        no|
         |main_graph_fused_layernorm_0_U0       |main_graph_fused_layernorm_0       |    33769|    33769|   0.135 ms|   0.135 ms|  33769|  33769|        no|
         |main_graph_node23_U0                  |main_graph_node23                  |     4098|     4098|  16.392 us|  16.392 us|   4098|   4098|        no|
-        |main_graph_node22_U0                  |main_graph_node22                  |    41330|    41330|   0.165 ms|   0.165 ms|  41330|  41330|        no|
-        |main_graph_node21_U0                  |main_graph_node21                  |    41330|    41330|   0.165 ms|   0.165 ms|  41330|  41330|        no|
-        |main_graph_node20_U0                  |main_graph_node20                  |    41330|    41330|   0.165 ms|   0.165 ms|  41330|  41330|        no|
+        |main_graph_node22_U0                  |main_graph_node22                  |    41314|    41314|   0.165 ms|   0.165 ms|  41314|  41314|        no|
+        |main_graph_node21_U0                  |main_graph_node21                  |    41314|    41314|   0.165 ms|   0.165 ms|  41314|  41314|        no|
+        |main_graph_node20_U0                  |main_graph_node20                  |    41314|    41314|   0.165 ms|   0.165 ms|  41314|  41314|        no|
         |main_graph_node18_U0                  |main_graph_node18                  |    41549|    41549|   0.166 ms|   0.166 ms|  41549|  41549|        no|
         |main_graph_fused_softmax_0_U0         |main_graph_fused_softmax_0         |    24897|    24897|  99.588 us|  99.588 us|  24897|  24897|        no|
         |main_graph_node10_U0                  |main_graph_node10                  |    30333|    30333|   0.121 ms|   0.121 ms|  30333|  30333|        no|
-        |main_graph_node9_U0                   |main_graph_node9                   |    49537|    49537|   0.198 ms|   0.198 ms|  41338|  41338|  dataflow|
+        |main_graph_node9_U0                   |main_graph_node9                   |    49521|    49521|   0.198 ms|   0.198 ms|  41322|  41322|  dataflow|
         |main_graph_part0_axis_tx_U0           |main_graph_part0_axis_tx           |     4100|     4100|  16.400 us|  16.400 us|   4100|   4100|        no|
         +--------------------------------------+-----------------------------------+---------+---------+-----------+-----------+-------+-------+----------+
 
@@ -69,53 +69,53 @@
 |DSP                  |        -|     -|        -|        -|    -|
 |Expression           |        -|     -|        0|      306|    -|
 |FIFO                 |       16|     -|     2204|     1632|    -|
-|Instance             |      368|  2818|   401227|   539153|    0|
+|Instance             |      368|   738|   252619|   677391|    0|
 |Memory               |      128|     -|      512|     1088|    -|
 |Multiplexer          |        -|     -|        -|      648|    -|
 |Register             |        -|     -|       75|        -|    -|
 +---------------------+---------+------+---------+---------+-----+
-|Total                |      512|  2818|   404018|   542827|    0|
+|Total                |      512|   738|   255410|   681065|    0|
 +---------------------+---------+------+---------+---------+-----+
 |Available SLR        |     1344|  3008|   869120|   434560|  320|
 +---------------------+---------+------+---------+---------+-----+
-|Utilization SLR (%)  |       38|    93|       46|      124|    0|
+|Utilization SLR (%)  |       38|    24|       29|      156|    0|
 +---------------------+---------+------+---------+---------+-----+
 |Available            |     4032|  9024|  2607360|  1303680|  960|
 +---------------------+---------+------+---------+---------+-----+
-|Utilization (%)      |       12|    31|       15|       41|    0|
+|Utilization (%)      |       12|     8|        9|       52|    0|
 +---------------------+---------+------+---------+---------+-----+
 
 + Detail: 
     * Instance: 
-    +--------------------------------------+-----------------------------------+---------+-----+-------+-------+-----+
-    |               Instance               |               Module              | BRAM_18K| DSP |   FF  |  LUT  | URAM|
-    +--------------------------------------+-----------------------------------+---------+-----+-------+-------+-----+
-    |control_s_axi_U                       |control_s_axi                      |        0|    0|    806|   1448|    0|
-    |gmem0_m_axi_U                         |gmem0_m_axi                        |       30|    0|   3524|   2697|    0|
-    |gmem1_m_axi_U                         |gmem1_m_axi                        |       30|    0|   3524|   2697|    0|
-    |gmem2_m_axi_U                         |gmem2_m_axi                        |       30|    0|   3524|   2697|    0|
-    |gmem3_m_axi_U                         |gmem3_m_axi                        |       30|    0|   3524|   2697|    0|
-    |gmem4_m_axi_U                         |gmem4_m_axi                        |       30|    0|   3524|   2697|    0|
-    |gmem5_m_axi_U                         |gmem5_m_axi                        |       30|    0|   3524|   2697|    0|
-    |gmem6_m_axi_U                         |gmem6_m_axi                        |       30|    0|   3524|   2697|    0|
-    |gmem_small_m_axi_U                    |gmem_small_m_axi                   |       30|    0|   3524|   2697|    0|
-    |main_graph_fused_layernorm_0_U0       |main_graph_fused_layernorm_0       |       32|   66|  22942|  19741|    0|
-    |main_graph_fused_softmax_0_U0         |main_graph_fused_softmax_0         |        0|   32|  11959|  12284|    0|
-    |main_graph_node10_U0                  |main_graph_node10                  |        0|  320|  44216|  43220|    0|
-    |main_graph_node18_U0                  |main_graph_node18                  |        0|  320|  44791|  41019|    0|
-    |main_graph_node20_U0                  |main_graph_node20                  |        0|  520|  60429|  93946|    0|
-    |main_graph_node21_U0                  |main_graph_node21                  |        0|  520|  60429|  93946|    0|
-    |main_graph_node22_U0                  |main_graph_node22                  |        0|  520|  60429|  93946|    0|
-    |main_graph_node23_U0                  |main_graph_node23                  |        0|    0|     16|    121|    0|
-    |main_graph_node9_U0                   |main_graph_node9                   |       96|  520|  60826|  95933|    0|
-    |main_graph_part0_axi_unpack_arg0_U0   |main_graph_part0_axi_unpack_arg0   |        0|    0|    948|   2401|    0|
-    |main_graph_part0_axi_unpack_arg1_U0   |main_graph_part0_axi_unpack_arg1   |        0|    0|    949|   2410|    0|
-    |main_graph_part0_axi_unpack_arg2_U0   |main_graph_part0_axi_unpack_arg2   |        0|    0|    948|   2401|    0|
-    |main_graph_part0_axi_unpack_small_U0  |main_graph_part0_axi_unpack_small  |        0|    0|   2717|  11317|    0|
-    |main_graph_part0_axis_tx_U0           |main_graph_part0_axis_tx           |        0|    0|    630|   3444|    0|
-    +--------------------------------------+-----------------------------------+---------+-----+-------+-------+-----+
-    |Total                                 |                                   |      368| 2818| 401227| 539153|    0|
-    +--------------------------------------+-----------------------------------+---------+-----+-------+-------+-----+
+    +--------------------------------------+-----------------------------------+---------+-----+-------+--------+-----+
+    |               Instance               |               Module              | BRAM_18K| DSP |   FF  |   LUT  | URAM|
+    +--------------------------------------+-----------------------------------+---------+-----+-------+--------+-----+
+    |control_s_axi_U                       |control_s_axi                      |        0|    0|    806|    1448|    0|
+    |gmem0_m_axi_U                         |gmem0_m_axi                        |       30|    0|   3524|    2697|    0|
+    |gmem1_m_axi_U                         |gmem1_m_axi                        |       30|    0|   3524|    2697|    0|
+    |gmem2_m_axi_U                         |gmem2_m_axi                        |       30|    0|   3524|    2697|    0|
+    |gmem3_m_axi_U                         |gmem3_m_axi                        |       30|    0|   3524|    2697|    0|
+    |gmem4_m_axi_U                         |gmem4_m_axi                        |       30|    0|   3524|    2697|    0|
+    |gmem5_m_axi_U                         |gmem5_m_axi                        |       30|    0|   3524|    2697|    0|
+    |gmem6_m_axi_U                         |gmem6_m_axi                        |       30|    0|   3524|    2697|    0|
+    |gmem_small_m_axi_U                    |gmem_small_m_axi                   |       30|    0|   3524|    2697|    0|
+    |main_graph_fused_layernorm_0_U0       |main_graph_fused_layernorm_0       |       32|   66|  22942|   19741|    0|
+    |main_graph_fused_softmax_0_U0         |main_graph_fused_softmax_0         |        0|   32|  11959|   12284|    0|
+    |main_graph_node10_U0                  |main_graph_node10                  |        0|  320|  44216|   43220|    0|
+    |main_graph_node18_U0                  |main_graph_node18                  |        0|  320|  44791|   41017|    0|
+    |main_graph_node20_U0                  |main_graph_node20                  |        0|    0|  23277|  128506|    0|
+    |main_graph_node21_U0                  |main_graph_node21                  |        0|    0|  23277|  128506|    0|
+    |main_graph_node22_U0                  |main_graph_node22                  |        0|    0|  23277|  128506|    0|
+    |main_graph_node23_U0                  |main_graph_node23                  |        0|    0|     16|     121|    0|
+    |main_graph_node9_U0                   |main_graph_node9                   |       96|    0|  23674|  130493|    0|
+    |main_graph_part0_axi_unpack_arg0_U0   |main_graph_part0_axi_unpack_arg0   |        0|    0|    948|    2401|    0|
+    |main_graph_part0_axi_unpack_arg1_U0   |main_graph_part0_axi_unpack_arg1   |        0|    0|    949|    2410|    0|
+    |main_graph_part0_axi_unpack_arg2_U0   |main_graph_part0_axi_unpack_arg2   |        0|    0|    948|    2401|    0|
+    |main_graph_part0_axi_unpack_small_U0  |main_graph_part0_axi_unpack_small  |        0|    0|   2717|   11317|    0|
+    |main_graph_part0_axis_tx_U0           |main_graph_part0_axis_tx           |        0|    0|    630|    3444|    0|
+    +--------------------------------------+-----------------------------------+---------+-----+-------+--------+-----+
+    |Total                                 |                                   |      368|  738| 252619|  677391|    0|
+    +--------------------------------------+-----------------------------------+---------+-----+-------+--------+-----+
 
     * DSP: 
     N/A

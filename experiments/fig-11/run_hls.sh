@@ -4,7 +4,7 @@
 set -e
 
 # Define the list of directories to process
-DIRECTORIES=("1" "2" "4" "8" "16" "32")
+DIRECTORIES=("baseline" "1" "2" "4" "8" "16" "32")
 
 # Capture the total start time
 TOTAL_START=$(date +%s)

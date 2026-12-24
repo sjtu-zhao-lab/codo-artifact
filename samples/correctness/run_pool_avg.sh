@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# C-03 regression: average pooling = window sum / kernel size.
+# Average pooling = window sum / kernel size.
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${CODO_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"

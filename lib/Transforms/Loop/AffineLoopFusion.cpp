@@ -1393,7 +1393,7 @@ public:
 
 /// Run fusion on `block`.
 void LoopFusion::runOnBlock(Block *block) {
-  llvm::outs() << "Running fusion on block\n";
+  LLVM_DEBUG(llvm::dbgs() << "Running fusion on block\n");
   MemRefDependenceGraph g(*block);
   if (!g.init()) {
     LLVM_DEBUG(llvm::dbgs() << "MDG init failed\n");
@@ -1419,7 +1419,7 @@ void LoopFusion::runOnBlock(Block *block) {
 void LoopFusion::runOnOperation() {
   // Call fusion on every op that has at least two affine.for nests (in post
   // order).
-  llvm::outs() << "Running fusion on runOnOperation\n";
+  LLVM_DEBUG(llvm::dbgs() << "Running fusion on runOnOperation\n");
   getOperation()->walk([&](Operation *op) {
     for (Region &region : op->getRegions()) {
       for (Block &block : region.getBlocks()) {

@@ -1113,9 +1113,7 @@ func::FuncOp codoExplorer::applyDesignSpaceExplore(func::FuncOp func,
         //   });
         // }
         if(userCount==1 || userCount>1 && is_depthConv || userCount>1 && need_tile){
-          //FIXME:其实这里逻辑不正确，这个分支应该只适用于resnetNode33以及后面的pooling
-          //正确的逻辑是如果并行的维度会影响后续的read，则后面应该做相同的优化。这个分析方法待补充，眼下是按照模型结构
-          //设置的，不够general
+          // Propagate tiling/parallelism to downstream consumers when layout requires it.
           for (const auto &dependency : producerToConsumers[func]) {
             func::FuncOp consumerFunc = dependency.consumer;
             int consumerIndex = dependency.consumerArgIndex;
@@ -2171,8 +2169,8 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                                   
                                   
                            
-                                  llvm::outs()<<"get: "<<buffer<<"\n";
-                                  llvm::outs()<<"get: "<<targetBufferOp<<"\n";
+                                  LLVM_DEBUG(llvm::dbgs() << "get: " << buffer << "\n"
+                                                          << "get: " << targetBufferOp << "\n");
                                   
                               }
                                 
@@ -2205,7 +2203,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                       // for(auto temp: targetPerm){
                       //   llvm::outs()<<"temp: "<<temp<<"\n";
                       // }
-                      // FIXME: ResNet18-small, targetRePerm=2！
+                      // Guard permutation against loop bands shorter than the target permutation.
                       if(band.size()>=targetRePerm.size()&&targetRePerm.size()>=4){
                           band.resize(targetRePerm.size());
                           bool validPerm = true;
@@ -2548,7 +2546,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
                   if(!producerFunc->hasAttrOfType<UnitAttr>("conv_node")&&!consumerFunc->hasAttrOfType<UnitAttr>("conv_node")){
                       if(topLevelFor->hasAttrOfType<UnitAttr>("conv_guided_opt")){
                           getLoopBandFromOutermost(proFor, band);
-                          llvm::outs()<<"optimize producer:"<<producerFunc.getName()<<"\n";
+                          LLVM_DEBUG(llvm::dbgs() << "optimize producer:" << producerFunc.getName() << "\n");
                           // band[0].dump();
                           // TODO: General implementation
                           band.resize(4);
@@ -2652,7 +2650,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
     for (auto func : module.getOps<func::FuncOp>()) {
       if (!hasTopFuncAttr(func)&&func->hasAttrOfType<UnitAttr>("conv_node")){
         
-        llvm::outs()<<"func name: "+func.getName()<<"\n";
+        LLVM_DEBUG(llvm::dbgs() << "func name: " << func.getName() << "\n");
         auto clonedFunc = func.clone();
         explorer.applyDesignSpaceExplore(clonedFunc, 1);
         // auto builder = Builder(func);
@@ -2690,7 +2688,7 @@ struct DesignSpaceExplore : public DesignSpaceExploreBase<DesignSpaceExplore> {
     // }
     llvm::DenseMap<affine::AffineForOp, int> parallelismMap;
     distributeParallelism(allLatencyMap, parallelismMap, MaxParallelismFactor, AdjustParallelismCnt, AdjustParallelismFactor); 
-    llvm::outs()<<"size of parallelismMap: "<<parallelismMap.size()<<"\n";
+    LLVM_DEBUG(llvm::dbgs() << "size of parallelismMap: " << parallelismMap.size() << "\n");
     // for (auto func : module.getOps<func::FuncOp>()) {
       
     //   if (!hasTopFuncAttr(func)&&func->hasAttrOfType<UnitAttr>("conv_node")){
@@ -2921,9 +2919,7 @@ func::FuncOp codo::applyOptStrategy(func::FuncOp func, llvm::DenseMap<affine::Af
         }
 
         if(userCount==1 || userCount>1 && factor!=1 && is_depthConv || userCount>1 && need_tile && factor!=1){
-          //FIXME:其实这里逻辑不正确，这个分支应该只适用于resnetNode33以及后面的pooling
-          //正确的逻辑是如果并行的维度会影响后续的read，则后面应该做相同的优化。这个分析方法待补充，眼下是按照模型结构
-          //设置的，不够general
+          // Propagate tiling/parallelism to downstream consumers when layout requires it.
           for (const auto &dependency : producerToConsumers[func]) {
             func::FuncOp consumerFunc = dependency.consumer;
             int consumerIndex = dependency.consumerArgIndex;

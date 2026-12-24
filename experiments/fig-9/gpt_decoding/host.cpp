@@ -2,8 +2,8 @@
 //
 // Automatically generated standalone OpenCL/XRT host for CODO.
 // Build:
-//   g++ -O2 -std=c++17 host.cpp -I$XILINX_XRT/include \
-//       -L$XILINX_XRT/lib -lOpenCL -pthread -o host
+//   g++ -O3 -std=c++14 host.cpp -I$XILINX_XRT/include \
+//       -L$XILINX_XRT/lib -lxilinxopencl -pthread -o host.exe
 //
 //===----------------------------------------------------------------------===//
 
@@ -476,7 +476,7 @@ int main(int argc, char **argv) {
     CL_CHECK(q.finish());
   }
 
-  // 6. Warmup + timed concurrent multi-SLR execution.
+  // 6. Warmup + timed single-SLR execution.
   std::vector<double> latencies_ms;
   latencies_ms.reserve(runs);
   for (int iter = 0; iter < warmup + runs; ++iter) {

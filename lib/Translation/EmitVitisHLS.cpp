@@ -417,6 +417,7 @@ public:
   /// Standard expression emitters.
   void emitUnary(Operation *op, const char *syntax);
   void emitBinary(Operation *op, const char *syntax);
+  void emitCmpF(arith::CmpFOp op);
   template <typename OpType> void emitMaxMin(OpType op, const char *syntax);
 
   /// Special expression emitters.
@@ -731,23 +732,28 @@ private:
 bool ExprVisitor::visitOp(arith::CmpFOp op) {
   switch (op.getPredicate()) {
   case arith::CmpFPredicate::OEQ:
-  case arith::CmpFPredicate::UEQ:
     return emitter.emitBinary(op, "=="), true;
-  case arith::CmpFPredicate::ONE:
   case arith::CmpFPredicate::UNE:
     return emitter.emitBinary(op, "!="), true;
   case arith::CmpFPredicate::OLT:
-  case arith::CmpFPredicate::ULT:
     return emitter.emitBinary(op, "<"), true;
   case arith::CmpFPredicate::OLE:
-  case arith::CmpFPredicate::ULE:
     return emitter.emitBinary(op, "<="), true;
   case arith::CmpFPredicate::OGT:
-  case arith::CmpFPredicate::UGT:
     return emitter.emitBinary(op, ">"), true;
   case arith::CmpFPredicate::OGE:
-  case arith::CmpFPredicate::UGE:
     return emitter.emitBinary(op, ">="), true;
+  case arith::CmpFPredicate::ONE:
+  case arith::CmpFPredicate::UEQ:
+  case arith::CmpFPredicate::ULT:
+  case arith::CmpFPredicate::ULE:
+  case arith::CmpFPredicate::UGT:
+  case arith::CmpFPredicate::UGE:
+  case arith::CmpFPredicate::ORD:
+  case arith::CmpFPredicate::UNO:
+  case arith::CmpFPredicate::AlwaysFalse:
+  case arith::CmpFPredicate::AlwaysTrue:
+    return emitter.emitCmpF(op), true;
   default:
     op.emitError("has unsupported compare type.");
     return false;
@@ -949,9 +955,10 @@ void ModuleEmitter::emitAssign(AssignOpType op) {
 // Control Flow Ops
 void ModuleEmitter::emitAssertOp(cf::AssertOp op) {
   indent();
-  os << "assert(";
+  os << "if (!(";
   emitValue(op.getArg());
-  os << " && \"" << op.getMsg() << "\");";
+  os << ")) { std::cerr << \"Verification failed: " << op.getMsg()
+     << "\" << std::endl; std::exit(1); }";
   emitInfoAndNewLine(op);
 }
 
@@ -1782,6 +1789,91 @@ void ModuleEmitter::emitBinary(Operation *op, const char *syntax) {
   emitNestedLoopFooter(rank);
 }
 
+void ModuleEmitter::emitCmpF(arith::CmpFOp op) {
+  auto rank = emitNestedLoopHeader(op.getResult());
+  indent();
+  emitValue(op.getResult(), rank);
+  os << " = ";
+  Value lhs = op.getLhs();
+  Value rhs = op.getRhs();
+  auto emitNegated = [&](const char *cmp) {
+    os << "!(";
+    emitValue(lhs, rank);
+    os << " " << cmp << " ";
+    emitValue(rhs, rank);
+    os << ")";
+  };
+  switch (op.getPredicate()) {
+  case arith::CmpFPredicate::ULT:
+    emitNegated(">=");
+    break;
+  case arith::CmpFPredicate::ULE:
+    emitNegated(">");
+    break;
+  case arith::CmpFPredicate::UGT:
+    emitNegated("<=");
+    break;
+  case arith::CmpFPredicate::UGE:
+    emitNegated("<");
+    break;
+  case arith::CmpFPredicate::UEQ:
+    os << "!(";
+    emitValue(lhs, rank);
+    os << " < ";
+    emitValue(rhs, rank);
+    os << ") && !(";
+    emitValue(lhs, rank);
+    os << " > ";
+    emitValue(rhs, rank);
+    os << ")";
+    break;
+  case arith::CmpFPredicate::ONE:
+    os << "(";
+    emitValue(lhs, rank);
+    os << " < ";
+    emitValue(rhs, rank);
+    os << ") || (";
+    emitValue(lhs, rank);
+    os << " > ";
+    emitValue(rhs, rank);
+    os << ")";
+    break;
+  case arith::CmpFPredicate::ORD:
+    os << "(";
+    emitValue(lhs, rank);
+    os << " == ";
+    emitValue(lhs, rank);
+    os << ") && (";
+    emitValue(rhs, rank);
+    os << " == ";
+    emitValue(rhs, rank);
+    os << ")";
+    break;
+  case arith::CmpFPredicate::UNO:
+    os << "(";
+    emitValue(lhs, rank);
+    os << " != ";
+    emitValue(lhs, rank);
+    os << ") || (";
+    emitValue(rhs, rank);
+    os << " != ";
+    emitValue(rhs, rank);
+    os << ")";
+    break;
+  case arith::CmpFPredicate::AlwaysFalse:
+    os << "false";
+    break;
+  case arith::CmpFPredicate::AlwaysTrue:
+    os << "true";
+    break;
+  default:
+    llvm_unreachable("handled by emitBinary");
+  }
+  os << ";";
+  emitInfoAndNewLine(op);
+  emitNestedLoopFooter(rank);
+}
+
 template <typename OpType>
 void ModuleEmitter::emitMaxMin(OpType op, const char *syntax) {
   auto rank = emitNestedLoopHeader(op.getResult());
@@ -1907,37 +1999,50 @@ void ModuleEmitter::emitConstant(OpType op) {
     emitArrayDecl(result);
     os << ";\n";
 
-    // C. 生成 C++ 代码中的文件读取逻辑
-    // 注意：这里假设 prj_path_str 已经在生成的 main 函数中由 getenv("PRJ_PATH") 定义
-    std::string weightPathInCpp = "/" + key.str() + ".bin";
-    
+    std::string weightPathInCpp = "/data/" + key.str() + ".bin";
+    std::string ifsName = key.str() + "_ifs";
+
     indent();
-    os << "{\n"; // 开启局部作用域防止 ifs 变量名冲突
+    os << "{\n";
     addIndent();
-    
+
     indent();
-    os << "std::ifstream " << key.str() << "_ifs(prj_path_str + \"" << "/data/" << weightPathInCpp << "\", std::ios::binary);\n";
-    
+    os << "std::ifstream " << ifsName << "(prj_path_str + \"" << weightPathInCpp
+       << "\", std::ios::binary);\n";
+
     indent();
-    os << "if (" << key.str() << "_ifs.is_open()) {\n";
+    os << "if (!" << ifsName << ".is_open()) {\n";
     addIndent();
     indent();
-    os << key.str() << "_ifs.read(reinterpret_cast<char*>(" << getName(result) << "), " 
-       << elementCount << " * sizeof(" << getDataTypeName(elementType) << "));\n";
+    os << "std::cerr << \"Error: Cannot open file \" << prj_path_str << \""
+       << weightPathInCpp << "\" << std::endl;\n";
     indent();
-    os << key.str() << "_ifs.close();\n";
+    os << "std::exit(1);\n";
     reduceIndent();
-    
-    indent();
-    os << "} else {\n";
-    addIndent();
-    indent();
-    os << "std::cerr << \"Error: Cannot open file \" << prj_path_str << \"" << "/data/" << weightPathInCpp << "\" << std::endl;\n";
-    reduceIndent();
-    
     indent();
     os << "}\n";
-    
+
+    indent();
+    os << "const std::streamsize expected_bytes = static_cast<std::streamsize>("
+       << elementCount << ") * static_cast<std::streamsize>(sizeof("
+       << getDataTypeName(elementType) << "));\n";
+    indent();
+    os << ifsName << ".read(reinterpret_cast<char*>(" << getName(result)
+       << "), expected_bytes);\n";
+    indent();
+    os << "if (" << ifsName << ".gcount() != expected_bytes) {\n";
+    addIndent();
+    indent();
+    os << "std::cerr << \"Error: Short read on file \" << prj_path_str << \""
+       << weightPathInCpp << "\" << std::endl;\n";
+    indent();
+    os << "std::exit(1);\n";
+    reduceIndent();
+    indent();
+    os << "}\n";
+    indent();
+    os << ifsName << ".close();\n";
+
     reduceIndent();
     indent();
     os << "}\n";
@@ -2144,8 +2249,7 @@ static bool isPureCopyLoop(affine::AffineForOp forOp) {
   // copies with two loads and a nested loop must keep the reference structure.
   if (loads != 1 || stores != 1)
     return false;
-  // Only a top-level copy loop: inside a stencil nest the pragma forces a bad
-  // schedule (Feedforward node3 went from 8,203 to 262,211 cycles).
+  // Restrict to top-level copy loops; avoid applying inside nested stencil loops.
   if (!isa<func::FuncOp>(forOp->getParentOp()))
     return false;
   for (Operation &op : forOp.getBody()->getOperations())
@@ -2195,29 +2299,31 @@ void ModuleEmitter::emitArrayDirectives(Value memref, bool isInterface) {
   // A buffer that a callee both reads and writes cannot be a FIFO stream
   // (HLS 200-975); implement it as a BRAM instead.
   bool readWriteInSameCallee = false;
-  for (auto &use : memref.getUses()) {
-    auto call = dyn_cast<func::CallOp>(use.getOwner());
-    if (!call)
-      continue;
-    auto callee = SymbolTable::lookupNearestSymbolFrom<func::FuncOp>(
-        call, call.getCalleeAttr());
-    if (!callee)
-      continue;
-    unsigned index = use.getOperandNumber();
-    if (index >= callee.getNumArguments())
-      continue;
-    Value argument = callee.getArgument(index);
-    bool hasLoad = false, hasStore = false;
-    callee.walk([&](Operation *inner) {
-      if (auto load = dyn_cast<affine::AffineLoadOp>(inner))
-        if (load.getMemRef() == argument)
-          hasLoad = true;
-      if (auto store = dyn_cast<affine::AffineStoreOp>(inner))
-        if (store.getMemRef() == argument)
-          hasStore = true;
-    });
-    if (hasLoad && hasStore)
-      readWriteInSameCallee = true;
+  if (!isInterface && !isHost) {
+    for (auto &use : memref.getUses()) {
+      auto call = dyn_cast<func::CallOp>(use.getOwner());
+      if (!call)
+        continue;
+      auto callee = SymbolTable::lookupNearestSymbolFrom<func::FuncOp>(
+          call, call.getCalleeAttr());
+      if (!callee || callee.isDeclaration())
+        continue;
+      unsigned index = use.getOperandNumber();
+      if (index >= callee.getNumArguments())
+        continue;
+      Value argument = callee.getArgument(index);
+      bool hasLoad = false, hasStore = false;
+      callee.walk([&](Operation *inner) {
+        if (auto load = dyn_cast<affine::AffineLoadOp>(inner))
+          if (load.getMemRef() == argument)
+            hasLoad = true;
+        if (auto store = dyn_cast<affine::AffineStoreOp>(inner))
+          if (store.getMemRef() == argument)
+            hasStore = true;
+      });
+      if (hasLoad && hasStore)
+        readWriteInSameCallee = true;
+    }
   }
 
   // Emit HLS stream pragma for stream type.
@@ -2297,27 +2403,28 @@ void ModuleEmitter::emitFunctionDirectives(func::FuncOp func,
                                            ArrayRef<Value> portList) {
   // Only top function should emit interface pragmas.
   if (hasTopFuncAttr(func)) {
-    indent() << "#pragma HLS interface s_axilite port=return\n";
+    indent() << "#pragma HLS interface s_axilite port=return bundle=ctrl\n";
     for (auto &port : portList) {
-      // Axi ports are handled separately.
-      // if (port.getType().isa<AxiType>())
-      //   continue;
-
       // Handle normal memref or stream types.
       if (port.getType().isa<MemRefType, StreamType>()) {
         indent() << "#pragma HLS interface";
 
+        bool isDramPort = false;
         if (auto memrefPortType = port.getType().dyn_cast<MemRefType>()) {
-          // Emit array_partition pragma(s). Every top-level buffer is an
-          // off-chip buffer: Vitis refuses to export an XO for a kernel with a
-          // `bram` interface (HLS 200-1929).
-          os << " m_axi offset=slave";
+          if (getMemoryKind(memrefPortType) == MemoryKind::DRAM) {
+            os << " m_axi offset=slave";
+            isDramPort = true;
+          } else {
+            os << " bram";
+          }
         } else
           os << " axis";
 
-        os << " port=";
-        emitValue(port);
-        if (port.getType().isa<MemRefType>())
+        auto portName = getName(port);
+        if (!portName.empty() && portName.front() == '*')
+          portName.erase(portName.begin());
+        os << " port=" << portName;
+        if (isDramPort)
           os << " bundle=gmem" << count++;
         os << "\n";
 

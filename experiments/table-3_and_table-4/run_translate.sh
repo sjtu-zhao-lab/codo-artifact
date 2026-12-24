@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Regenerate the Table 3/4 C++ from <name>_kernel.mlir inputs.
 #
-# Pre-generated verified int8_t C++ kernels are already checked in under codo/
+# Pre-generated verified 8-bit integer (int8_t / ap_int<8>) C++ kernels are already checked in under codo/
 # and can be synthesized directly via `./run_hls.sh`.
 #
 # The full flow (model MLIR -> codo-opt -> codo-translate -> int8 post-pass)
@@ -58,7 +58,7 @@ if [ "$missing" -gt 0 ]; then
     cat >&2 <<'MSG'
 
 Missing *_kernel.mlir input(s) required for Table 3/4 translation.
-The verified int8_t C++ kernels are already checked in under codo/ and can be
+The verified 8-bit integer (int8_t / ap_int<8>) C++ kernels are already checked in under codo/ and can be
 synthesized directly without re-translating:
   cd experiments/table-3_and_table-4 && ./run_hls.sh
 

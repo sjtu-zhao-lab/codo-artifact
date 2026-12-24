@@ -17,7 +17,7 @@
 
 
 static std::mutex g_llvmOutsMutex;
-// #define DEBUG_TYPE "codo"
+#define DEBUG_TYPE "codo"
 
 using namespace mlir;
 using namespace mlir::affine;
@@ -194,7 +194,7 @@ struct LoopLevelDSE_v1 : public LoopLevelDSE_v1Base<LoopLevelDSE_v1> {
     func.walk([&](Operation *op) {
       if (auto allocOp = dyn_cast<memref::AllocOp>(op)) {
         memref_func.push_back(allocOp.getResult());
-        allocOp.getResult().dump();
+        LLVM_DEBUG(allocOp.getResult().dump());
         // llvm::outs() << "Found memref.AllocOp: " << "\n";
         // allocOp.dump();
       }

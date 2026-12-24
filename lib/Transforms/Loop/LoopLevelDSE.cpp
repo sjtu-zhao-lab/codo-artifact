@@ -17,7 +17,7 @@
 
 
 static std::mutex g_llvmOutsMutex;
-// #define DEBUG_TYPE "codo"
+#define DEBUG_TYPE "codo"
 
 using namespace mlir;
 using namespace mlir::affine;
@@ -193,7 +193,7 @@ struct LoopLevelDSE : public LoopLevelDSEBase<LoopLevelDSE> {
     func.walk([&](Operation *op) {
       if (auto allocOp = dyn_cast<memref::AllocOp>(op)) {
         memref_func.push_back(allocOp.getResult());
-        allocOp.getResult().dump();
+        LLVM_DEBUG(allocOp.getResult().dump());
         // llvm::outs() << "Found memref.AllocOp: " << "\n";
         // allocOp.dump();
       }
@@ -512,12 +512,12 @@ struct LoopLevelDSE : public LoopLevelDSEBase<LoopLevelDSE> {
       else{final_factors.push_back(factor2);final_kinds.push_back(kinds2[i]);}
     }
 
-    llvm::outs() << "Identify tilable buffers and dims:\n";
-    // func.dump();
-    // llvm::outs() << "After BufferizeDataflow Pass:\n";
-    subFunc1.getArgument(index1).dump();
-    subFunc2.getArgument(index2).dump();
-    fifo_value.dump();
+    LLVM_DEBUG({
+      llvm::dbgs() << "Identify tilable buffers and dims:\n";
+      subFunc1.getArgument(index1).dump();
+      subFunc2.getArgument(index2).dump();
+      fifo_value.dump();
+    });
     // llvm::outs()<<"\n----------------------\n";
     // llvm::outs()<<"\n-----------666--------------\n";
     applyArrayPartition(subFunc1.getArgument(index1), final_factors, final_kinds, false, 1024);

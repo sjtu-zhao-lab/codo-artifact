@@ -523,7 +523,7 @@ struct FIFOornot : public FIFOornotBase<FIFOornot> {
         bool consistent = is_consistent(info.buffer, info.storeOp, info.loadOp, 0, 1);
     }
 
-    llvm::outs() << "\n--- Final Read-Only Check for Top-level Buffers ---\n";
+    LLVM_DEBUG(llvm::dbgs() << "\n--- Final Read-Only Check for Top-level Buffers ---\n");
     std::vector<ValidBufferInfo> validTopBuffersForCheck;
 
     for (auto bufferop : TopFuncBufferList) {
@@ -562,7 +562,7 @@ struct FIFOornot : public FIFOornotBase<FIFOornot> {
 
 
     // ======================================
-    llvm::outs() << "\n--- Final Read-Only Check for Sub-function Buffers ---\n";
+    LLVM_DEBUG(llvm::dbgs() << "\n--- Final Read-Only Check for Sub-function Buffers ---\n");
     std::vector<ValidBufferInfo> validSubFuncBuffersForCheck;
 
     std::vector<codo::BufferOp> subFuncBufferCandidates;

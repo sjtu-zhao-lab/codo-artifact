@@ -1,8 +1,4 @@
-//===------------------------------------------------------------*- C++ -*-===//
-//
-// Automatically generated file for High-level Synthesis (HLS).
-//
-//===----------------------------------------------------------------------===//
+// HLS kernel source.
 
 #include <algorithm>
 #include <ap_axi_sdata.h>
@@ -17,7 +13,6 @@
 
 using namespace std;
 
-// Adder Tree Helper Template Function
 template<typename T, int N>
 T adder_tree(T inputs[N]) {
     #pragma HLS INLINE
@@ -111,11 +106,9 @@ void main_graph_node0(
 
             for (int v28 = 0; v28 < 32; v28 += 1) {	// L52
               v27[v28] = (float)0.000000;
-              // 保留 v29 < 2 的循环，确保不改变原有的 II=1 下的并行度
               for (int v29 = 0; v29 < 2; v29 += 1) {	// L54
                 #pragma HLS pipeline II=1
                 
-                // 将原有的 v30(16), v31(3), v32(3) 展开为 144 个元素的加法树
                 const int TREE_SIZE = 16 * 3 * 3;
                 float products[TREE_SIZE];
                 #pragma HLS ARRAY_PARTITION variable=products complete dim=1
@@ -130,7 +123,6 @@ void main_graph_node0(
                   products[i] = v33 * v34;
                 }
 
-                // 累加每组 144 个元素的局部和
                 v27[v28] += adder_tree<float, TREE_SIZE>(products);
               }
               v12[v15][v28][(v16 - 2)][(v17 - 2)] = v27[v28];
@@ -222,7 +214,6 @@ void main_graph_node1(
 
             for (int v80 = 0; v80 < 32; v80 += 1) {	// L145
               v79[v80] = (float)0.000000;
-              // 保留 v81 < 2 的循环
               for (int v81 = 0; v81 < 2; v81 += 1) {	// L147
                 #pragma HLS pipeline II=1
                 

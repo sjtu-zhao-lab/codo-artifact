@@ -10,7 +10,10 @@
 #include "mlir/IR/Builders.h"
 #include "mlir/IR/IntegerSet.h"
 #include "llvm/ADT/SmallVector.h"
-#include "llvm/Support/raw_ostream.h" 
+#include "llvm/Support/Debug.h"
+#include "llvm/Support/raw_ostream.h"
+
+#define DEBUG_TYPE "codo-utils"
 #include "codo/Init_All_Dialects.h"
 #include "codo/Transforms/Passes.h"
 using namespace mlir;
@@ -1084,12 +1087,8 @@ void codo::detectReadWriteConflicts(func::FuncOp func,
     auto &stores = producerMap[memref];
     auto &loads = consumerMap[memref];
 
-    // A read-modify-write accumulator (the conflict store and a load live in
-    // the same loop nest) is already correct: each iteration reads the running
-    // sum and writes it back. Splitting such a memref into a temporary buffer
-    // leaves the accumulating store on the output and the load on the zeroed
-    // temporary, so the final value keeps only the last term (C-01). Keep the
-    // loop as-is for this pattern.
+    // Preserve read-modify-write accumulators where the conflict store and load
+    // share the same loop nest; splitting into a temporary buffer breaks accumulation.
     auto conflictStore = conflictStoreMap[memref];
     if (conflictStore) {
       auto conflictLoop = conflictStore->getParentOfType<affine::AffineForOp>();
@@ -1335,7 +1334,7 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
                                   llvm::DenseMap<affine::AffineForOp, int> &parallelismMap,  
                                   int maxParallelism, int adjust_parallelism_cnt, float adjust_parallelism_factor) {
     // Step 1: Reorder the loops by latency (from max to min)
-    llvm::outs() << "distributeParallelism\n";
+    LLVM_DEBUG(llvm::dbgs() << "distributeParallelism\n");
     llvm::SmallVector<std::pair<affine::AffineForOp, long>, 16> sortedLoops;
     for (auto &entry : allLatencyMap) {
         sortedLoops.push_back(entry);
@@ -1348,9 +1347,8 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
     // Step 2: Allocate parallelism factor to each loop
     long minLatency = sortedLoops.back().second; // minLatency
     long maxLatency = sortedLoops.front().second; // maxLatency
-    llvm::outs() << "Step 3: Adjust parallelism\n";
-
-    llvm::outs() << "minLatency: "<<minLatency<<"\n";
+    LLVM_DEBUG(llvm::dbgs() << "Step 3: Adjust parallelism\n"
+                            << "minLatency: " << minLatency << "\n");
     
     // Step 3: Adjust parallelism for each loop
     llvm::DenseMap<affine::AffineForOp, long> tempLatencyMap;
@@ -1387,11 +1385,11 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
           }
         }
         // auto parentFunc = loop.getOperation()->getParentOfType<func::FuncOp>();
-        llvm::outs() 
-            << "function name: " << parentFunc.getName()<<" cycles\n"
+        LLVM_DEBUG(llvm::dbgs()
+            << "function name: " << parentFunc.getName() << " cycles\n"
             << "loopLatency: " << loopLatency
-            << ", Parallelism: " << parallelismPow2 
-            << ", Latency: " << allLatencyMap[loop] << " cycles\n";
+            << ", Parallelism: " << parallelismPow2
+            << ", Latency: " << allLatencyMap[loop] << " cycles\n");
 
         // estimateConvLoop(clonedLoop, tempLatencyMap); 
 
@@ -1401,20 +1399,20 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
     }
 
     // Step 4: Debug step, check current state of latency and parallelism
-    llvm::outs() << "Step 4: for debug\n";
-    for (auto &entry : allLatencyMap) {
+    LLVM_DEBUG({
+      llvm::dbgs() << "Step 4: for debug\n";
+      for (auto &entry : allLatencyMap) {
         affine::AffineForOp loop = entry.first;
         long loopLatency = entry.second;
         int loopParallelism = parallelismMap[loop];
         auto parentFunc = loop.getOperation()->getParentOfType<func::FuncOp>();
-        llvm::outs() 
-            << "function name: " << parentFunc.getName() 
-            << ", Parallelism: " << loopParallelism 
+        llvm::dbgs()
+            << "function name: " << parentFunc.getName()
+            << ", Parallelism: " << loopParallelism
             << ", Latency: " << loopLatency << " cycles\n";
-    }
-
-    // Step 5: Rebuild sorted loops based on the new latency map and apply additional parallelism adjustment
-    llvm::outs() << "Step 5: Rebuild sorted loops and apply parallelism adjustments\n";
+      }
+      llvm::dbgs() << "Step 5: Rebuild sorted loops and apply parallelism adjustments\n";
+    });
 
     // Step 5.1: Clear the sortedLoops and rebuild it with updated latency map
     int count = adjust_parallelism_cnt;
@@ -1453,11 +1451,11 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
               // }
               parallelismMap[loop] = currentParallelism;
                 
-              llvm::outs() 
-              << "function name: " << parentFunc.getName() 
-                          << ", New Parallelism: " << currentParallelism 
-                          << ", New Latency: " << " cycles "
-                          << ", New count: " << i<<"\n";
+              LLVM_DEBUG(llvm::dbgs()
+                  << "function name: " << parentFunc.getName()
+                  << ", New Parallelism: " << currentParallelism
+                  << ", New Latency: " << " cycles "
+                  << ", New count: " << i << "\n");
           }
       }
 
@@ -1504,9 +1502,9 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
                 int currentParallelism = parallelismMap[loop];
                 currentParallelism = std::max(1, currentParallelism / 2); // Ensure parallelism doesn't drop below 1
                 parallelismMap[loop] = currentParallelism;
-                 llvm::outs() 
-                  << "function name: " << parentFunc.getName() 
-                          << ", Downscaling: " << currentParallelism << " \n";
+                LLVM_DEBUG(llvm::dbgs()
+                    << "function name: " << parentFunc.getName()
+                    << ", Downscaling: " << currentParallelism << "\n");
             }
 
             if (loopLatency < currentMaxLatency / 4) {
@@ -1514,9 +1512,9 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
                 int currentParallelism = parallelismMap[loop];
                 currentParallelism = std::max(1, currentParallelism / 4); // Ensure parallelism doesn't drop below 1
                 parallelismMap[loop] = currentParallelism;
-                llvm::outs() 
-                  << "function name: " << parentFunc.getName() 
-                          << ", Downscaling: " << currentParallelism << " \n";
+                LLVM_DEBUG(llvm::dbgs()
+                    << "function name: " << parentFunc.getName()
+                    << ", Downscaling: " << currentParallelism << "\n");
             }
         }
 
@@ -1540,17 +1538,19 @@ void codo::distributeParallelism(llvm::DenseMap<affine::AffineForOp, long> &allL
     }
     
 
-    llvm::outs() << "Step 6: for debug\n";
-    for (auto &entry : allLatencyMap) {
+    LLVM_DEBUG({
+      llvm::dbgs() << "Step 6: for debug\n";
+      for (auto &entry : allLatencyMap) {
         affine::AffineForOp loop = entry.first;
         long loopLatency = entry.second;
         int loopParallelism = parallelismMap[loop];
         auto parentFunc = loop.getOperation()->getParentOfType<func::FuncOp>();
-        llvm::outs() 
-            << "function name: " << parentFunc.getName() 
-            << ", Parallelism: " << loopParallelism 
+        llvm::dbgs()
+            << "function name: " << parentFunc.getName()
+            << ", Parallelism: " << loopParallelism
             << ", Latency: " << loopLatency << " cycles\n";
-    }
+      }
+    });
 }
 
 
@@ -2441,7 +2441,6 @@ bool codo::is_gemm(affine::AffineForOp outermostLoop) {
   }
   if (!loadA || !loadB) return false; // A and B loads not found.
 
-  llvm::outs()<<"Here 1"<<"\n";
 
   // Check that mul's operands are indeed from loadA and loadB.
   if (!((mulOp->getOperand(0) == loadA.getResult() &&

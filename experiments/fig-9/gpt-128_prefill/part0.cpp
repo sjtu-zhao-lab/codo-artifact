@@ -623,6 +623,7 @@ void main_graph_node22_gemm_burst(
           int8_t v371 = v339[v370][v360][v363];	// L762
           int16_t v372 = v371;	// L763
           int16_t v373 = v372 * v369;	// L764
+          #pragma HLS bind_op variable=v373 op=mul impl=fabric
           int32_t v374 = v373;	// L765
           int32_t v375 = v340[v370];	// L766
           int32_t v376 = v375 + v374;	// L767
@@ -737,6 +738,7 @@ void main_graph_node21_gemm_burst(
           int8_t v439 = v407[v438][v428][v431];	// L664
           int16_t v440 = v439;	// L665
           int16_t v441 = v440 * v437;	// L666
+          #pragma HLS bind_op variable=v441 op=mul impl=fabric
           int32_t v442 = v441;	// L667
           int32_t v443 = v408[v438];	// L668
           int32_t v444 = v443 + v442;	// L669
@@ -851,6 +853,7 @@ void main_graph_node20_gemm_burst(
           int8_t v507 = v475[v506][v496][v499];	// L566
           int16_t v508 = v507;	// L567
           int16_t v509 = v508 * v505;	// L568
+          #pragma HLS bind_op variable=v509 op=mul impl=fabric
           int32_t v510 = v509;	// L569
           int32_t v511 = v476[v506];	// L570
           int32_t v512 = v511 + v510;	// L571
@@ -970,8 +973,8 @@ void main_graph_node18(
                   #pragma HLS pipeline II=1
                   for (int v577 = 0; v577 < 4; v577 += 1) {	// L480
                     for (int v578 = 0; v578 < 8; v578 += 1) {	// L481
-                      float v579 = v545[0][v576][v577][((v572 * 8) + v575)];	// L482
-                      float v580 = v546[0][((v573 * 8) + v578)][v577][((v572 * 8) + v575)];	// L483
+                      float v579 = v545[0][v576][v577][(v575 + (v572 * 8))];	// L482
+                      float v580 = v546[0][(v578 + (v573 * 8))][v577][(v575 + (v572 * 8))];	// L483
                       float v581 = v547[(v548 + v574)][v577][v576][(v578 + (v573 * 8))];	// L484
                       int v582 = (v575 + (v572 * 8));	// L486
                       bool v583 = v582 == (int)0;	// L487
@@ -1258,7 +1261,7 @@ void main_graph_node10(
                   for (int v736 = 0; v736 < 4; v736 += 1) {	// L372
                     for (int v737 = 0; v737 < 8; v737 += 1) {	// L373
                       float v738 = v708[0][v736][v735][v734];	// L374
-                      float v739 = v707[0][(v734 + (v723 * 8))][v736][(v737 + (v732 * 8))];	// L375
+                      float v739 = v707[0][(v734 + (v723 * 8))][v736][((v732 * 8) + v737)];	// L375
                       float v740 = v709[(v710 + v733)][v736][v735][(v737 + (v732 * 8))];	// L376
                       int v741 = (v734 + (v723 * 8));	// L378
                       bool v742 = v741 == (int)0;	// L379
@@ -1364,6 +1367,7 @@ void main_graph_node9_gemm_burst(
           int8_t v797 = v770[v796][v786][v789];	// L210
           int16_t v798 = v797;	// L211
           int16_t v799 = v798 * v795;	// L212
+          #pragma HLS bind_op variable=v799 op=mul impl=fabric
           int32_t v800 = v799;	// L213
           int32_t v801 = v771[v796];	// L214
           int32_t v802 = v801 + v800;	// L215

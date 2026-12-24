@@ -1,4 +1,4 @@
-// C-02 testbench: 2x2/stride-2 max pooling must return the window maximum.
+// Testbench: 2x2 stride-2 max pooling returns the window maximum.
 // The input contains negative values so that a 0.0 identity element or a
 // "keep the last element" bug is detected.
 #include <cmath>

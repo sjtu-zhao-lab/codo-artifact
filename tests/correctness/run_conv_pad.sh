@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# C-04 regression: 3x3 convolution with zero padding 1 and stride 2.
+# 3x3 convolution with zero padding 1 and stride 2.
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${CODO_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"

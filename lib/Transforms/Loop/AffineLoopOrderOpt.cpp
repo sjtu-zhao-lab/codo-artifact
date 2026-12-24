@@ -26,7 +26,7 @@ bool codo::applyAffineLoopOrderOpt(AffineLoopBand &band,
   auto bandDepth = band.size();
 
   if (!permMap.empty() && isValidLoopInterchangePermutation(band, permMap)) {
-    llvm::outs() << "Loop order opt 2";
+    LLVM_DEBUG(llvm::dbgs() << "Loop order opt 2\n");
     auto newRoot = band[permuteLoops(band, permMap)];
     band.clear();
     getLoopBandFromOutermost(newRoot, band);

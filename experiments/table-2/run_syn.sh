@@ -1,55 +1,55 @@
 #!/bin/bash
 
-# 定义包含 run.tcl 的目录列表
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR"
+
 PROJECTS=(
-    # "Atax"
-    # "Gesummv"
-    # "Gemm"
-    # "Mvt"
-    # "3mm"
-    # "Residualmlp"
+    "Atax"
+    "Gesummv"
+    "Gemm"
+    "Mvt"
+    "3mm"
+    "Residualmlp"
     "Autoencoder"
-    # "ResidualBlock"
+    "ResidualBlock"
     "DwsConv"
-    # "Feedforward"
-    # "Attention"
-    # "3Conv"
+    "Feedforward"
+    "Attention"
+    "3Conv"
 )
 
-# 基础路径
 BASE_DIR="./codo"
 
-# 检查 vitis_hls 命令是否存在
 if ! command -v vitis_hls &> /dev/null; then
-    echo "Error: vitis_hls command could not be found. Please check your Xilinx environment settings."
+    echo "Error: vitis_hls command not found. Check your Xilinx environment settings." >&2
     exit 1
 fi
 
 echo "Starting Vitis HLS synthesis tasks..."
 script_start=$SECONDS
 
-# 循环执行
 for proj in "${PROJECTS[@]}"; do
     TCL_FILE="$BASE_DIR/$proj/run.tcl"
-    
-    if [ -f "$TCL_FILE" ]; then
-        echo "===================================================="
-        echo "Running: vitis_hls $TCL_FILE"
-        echo "===================================================="
-        
-        proj_start=$SECONDS
-        vitis_hls "$TCL_FILE"
-        vitis_status=$?
+
+    if [ ! -f "$TCL_FILE" ]; then
+        echo "Error: $TCL_FILE not found." >&2
+        exit 1
+    fi
+
+    echo "===================================================="
+    echo "Running: vitis_hls $TCL_FILE"
+    echo "===================================================="
+
+    proj_start=$SECONDS
+    if vitis_hls "$TCL_FILE"; then
         proj_elapsed=$((SECONDS - proj_start))
         echo "Elapsed: $proj ${proj_elapsed}s"
-        
-        if [ $vitis_status -ne 0 ]; then
-            echo "Error: vitis_hls failed on $proj"
-            # 如果你想在某个任务失败时停止整个脚本，可以取消下面这一行的注释
-            # exit 1
-        fi
     else
-        echo "Warning: $TCL_FILE not found, skipping..."
+        proj_elapsed=$((SECONDS - proj_start))
+        echo "Error: vitis_hls failed on $proj after ${proj_elapsed}s" >&2
+        exit 1
     fi
 done
 

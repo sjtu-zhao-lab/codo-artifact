@@ -1,4 +1,4 @@
-// C-03 testbench: average pooling must return window_sum / 4.
+// Testbench: average pooling returns window_sum / 4.
 #include <cmath>
 #include <cstdio>
 

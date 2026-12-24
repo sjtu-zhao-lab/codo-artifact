@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -19,6 +19,48 @@ BIN_DIR="$RESOLVED_BIN_DIR"
 CODO_OPT="${CODO_OPT:-$BIN_DIR/codo-opt}"
 CODO_TRANSLATE="${CODO_TRANSLATE:-$BIN_DIR/codo-translate}"
 cd "$SCRIPT_DIR"
+
+# Format: dir|name|max_parallelism|post_opt|group
+MODELS=(
+    "./codo/3_32_32/mobilenet-small|mobilenet|16|-codo-parallelize-dot|3_32_32"
+    "./codo/3_32_32/resnet-small|resnet18|32||3_32_32"
+    "./codo/3_32_32/vgg-small|vgg16|8|-codo-parallelize-dot=conv-unroll-factor=16|3_32_32"
+    "./codo/3_224_224/mobilenet-large|mobilenet|16||3_224_224"
+    "./codo/3_224_224/resnet-large|resnet18|32||3_224_224"
+    "./codo/3_224_224/vgg-large|vgg16|8||3_224_224"
+    "./codo/3_224_224/yolo|yolo|32||3_224_224"
+    "./codo/3_224_224/zfnet|zfnet|16|-codo-parallelize-dot|3_224_224"
+)
+
+missing=0
+for entry in "${MODELS[@]}"; do
+    IFS='|' read -r dir name _ _ _ <<< "$entry"
+    if [ ! -f "$dir/$name.mlir" ]; then
+        echo "Error: missing model MLIR input: $dir/$name.mlir" >&2
+        missing=$((missing + 1))
+    fi
+done
+
+if [ "$missing" -gt 0 ]; then
+    cat >&2 <<'MSG'
+
+Missing model .mlir input(s) for Table 3/4 compilation.
+To synthesize the checked-in C++ kernels directly:
+  cd experiments/table-3_and_table-4 && ./run_hls.sh
+
+To generate the model .mlir inputs and re-run this script:
+  1. cd experiments/verify && python3 gen_mlir_designs.py --benchmark all --model all --model-folder pymodels --output-path ./designs
+  2. Copy each <name>.mlir into experiments/table-3_and_table-4/codo/<shape>/<model>/
+  3. cd experiments/table-3_and_table-4 && ./run_ae.sh
+MSG
+    exit 1
+fi
+
+if [ ! -x "$CODO_OPT" ] || [ ! -x "$CODO_TRANSLATE" ]; then
+    echo "Error: codo-opt or codo-translate not found in $BIN_DIR" >&2
+    exit 1
+fi
+
 CSV_FILE="./CompilationTime.csv"
 DATASET_NAMES_32=()
 COMPILATION_TIMES_32=()
@@ -29,20 +71,23 @@ process_model() {
     local DIR=$1
     local NAME=$2
     local PARALLEL=$3
-    local EXTRA_OPTS=$4
+    local POST_OPT=$4
     local GROUP=$5
     local start_time
     start_time=$(date +%s.%N)
 
     echo "--------------------------------------"
-    echo "Processing: $NAME in $DIR (Parallelism: $PARALLEL)"
-    
-    # 1.  codo-opt
-    $CODO_OPT -codo-graph-opt="top-func=main_graph debug-point=12 max-parallelism=$PARALLEL $EXTRA_OPTS" \
+    echo "Processing: $NAME in $DIR (max-parallelism=$PARALLEL${POST_OPT:+, $POST_OPT})"
+
+    "$CODO_OPT" -codo-graph-opt="top-func=main_graph debug-point=12 max-parallelism=$PARALLEL" \
         "$DIR/$NAME.mlir" -o "$DIR/${NAME}_12.mlir"
 
-    # 2.  codo-translate
-    $CODO_TRANSLATE -emit-vitis-hls "$DIR/${NAME}_12.mlir" -o "$DIR/$NAME.cpp"
+    if [ -n "$POST_OPT" ]; then
+        "$CODO_OPT" "$DIR/${NAME}_12.mlir" $POST_OPT -o "$DIR/${NAME}_opt.mlir"
+        "$CODO_TRANSLATE" -emit-vitis-hls "$DIR/${NAME}_opt.mlir" -o "$DIR/$NAME.cpp"
+    else
+        "$CODO_TRANSLATE" -emit-vitis-hls "$DIR/${NAME}_12.mlir" -o "$DIR/$NAME.cpp"
+    fi
 
     local end_time
     end_time=$(date +%s.%N)
@@ -55,21 +100,14 @@ process_model() {
         DATASET_NAMES_224+=("$NAME")
         COMPILATION_TIMES_224+=("$compilation_time")
     fi
-    
+
     echo "Done: $NAME, CompilationTime=${compilation_time}s"
 }
 
-
-process_model "./codo/3_32_32/mobilenet-small" "mobilenet" 16 "" "3_32_32"
-process_model "./codo/3_32_32/resnet-small"    "resnet18"  8  "" "3_32_32"
-process_model "./codo/3_32_32/vgg-small"       "vgg16"     8  "" "3_32_32"
-
-
-process_model "./codo/3_224_224/mobilenet-large" "mobilenet" 32 "adjust-cnt=2" "3_224_224"
-process_model "./codo/3_224_224/resnet-large"    "resnet18"  8  ""             "3_224_224"
-process_model "./codo/3_224_224/vgg-large"       "vgg16"     16 ""             "3_224_224"
-process_model "./codo/3_224_224/yolo"            "yolo"      32 ""             "3_224_224"
-process_model "./codo/3_224_224/zfnet"           "zfnet"     16 ""             "3_224_224"
+for entry in "${MODELS[@]}"; do
+    IFS='|' read -r dir name parallel post_opt group <<< "$entry"
+    process_model "$dir" "$name" "$parallel" "$post_opt" "$group"
+done
 
 width_32=15
 for dataset in "${DATASET_NAMES_32[@]}"; do

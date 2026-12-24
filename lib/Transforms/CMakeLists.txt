@@ -39,7 +39,6 @@ add_mlir_library(MLIRCodoPasses
     Memory/LowerCopyToAffine.cpp
     Memory/SpecifyBufferType.cpp
     Memory/MemoryTransferBetweenDRAMAndSRAM.cpp
-    Memory/LinalgFakeQuantize.cpp
 
     Hardware/ArrayPartition.cpp
     Hardware/QoREstimation.cpp

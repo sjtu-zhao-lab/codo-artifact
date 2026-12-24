@@ -1,4 +1,4 @@
-// C-04 testbench: 3x3 convolution, zero padding 1, stride 2, on a 5x5 input.
+// Testbench: 3x3 convolution, zero padding 1, stride 2, on a 5x5 input.
 // The generated kernel's parameter order is not stable across runs, so the call
 // arguments come from -DKERNEL_ARGS (resolved by run_conv_pad.sh).
 #include <cmath>

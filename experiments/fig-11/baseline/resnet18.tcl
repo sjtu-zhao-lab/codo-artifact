@@ -1,3 +1,7 @@
+set script_path [file normalize [info script]]
+set script_dir [file dirname $script_path]
+cd $script_dir
+
 # Project name
 set hls_prj resnet18_paper.prj
 

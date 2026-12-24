@@ -121,7 +121,6 @@ std::unique_ptr<Pass> createParallelizeDotPass();
 std::unique_ptr<Pass> createFuseInitIntoReductionPass();
 std::unique_ptr<Pass> createSplitAccumulatorPass();
 std::unique_ptr<Pass> createTreeifyReductionPass();
-std::unique_ptr<Pass> createLinalgFakeQuantizePass();
 
 // std::unique_ptr<Pass> createStreamOptPass();
 

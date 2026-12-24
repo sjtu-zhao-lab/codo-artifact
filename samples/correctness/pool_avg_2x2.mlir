@@ -1,4 +1,4 @@
-// C-03 minimal reproducer: average pooling = sum over a 2x2 window divided by 4.
+// Average pooling: sum over a 2x2 window divided by 4.
 // The divisor must stay 4 (kernel size), not the number of loaded elements and
 // not the output element count.
 func.func @main(%input: tensor<1x4x4x1xf32>, %kernel: tensor<2x2xf32>) -> tensor<1x2x2x1xf32> {

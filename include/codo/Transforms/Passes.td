@@ -497,16 +497,6 @@ def MemoryTransferBetweenDRAMAndSRAM :
   let constructor = "mlir::codo::createMemoryTransferBetweenDRAMAndSRAMPass()";
 }
 
-def LinalgFakeQuantize : Pass<"codo-linalg-fake-quantize", "ModuleOp"> {
-  let summary = "Convert to quantized model (only for testing use)";
-  let constructor = "mlir::codo::createLinalgFakeQuantizePass()";
-
-  let options = [
-    Option<"quanBits", "quan-bits", "unsigned", /*default=*/"8",
-           "the number of bits for quantization">
-  ];
-}
-
 def TreeifyReduction : Pass<"codo-treeify-reduction", "func::FuncOp"> {
   let summary = "Treeify floating-point reduction loops for parallel adders";
   let constructor = "mlir::codo::createTreeifyReductionPass()";

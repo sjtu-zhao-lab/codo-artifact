@@ -1,4 +1,4 @@
-// C-01 testbench: 512-term reduction must produce 3.0 in every output.
+// Testbench: 512-term reduction produces 3.0 in every output.
 // Two non-zero terms: input[0][0]=1, input[0][511]=2, weight all ones.
 #include <cmath>
 #include <cstdio>

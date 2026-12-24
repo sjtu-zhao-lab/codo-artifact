@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 if [ -n "${BIN_DIR:-}" ]; then
@@ -18,15 +20,14 @@ CODO_OPT="${CODO_OPT:-$BIN_DIR/codo-opt}"
 CODO_TRANS="${CODO_TRANS:-$BIN_DIR/codo-translate}"
 cd "$SCRIPT_DIR"
 
-if [[ ! -f "$CODO_OPT" || ! -f "$CODO_TRANS" ]]; then
-    echo "Error: codo-opt or codo-translate not found in $BIN_DIR"
+if [[ ! -x "$CODO_OPT" || ! -x "$CODO_TRANS" ]]; then
+    echo "Error: codo-opt or codo-translate not found in $BIN_DIR" >&2
     exit 1
 fi
 
 CSV_FILE="./dsetime.csv"
 DATASET_NAMES=()
 DSETIME_VALUES=()
-
 
 run_task() {
     local dataset=$1
@@ -35,17 +36,20 @@ run_task() {
     local in_mlir=$4
     local mid_mlir=$5
     local out_cpp=$6
+
+    if [[ ! -f "$in_mlir" ]]; then
+        echo "Error: missing input MLIR file: $in_mlir" >&2
+        exit 1
+    fi
+
     local start_time
     start_time=$(date +%s.%N)
 
     echo "------------------------------------------------"
     echo "Processing: $in_mlir"
-    
-    #  codo-opt
-    $CODO_OPT "-codo-$type-opt=$opt_args" "$in_mlir" -o "$mid_mlir"
-    
-    #  codo-translate
-    $CODO_TRANS -emit-vitis-hls "$mid_mlir" -o "$out_cpp"
+
+    "$CODO_OPT" "-codo-$type-opt=$opt_args" "$in_mlir" -o "$mid_mlir"
+    "$CODO_TRANS" -emit-vitis-hls "$mid_mlir" -o "$out_cpp"
 
     local end_time
     end_time=$(date +%s.%N)
@@ -55,7 +59,6 @@ run_task() {
     DSETIME_VALUES+=("$dsetime")
     echo "Completed: $dataset, dsetime=${dsetime}s"
 }
-
 
 # Atax
 run_task "Atax" "cpp" "top-func=main_graph debug-point=7 max-loop-parallelism=10" \
@@ -85,11 +88,11 @@ run_task "Residualmlp" "cpp" "top-func=main_graph debug-point=7 max-loop-paralle
 run_task "Autoencoder" "cpp" "top-func=main_graph debug-point=7 max-loop-parallelism=2 balance-degree=2" \
     "./codo/Autoencoder/autoencoder.mlir" "./codo/Autoencoder/autoencoder_7.mlir" "./codo/Autoencoder/autoencoder.cpp"
 
-# ResidualBlock (Note: uses graph-opt)
+# ResidualBlock (uses graph-opt)
 run_task "ResidualBlock" "graph" "top-func=main_graph debug-point=12 max-parallelism=16" \
     "./codo/ResidualBlock/residualblock.mlir" "./codo/ResidualBlock/residualblock_12.mlir" "./codo/ResidualBlock/residualblock_nonaddertree.cpp"
 
-# DwsConv (Note: uses graph-opt)
+# DwsConv (uses graph-opt)
 run_task "DwsConv" "graph" "top-func=main_graph debug-point=12 max-parallelism=64" \
     "./codo/DwsConv/dwsconv.mlir" "./codo/DwsConv/dwsconv_12.mlir" "./codo/DwsConv/dwsconv_nonaddertree.cpp"
 
@@ -101,10 +104,11 @@ run_task "Feedforward" "cpp" "top-func=main_graph debug-point=7 max-loop-paralle
 run_task "Attention" "cpp" "top-func=main_graph debug-point=7 max-loop-parallelism=2 balance-degree=1" \
     "./codo/Attention/attention.mlir" "./codo/Attention/attention_7.mlir" "./codo/Attention/attention.cpp"
 
+# 3Conv (uses graph-opt)
 run_task "3Conv" "graph" "top-func=main_graph debug-point=12 max-parallelism=16" \
     "./codo/3Conv/3conv.mlir" "./codo/3Conv/3conv_12.mlir" "./codo/3Conv/3conv_nonaddertree.cpp"
 
-col_width=0
+col_width=7
 for dataset in "${DATASET_NAMES[@]}"; do
     if (( ${#dataset} > col_width )); then
         col_width=${#dataset}
@@ -115,12 +119,6 @@ for dsetime in "${DSETIME_VALUES[@]}"; do
         col_width=${#dsetime}
     fi
 done
-if (( 7 > col_width )); then
-    col_width=7
-fi
-if (( 7 > col_width )); then
-    col_width=7
-fi
 col_width=$((col_width + 2))
 
 {

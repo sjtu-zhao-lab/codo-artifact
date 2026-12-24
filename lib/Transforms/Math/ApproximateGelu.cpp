@@ -8,7 +8,7 @@
 //
 //   y = x * (0.5 + 0.5 * erf(x / sqrt(2)))
 //
-// and it is replaced by four linear segments with breakpoints at -1, 0, 1 and 3.
+// and it is replaced by piecewise-linear segments with breakpoints at -3, -1, 0, 1 and 3.
 //
 //===----------------------------------------------------------------------===//
 
@@ -112,6 +112,10 @@ struct ApproximateGelu : public ApproximateGeluBase<ApproximateGelu> {
       result = builder
                    .create<arith::SelectOp>(loc, less(x, -1.0f),
                                             negThreeToNegOne, result)
+                   .getResult();
+      result = builder
+                   .create<arith::SelectOp>(loc, less(x, -3.0f),
+                                            constant(0.0f), result)
                    .getResult();
 
       gelu.replaceAllUsesWith(result);

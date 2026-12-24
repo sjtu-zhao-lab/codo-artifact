@@ -1,6 +1,9 @@
 #include "mlir/Transforms/GreedyPatternRewriteDriver.h"
 #include "codo/Transforms/Passes.h"
 #include "codo/Support/Utils.h"
+#include "llvm/Support/Debug.h"
+
+#define DEBUG_TYPE "stream-dataflow-task"
 
 using namespace mlir;
 using namespace codo;
@@ -12,16 +15,18 @@ struct StreamTaskIOs : public OpRewritePattern<TaskOp> {
   LogicalResult matchAndRewrite(TaskOp op,
                                 PatternRewriter &rewriter) const override {
     bool hasChanged = false;
-    llvm::outs() << "converting"<< "\n";
+    LLVM_DEBUG(llvm::dbgs() << "converting\n");
     for (auto result : op->getResults()) {
       auto type = result.getType();
       if (type.isa<MemRefType, StreamType>()){
-        type.dump();
-        llvm::outs() << "StreamTaskIOs: " << type << "\n";
+        LLVM_DEBUG({
+          type.dump();
+          llvm::dbgs() << "StreamTaskIOs: " << type << "\n";
+        });
         continue;
       }
         
-      llvm::outs() << "converting"<< "\n";
+      LLVM_DEBUG(llvm::dbgs() << "converting\n");
       // Convert result type to stream.
       hasChanged = true;
       auto streamType = StreamType::get(result.getContext(), type, /*depth=*/1);

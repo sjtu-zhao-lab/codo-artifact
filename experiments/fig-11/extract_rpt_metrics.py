@@ -53,11 +53,15 @@ def main() -> None:
     for scale in SCALES:
         prj_dir = base_dir / scale / "resnet18_large.prj"
         candidates = sorted(prj_dir.glob("*/syn/report/main_graph_csynth.rpt"))
-        if not candidates:
-            rows.append([scale, "-", "-", "-", "-", "-", "-"])
-            continue
-        preferred = prj_dir / f"large-{scale}" / "syn" / "report" / "main_graph_csynth.rpt"
-        rpt_path = preferred if preferred in candidates else candidates[0]
+        if candidates:
+            preferred = prj_dir / f"large-{scale}" / "syn" / "report" / "main_graph_csynth.rpt"
+            rpt_path = preferred if preferred in candidates else candidates[0]
+        else:
+            fallback_rpt = base_dir / scale / "main_graph_csynth.rpt"
+            if not fallback_rpt.is_file():
+                rows.append([scale, "-", "-", "-", "-", "-", "-"])
+                continue
+            rpt_path = fallback_rpt
         try:
             latency, util_metrics = parse_report(rpt_path)
             speedup = "-"

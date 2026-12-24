@@ -115,7 +115,7 @@ void three_mm_loopreorder(AffineLoopBands &bands){
     reduction = load2[1];
     }
     output = store1_reg;
-    llvm::outs() << output << "\n";
+    LLVM_DEBUG(llvm::dbgs() << output << "\n");
       if (band_cnt == 1)
       {
         band1_mapping = band_mapping;
@@ -241,7 +241,7 @@ struct AffineLoopReorder : public AffineLoopReorderBase<AffineLoopReorder> {
     {
       auto loop = band[0];
 
-      llvm::outs() << loop->getName() << "\n";
+      LLVM_DEBUG(llvm::dbgs() << loop->getName() << "\n");
 
       std::string opString;
       llvm::raw_string_ostream ostream(opString);
@@ -267,12 +267,12 @@ struct AffineLoopReorder : public AffineLoopReorderBase<AffineLoopReorder> {
     for (auto block_ind = 0; block_ind < solid_ind.size();block_ind++){
       auto left = solid_ind[block_ind];
       auto right = (block_ind == solid_ind.size() - 1) ? targetBands.size() : solid_ind[block_ind + 1];
-      llvm::outs()<<left<<"     "<<right<<"\n"; 
+      LLVM_DEBUG(llvm::dbgs() << left << "     " << right << "\n");
       AffineLoopBands three_mm_bands;
       for(int i = left; i<right;i++){
         three_mm_bands.push_back(targetBands[i]);
       }
-      llvm::outs() << three_mm_bands.size()<<"\n";
+      LLVM_DEBUG(llvm::dbgs() << three_mm_bands.size() << "\n");
       three_mm_loopreorder(three_mm_bands);
 
       auto &band = three_mm_bands[2];
@@ -285,7 +285,7 @@ struct AffineLoopReorder : public AffineLoopReorderBase<AffineLoopReorder> {
       loop_affine.walk([&](Operation *op)
                        {
         if(auto loadOp = dyn_cast<affine::AffineLoadOp>(op)){
-          loadOp.dump();
+          LLVM_DEBUG(loadOp.dump());
           MemRefType memRefType = loadOp.getMemRefType();
           auto memRef = loadOp.getMemRef();
           auto shape = memRef.getType().dyn_cast<MemRefType>().getShape();

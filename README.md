@@ -51,12 +51,9 @@ docker build \
 #### Step 1: Build `torch-mlir`
 
 ```sh
-cd third-party/torch-mlir/
-python3 -m venv mlir_venv
+cd third-party/torch-mlir
+python3 -m venv --system-site-packages mlir_venv
 source mlir_venv/bin/activate
-
-python3 -m pip install --upgrade pip
-python3 -m pip install -r requirements.txt
 
 cmake -GNinja -Bbuild \
   -DCMAKE_BUILD_TYPE=Release \
@@ -68,8 +65,7 @@ cmake -GNinja -Bbuild \
   -DLLVM_TARGETS_TO_BUILD=host \
   externals/llvm-project/llvm
 
-pip install pybind11==2.11.1
-cmake --build build
+cmake --build build -j "${JOBS:-$(nproc)}"
 
 cd ../..
 ```
@@ -90,9 +86,7 @@ Taking the GPT-2 model as an example, the following steps demonstrate how to per
 
 > **Note**:
 >
-> * When optimizing CNN models, set `codo-opt=graph`.
-> * `codo-translate -emit-vitis-host` generates the host file.
-> * `codo-translate -emit-vpp-link` generates the configuration file.
+> * When optimizing CNN models, use `-codo-graph-opt`.
 
 ---
 
@@ -107,6 +101,7 @@ cd ./experiments/verify
 ### Step 2: Set Environment Variables
 
 ```sh
+source /home/devuser/workspace/third-party/torch-mlir/mlir_venv/bin/activate
 export PYTHONPATH=""
 export PYTHONPATH=$PYTHONPATH:/home/devuser/workspace/third-party/torch-mlir/build/tools/torch-mlir/python_packages/torch_mlir
 ```
@@ -180,7 +175,7 @@ The optimized MLIR file will be saved at:
   -vitis-hls-is-host=true \
   -o ./designs/GPT2/hls/src/GPT2_tb.cpp
 
-python fix_testbench.py \
+python3 fix_testbench.py \
   ./designs/GPT2/hls/src/GPT2.cpp \
   ./designs/GPT2/hls/src/GPT2_tb.cpp
 ```

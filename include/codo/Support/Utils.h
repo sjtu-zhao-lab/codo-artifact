@@ -199,8 +199,6 @@ bool applyOptStrategy(func::FuncOp func, ArrayRef<FactorList> tileLists,
                       ArrayRef<unsigned> targetIIs);
 /// Apply loop pipelining to the pipelineLoc of the input loop band, all inner
 /// loops are automatically fully unrolled.
-bool is_gemm(affine::AffineForOp outermostLoop);
-// judge if a outermost loop is gemm
 bool applyLoopPipelining(AffineLoopBand &band, unsigned pipelineLoc,
                          unsigned targetII);
 

@@ -1,4 +1,4 @@
-// C-01 minimal reproducer: ResNet classifier accumulation.
+// 512-term reduction accumulation.
 // 1x512 activation x 512x10 weight -> 1x10 logits, 512-term reduction.
 // Two non-zero contributions (k=0 -> 1.0, k=511 -> 2.0); every output must be 3.0.
 

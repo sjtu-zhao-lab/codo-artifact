@@ -17,3 +17,5 @@ CMakeFiles/
 build/
 !tests/correctness/*.mlir
 !samples/correctness/*.mlir
+!samples/table2/*.mlir
+!experiments/table-2/codo/*/*.mlir

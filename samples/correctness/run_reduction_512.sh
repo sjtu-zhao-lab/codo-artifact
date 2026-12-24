@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# C-01 regression: compile the generated size-1 reduction kernel body with the
+# Compile the generated reduction kernel body with the
 # independent testbench and compare against a direct dot product.
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -36,5 +36,5 @@ g++ -O2 -std=c++14 -I"$HLS_INC" -I"$WORK" \
 
 "$WORK/test_reduction"
 RC=$?
-echo "TEST_RC=$RC (0=pass, 1=C-01 reproduced)"
+echo "TEST_RC=$RC (0=pass, 1=fail)"
 exit $RC

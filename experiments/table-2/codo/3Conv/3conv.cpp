@@ -1,8 +1,4 @@
-//===------------------------------------------------------------*- C++ -*-===//
-//
-// Automatically generated file for High-level Synthesis (HLS).
-//
-//===----------------------------------------------------------------------===//
+// HLS kernel source.
 
 #include <algorithm>
 #include <ap_axi_sdata.h>
@@ -17,7 +13,6 @@
 
 using namespace std;
 
-// Adder Tree Helper Template Function
 template<typename T, int N>
 T adder_tree(T inputs[N]) {
     #pragma HLS INLINE
@@ -327,7 +322,6 @@ void main_graph(
   #pragma HLS interface bram port=v138
   #pragma HLS interface bram port=v139
 
-  // 全分区以支持 AdderTree 单周期读取
   #pragma HLS array_partition variable=v136 complete dim=2
   #pragma HLS array_partition variable=v136 complete dim=3
   #pragma HLS array_partition variable=v136 complete dim=4

@@ -1,8 +1,4 @@
-//===------------------------------------------------------------*- C++ -*-===//
-//
-// Automatically generated file for High-level Synthesis (HLS).
-//
-//===----------------------------------------------------------------------===//
+// HLS kernel source.
 
 #include <algorithm>
 #include <ap_axi_sdata.h>
@@ -17,7 +13,6 @@
 
 using namespace std;
 
-// --- Adder Tree Helper Template ---
 template<typename T, int N>
 T adder_tree(T inputs[N]) {
     #pragma HLS INLINE
@@ -61,13 +56,12 @@ void main_graph_node0(
   #pragma HLS bind_storage variable=v4 type=ram_2p impl=bram
 
   float v5[1][64][1][1];
-  #pragma HLS array_partition variable=v5 complete dim=2 // 修改：完全拆分以便加法树并行访问
+  #pragma HLS array_partition variable=v5 complete dim=2
   #pragma HLS bind_storage variable=v5 type=ram_2p impl=lutram
 
   for (int v6 = 0; v6 < 1; v6 += 1) {
     for (int v7 = 0; v7 < 112; v7 += 1) {
       for (int v8 = 0; v8 < 112; v8 += 1) {
-        // --- 数据搬运到本地 ---
         for (int v9 = 0; v9 < 16; v9 += 1) {
           #pragma HLS pipeline II=1
           for (int v10 = 0; v10 < 4; v10 += 1) {
@@ -86,7 +80,6 @@ void main_graph_node0(
           }
 
           if (v8 >= 0) {
-            // --- 使用加法树重构 Pointwise 卷积 ---
             for (int v17 = 0; v17 < 64; v17 += 1) {
               #pragma HLS pipeline II=1
               
@@ -97,13 +90,11 @@ void main_graph_node0(
               Generate_Prods_Node0:
               for (int v19 = 0; v19 < 64; v19 += 1) {
                 #pragma HLS UNROLL
-                // v18, v20, v21 在原始代码中均为 1，此处直接展开 64 个通道
                 float v22 = v5[v6][v19][0][0];
                 float v23 = v1[v17][v19][0][0];
                 products[v19] = v22 * v23;
               }
 
-              // 调用加法树
               v3[v6][v17][v7][v8] = adder_tree<float, REDUCTION_SIZE>(products);
             }
           }
@@ -112,7 +103,6 @@ void main_graph_node0(
     }
   }
 
-  // --- ReLU & Scaling ---
   for (int v28 = 0; v28 < 1; v28 += 1) {
     for (int v29 = 0; v29 < 112; v29 += 1) {
       for (int v30 = 0; v30 < 112; v30 += 1) {
@@ -120,7 +110,7 @@ void main_graph_node0(
         for (int v31 = 0; v31 < 64; v31 += 1) {
           #pragma HLS UNROLL factor=4
           float v32 = v3[0][v31][v29][v30];
-          float v35 = 0.999995; // 1/sqrt(1.00001) 的近似值
+          float v35 = 0.999995;
           float v37 = v32 * v35;
           v2[v28][v31][v29][v30] = (v37 > 0.0f) ? v37 : 0.0f;
         }
@@ -140,7 +130,6 @@ void main_graph_node1(
   #pragma HLS stream variable=v43 depth=10 type=fifo
   #pragma HLS bind_storage variable=v43 type=ram_t2p impl=bram
 
-  // Padding 逻辑
   for (int v44 = 0; v44 < 1; v44 += 1) {
     for (int v45 = 0; v45 < 114; v45 += 1) {
       for (int v46 = 0; v46 < 114; v46 += 1) {
@@ -169,7 +158,6 @@ void main_graph_node1(
   for (int v53 = 0; v53 < 1; v53 += 1) {
     for (int v54 = 0; v54 < 114; v54 += 1) {
       for (int v55 = 0; v55 < 114; v55 += 1) {
-        // Line Buffer 更新
         for (int v56 = 0; v56 < 64; v56 += 1) {
           #pragma HLS pipeline II=1
           v51[v53][v56][0][v55] = v51[v53][v56][1][v55];
@@ -178,7 +166,6 @@ void main_graph_node1(
         }
 
         if (v54 >= 2) {
-          // Window 更新
           for (int v60 = 0; v60 < 64; v60 += 1) {
             #pragma HLS pipeline II=1
             for (int v61 = 0; v61 < 3; v61 += 1) {
@@ -190,7 +177,6 @@ void main_graph_node1(
           }
 
           if (v55 >= 2) {
-            // --- 使用加法树重构 3x3 Depthwise 卷积 ---
             for (int v66 = 0; v66 < 16; v66 += 1) {
               #pragma HLS pipeline II=1
               for (int v67 = 0; v67 < 4; v67 += 1) {
@@ -232,7 +218,6 @@ void main_graph(
   #pragma HLS interface bram port=v79
   #pragma HLS interface s_axilite port=return bundle=ctrl
 
-  // 必须对参与加法树的数组维度进行 Partition
   #pragma HLS array_partition variable=v77 complete dim=2
   #pragma HLS array_partition variable=v78 complete dim=2
   #pragma HLS array_partition variable=v78 complete dim=3

@@ -13,7 +13,7 @@
 #include "codo/Support/Estimator.h"
 #include "codo/Transforms/Passes.h"
 #include "codo/Init_All_Dialects.h"
-// #include "llvm/Support/Debug.h"
+#include "llvm/Support/Debug.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/ToolOutputFile.h"
 #include <numeric>
@@ -85,14 +85,13 @@ struct StreamOpt : public StreamOptBase<StreamOpt> {
 
 
     // std::reverse(funcList.begin(), funcList.end());
-    llvm::outs() << "Function list size" << funcList.size()<<"\n";
+    LLVM_DEBUG(llvm::dbgs() << "Function list size" << funcList.size() << "\n");
     
     llvm::DenseMap<func::FuncOp, SmallVector<func::FuncOp, 4>> funcToDeps;
     llvm::DenseMap<func::FuncOp, SmallVector<func::FuncOp, 4>> depsToFunc;
     for (size_t i = 0; i < funcList.size(); ++i) {
       auto func = funcList[i];
-      llvm::outs()<< "Function name: " << func.getName()
-                                <<"\n";
+      LLVM_DEBUG(llvm::dbgs() << "Function name: " << func.getName() << "\n");
       // if (func->hasAttrOfType<UnitAttr>("conv_node")) {
         for (size_t j = i + 1; j < funcList.size(); ++j) {
           auto nextFunc = funcList[j];
@@ -799,11 +798,11 @@ struct StreamOpt : public StreamOptBase<StreamOpt> {
                   if(!producerFunc->hasAttrOfType<UnitAttr>("conv_node")&&!consumerFunc->hasAttrOfType<UnitAttr>("conv_node")){
                       if(topLevelFor->hasAttrOfType<UnitAttr>("conv_guided_opt")){
                           getLoopBandFromOutermost( proFor, band);
-                          llvm::outs()<<"optimize producer:"<<producerFunc.getName()<<"\n";
-                          // band[0].dump();
-                          for (int i = 0; i < loopdepth.size(); ++i) {
-                              llvm::outs()<<"indexedArr: "<<loopdepth[i]<<"\n";
-                          }
+                          LLVM_DEBUG({
+                            llvm::dbgs() << "optimize producer:" << producerFunc.getName() << "\n";
+                            for (size_t i = 0; i < loopdepth.size(); ++i)
+                              llvm::dbgs() << "indexedArr: " << loopdepth[i] << "\n";
+                          });
                           // permuteLoops(band, targetRePerm);
                       }
                       // else{

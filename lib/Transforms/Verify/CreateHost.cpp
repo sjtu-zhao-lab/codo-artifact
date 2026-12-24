@@ -76,7 +76,7 @@ struct CreateHost
       auto arg = func.getArgument(i);
       if(memrefType = arg.getType().dyn_cast<MemRefType>()){
         if(func.getArgAttr(i, "builtin.dense_resource")){
-          llvm::errs() << "weight" << "\n";
+          LLVM_DEBUG(llvm::dbgs() << "weight\n");
           argsWithKinds.push_back({arg, WEIGHT});
         }else{
           ArgKind argKind;
@@ -203,7 +203,7 @@ struct CreateHost
           }else if(isa<FloatType>(dtype)){
             auto subtractOpVal1 = b.create<arith::SubFOp>(loc, hwVal, goldenVal).getResult();
             auto subtractOpVal2 = b.create<arith::SubFOp>(loc, goldenVal, hwVal).getResult();
-            auto thresholdVal = b.create<arith::ConstantOp>(loc, b.getFloatAttr(dtype, 0.1));
+            auto thresholdVal = b.create<arith::ConstantOp>(loc, b.getFloatAttr(dtype, 1e-3));
             auto cmpOp1 = b.create<arith::CmpFOp>(loc, arith::CmpFPredicate::UGT, subtractOpVal1, thresholdVal);
             auto cmpOp2 = b.create<arith::CmpFOp>(loc, arith::CmpFPredicate::UGT, subtractOpVal2, thresholdVal);
             auto orOp = b.create<arith::OrIOp>(loc, cmpOp1, cmpOp2);

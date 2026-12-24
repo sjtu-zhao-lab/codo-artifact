@@ -595,6 +595,7 @@ void main_graph_node1_s0_gemm_burst(
           int8_t v376 = v344[v375][v365][v368];	// L2348
           int16_t v377 = v376;	// L2349
           int16_t v378 = v377 * v374;	// L2350
+          #pragma HLS bind_op variable=v378 op=mul impl=fabric
           int32_t v379 = v378;	// L2351
           int32_t v380 = v345[v375];	// L2352
           int32_t v381 = v380 + v379;	// L2353
@@ -713,6 +714,7 @@ void main_graph_node1_s1_gemm_burst(
           int8_t v444 = v412[v443][v433][v436];	// L2450
           int16_t v445 = v444;	// L2451
           int16_t v446 = v445 * v442;	// L2452
+          #pragma HLS bind_op variable=v446 op=mul impl=fabric
           int32_t v447 = v446;	// L2453
           int32_t v448 = v413[v443];	// L2454
           int32_t v449 = v448 + v447;	// L2455
@@ -831,6 +833,7 @@ void main_graph_node1_s2_gemm_burst(
           int8_t v512 = v480[v511][v501][v504];	// L2552
           int16_t v513 = v512;	// L2553
           int16_t v514 = v513 * v510;	// L2554
+          #pragma HLS bind_op variable=v514 op=mul impl=fabric
           int32_t v515 = v514;	// L2555
           int32_t v516 = v481[v511];	// L2556
           int32_t v517 = v516 + v515;	// L2557
@@ -949,6 +952,7 @@ void main_graph_node1_s3_gemm_burst(
           int8_t v580 = v548[v579][v569][v572];	// L2654
           int16_t v581 = v580;	// L2655
           int16_t v582 = v581 * v578;	// L2656
+          #pragma HLS bind_op variable=v582 op=mul impl=fabric
           int32_t v583 = v582;	// L2657
           int32_t v584 = v549[v579];	// L2658
           int32_t v585 = v584 + v583;	// L2659
@@ -1265,6 +1269,7 @@ void main_graph_part2(
   main_graph_part2_axi_unpack_arg13(arg13, v781);	// L3717
   int64_t v782[1][32][128];	// L3718
   #pragma HLS stream variable=v782 depth=4096 type=fifo
+  #pragma HLS bind_storage variable=v782 type=fifo impl=bram
 
   int64_t v783[1][32][128];	// L3719
   #pragma HLS stream variable=v783 depth=1024 type=fifo

@@ -544,7 +544,7 @@ struct ArrayPartition : public ArrayPartitionBase<ArrayPartition> {
       emitError(module.getLoc(), "fail to find the top function");
       return signalPassFailure();
     }
-    llvm::outs()<<topFunc.getName()<<"\n";
+    LLVM_DEBUG(llvm::dbgs() << topFunc.getName() << "\n");
     DenseMap<Value, SmallVector<Partition, 4>> partitionsMap;
     applyAutoArrayPartition(topFunc, partitionsMap, threshold);
   }

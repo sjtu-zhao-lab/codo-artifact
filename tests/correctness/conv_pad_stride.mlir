@@ -1,4 +1,4 @@
-// C-04 minimal reproducer: 3x3 convolution with zero padding 1 and stride 2.
+// 3x3 convolution with zero padding 1 and stride 2.
 // A 5x5 input is padded to 7x7, so the output must be 3x3 with the standard
 // zero-padded, strided convolution values.
 func.func @main(%input: tensor<1x5x5x1xf32>, %filter: tensor<3x3x1x1xf32>) -> tensor<1x3x3x1xf32> {

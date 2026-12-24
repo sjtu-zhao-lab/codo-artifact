@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# C-02 regression: max pooling must return the window maximum.
+# Max pooling returns the window maximum.
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${CODO_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"

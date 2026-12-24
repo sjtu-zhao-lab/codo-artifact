@@ -10,6 +10,9 @@
 #include "mlir/Dialect/MemRef/IR/MemRef.h"
 #include "codo/Transforms/Passes.h"
 #include "codo/Support/Utils.h"
+#include "llvm/Support/Debug.h"
+
+#define DEBUG_TYPE "convert-dataflow-to-func"
 
 using namespace mlir;
 using namespace codo;
@@ -166,8 +169,7 @@ struct InlineSchedule : public OpRewritePattern<ScheduleOp> {
 
     if (schedule.getIsLegal()) {
       if (auto func = dyn_cast<func::FuncOp>(schedule->getParentOp())){
-        llvm::outs()<<"func is legal\n";
-        llvm::outs()<<func.getName()<<"\n";
+        LLVM_DEBUG(llvm::dbgs() << "func is legal\n" << func.getName() << "\n");
         setFuncDirective(func, /*pipeline=*/false, /*targetInterval=*/1,
                          /*dataflow=*/true); 
       }else if (auto loop =

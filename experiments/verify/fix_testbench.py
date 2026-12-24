@@ -26,7 +26,7 @@ def convert_large_vars_to_static(content, threshold_bytes=512*1024):
     return re.sub(pattern, replacer, content, flags=re.MULTILINE)
 
 def extract_signature_from_a(file_a_path):
-    """从 A 文件中提取 main_graph 的参数类型列表"""
+    """Extract parameter type list of main_graph from file A."""
     with open(file_a_path, 'r', encoding='utf-8') as f:
         content = f.read()
     
@@ -45,7 +45,7 @@ def extract_signature_from_a(file_a_path):
     return params
 
 def extract_vars_from_b(file_b_path):
-    """从 B 文件中提取传给 main_graph 的变量名"""
+    """Extract argument names passed to main_graph in file B."""
     if not os.path.exists(file_b_path):
         return []
 
@@ -64,12 +64,20 @@ def extract_vars_from_b(file_b_path):
 
 def delpackage(file_path):
     if not os.path.exists(file_path): return
-    packages = ["ap_axi_sdata.h", "ap_fixed.h", "ap_int.h", "hls_math.h", "hls_stream.h", "hls_vector.h", "hls_half.h"]
+    packages = ["ap_axi_sdata.h", "ap_fixed.h", "ap_int.h", "hls_stream.h", "hls_vector.h", "hls_half.h"]
     with open(file_path, 'r', encoding='utf-8') as f:
         content = f.read()
+    if re.search(r'#include\s*<cmath>', content):
+        packages.append("hls_math.h")
+    else:
+        content = re.sub(r'#include\s*<hls_math\.h>.*\n?', '#include <cmath>\n', content)
     header_pattern = r'#include\s*<(' + '|'.join(map(re.escape, packages)) + r')>.*\n?'
     content = re.sub(header_pattern, '', content)
     content = re.sub(r'\bap_int\s*<\s*64\s*>', 'int', content)
+    hls_math_pattern = r'\bhls::(erf|exp|exp2|sqrt|tanh|sin|cos|log|log2|log10|ceil|abs|pow)\s*\('
+    if re.search(hls_math_pattern, content) and not re.search(r'#include\s*<cmath>', content):
+        content = '#include <cmath>\n' + content
+    content = re.sub(hls_math_pattern, r'std::\1(', content)
     with open(file_path, 'w', encoding='utf-8') as f:
         f.write(content)
 
@@ -114,6 +122,6 @@ def process_files(file_a_path, file_b_path):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Usage: python fix_resnet.py <ResNet18.cpp> <ResNet18_tb.cpp>")
+        print("Usage: python3 fix_testbench.py <kernel.cpp> <testbench.cpp>")
     else:
         process_files(sys.argv[1], sys.argv[2])

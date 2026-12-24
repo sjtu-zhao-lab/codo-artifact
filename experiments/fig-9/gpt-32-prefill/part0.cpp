@@ -623,6 +623,7 @@ void main_graph_node22_gemm_burst(
           int8_t v371 = v339[v370][v360][v363];	// L766
           int16_t v372 = v371;	// L767
           int16_t v373 = v372 * v369;	// L768
+          #pragma HLS bind_op variable=v373 op=mul impl=fabric
           int32_t v374 = v373;	// L769
           int32_t v375 = v340[v370];	// L770
           int32_t v376 = v375 + v374;	// L771
@@ -737,6 +738,7 @@ void main_graph_node21_gemm_burst(
           int8_t v439 = v407[v438][v428][v431];	// L668
           int16_t v440 = v439;	// L669
           int16_t v441 = v440 * v437;	// L670
+          #pragma HLS bind_op variable=v441 op=mul impl=fabric
           int32_t v442 = v441;	// L671
           int32_t v443 = v408[v438];	// L672
           int32_t v444 = v443 + v442;	// L673
@@ -851,6 +853,7 @@ void main_graph_node20_gemm_burst(
           int8_t v507 = v475[v506][v496][v499];	// L570
           int16_t v508 = v507;	// L571
           int16_t v509 = v508 * v505;	// L572
+          #pragma HLS bind_op variable=v509 op=mul impl=fabric
           int32_t v510 = v509;	// L573
           int32_t v511 = v476[v506];	// L574
           int32_t v512 = v511 + v510;	// L575
@@ -1261,7 +1264,7 @@ void main_graph_node10(
                     for (int v738 = 0; v738 < 2; v738 += 1) {	// L373
                       for (int v739 = 0; v739 < 8; v739 += 1) {	// L374
                         float v740 = v709[0][v737][v736][v735];	// L375
-                        float v741 = v708[0][(v735 + (v724 * 8))][v737][(v739 + (((v733 * 2) + v738) * 8))];	// L376
+                        float v741 = v708[0][((v724 * 8) + v735)][v737][((((v733 * 2) + v738) * 8) + v739)];	// L376
                         float v742 = v710[(v711 + v734)][v737][v736][(v739 + (((v733 * 2) + v738) * 8))];	// L377
                         int v743 = (v735 + (v724 * 8));	// L379
                         bool v744 = v743 == (int)0;	// L380
@@ -1368,6 +1371,7 @@ void main_graph_node9_gemm_burst(
           int8_t v799 = v772[v798][v788][v791];	// L210
           int16_t v800 = v799;	// L211
           int16_t v801 = v800 * v797;	// L212
+          #pragma HLS bind_op variable=v801 op=mul impl=fabric
           int32_t v802 = v801;	// L213
           int32_t v803 = v773[v798];	// L214
           int32_t v804 = v803 + v802;	// L215
