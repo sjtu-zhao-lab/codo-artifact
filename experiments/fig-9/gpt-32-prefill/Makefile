@@ -32,6 +32,8 @@ VPP_OPTS += --report_dir ./all_logs/$(TARGET)
 VPP_OPTS += --log_dir ./all_logs/$(TARGET)
 
 VPP_LINK_OPTS := --config connectivity.cfg
+VPP_LINK_OPTS += --vivado.prop=run.impl_1.STEPS.PLACE_DESIGN.ARGS.DIRECTIVE=SSI_SpreadLogic_high
+VPP_LINK_OPTS += --vivado.prop=run.impl_1.STEPS.PHYS_OPT_DESIGN.IS_ENABLED=true
 
 CSIM_CFLAGS := -O3 -std=c++14 -I$(XILINX_HLS)/include
 HOST_CFLAGS := -O3 -std=c++14 -I$(XILINX_XRT)/include

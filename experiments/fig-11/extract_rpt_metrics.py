@@ -23,7 +23,7 @@ def extract_latency(report_text: str) -> int:
 
 
 def extract_utilization_slr(report_text: str) -> List[str]:
-    m = re.search(r"^\s*\|\s*Utilization SLR \(%\)\s*\|([^\n]+)\|?\s*$", report_text, flags=re.MULTILINE)
+    m = re.search(r"^\s*\|\s*Utilization \(%\)\s*\|([^\n]+)\|?\s*$", report_text, flags=re.MULTILINE)
     if not m:
         raise ValueError("Utilization SLR row not found")
     values = [x.strip() for x in m.group(1).split("|")]

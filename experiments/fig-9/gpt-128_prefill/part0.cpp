@@ -973,8 +973,8 @@ void main_graph_node18(
                   #pragma HLS pipeline II=1
                   for (int v577 = 0; v577 < 4; v577 += 1) {	// L480
                     for (int v578 = 0; v578 < 8; v578 += 1) {	// L481
-                      float v579 = v545[0][v576][v577][(v575 + (v572 * 8))];	// L482
-                      float v580 = v546[0][(v578 + (v573 * 8))][v577][(v575 + (v572 * 8))];	// L483
+                      float v579 = v545[0][v576][v577][((v572 * 8) + v575)];	// L482
+                      float v580 = v546[0][(v578 + (v573 * 8))][v577][((v572 * 8) + v575)];	// L483
                       float v581 = v547[(v548 + v574)][v577][v576][(v578 + (v573 * 8))];	// L484
                       int v582 = (v575 + (v572 * 8));	// L486
                       bool v583 = v582 == (int)0;	// L487
@@ -1022,7 +1022,7 @@ void main_graph_fused_softmax_0(
   float v602[4][8][128];	// L890
   #pragma HLS array_partition variable=v602 complete dim=1
   #pragma HLS array_partition variable=v602 cyclic factor=4 dim=3
-  #pragma HLS bind_storage variable=v602 type=ram_2p impl=bram
+  #pragma HLS bind_storage variable=v602 type=ram_2p impl=lutram
 
   float v603[4][8];	// L891
   #pragma HLS array_partition variable=v603 complete dim=1
@@ -1261,7 +1261,7 @@ void main_graph_node10(
                   for (int v736 = 0; v736 < 4; v736 += 1) {	// L372
                     for (int v737 = 0; v737 < 8; v737 += 1) {	// L373
                       float v738 = v708[0][v736][v735][v734];	// L374
-                      float v739 = v707[0][(v734 + (v723 * 8))][v736][((v732 * 8) + v737)];	// L375
+                      float v739 = v707[0][((v723 * 8) + v734)][v736][(v737 + (v732 * 8))];	// L375
                       float v740 = v709[(v710 + v733)][v736][v735][(v737 + (v732 * 8))];	// L376
                       int v741 = (v734 + (v723 * 8));	// L378
                       bool v742 = v741 == (int)0;	// L379
@@ -1556,17 +1556,17 @@ void main_graph_part0(
 ) {	// L3083
   #pragma HLS DATAFLOW
   #pragma HLS interface s_axilite port=return
-  #pragma HLS interface m_axi offset=slave port=arg0 bundle=gmem0 depth=2048 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg1 bundle=gmem1 depth=2048 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg4 bundle=gmem2 depth=8192 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg3 bundle=gmem_small depth=16 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg6 bundle=gmem3 depth=8192 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg5 bundle=gmem_small depth=16 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg8 bundle=gmem4 depth=8192 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg7 bundle=gmem_small depth=16 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg2 bundle=gmem5 depth=2048 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg9 bundle=gmem_small depth=16 max_read_burst_length=64 num_read_outstanding=16
-  #pragma HLS interface m_axi offset=slave port=arg10 bundle=gmem6 depth=8192 max_read_burst_length=64 num_read_outstanding=16
+  #pragma HLS interface m_axi offset=slave port=arg0 bundle=gmem0 depth=2048 max_read_burst_length=32 num_read_outstanding=8
+  #pragma HLS interface m_axi offset=slave port=arg1 bundle=gmem1 depth=2048 max_read_burst_length=32 num_read_outstanding=8
+  #pragma HLS interface m_axi offset=slave port=arg4 bundle=gmem2 depth=8192 max_read_burst_length=32 num_read_outstanding=8
+  #pragma HLS interface m_axi offset=slave port=arg3 bundle=gmem_small depth=16 max_read_burst_length=16 num_read_outstanding=2
+  #pragma HLS interface m_axi offset=slave port=arg6 bundle=gmem3 depth=8192 max_read_burst_length=32 num_read_outstanding=8
+  #pragma HLS interface m_axi offset=slave port=arg5 bundle=gmem_small depth=16 max_read_burst_length=16 num_read_outstanding=2
+  #pragma HLS interface m_axi offset=slave port=arg8 bundle=gmem4 depth=8192 max_read_burst_length=32 num_read_outstanding=8
+  #pragma HLS interface m_axi offset=slave port=arg7 bundle=gmem_small depth=16 max_read_burst_length=16 num_read_outstanding=2
+  #pragma HLS interface m_axi offset=slave port=arg2 bundle=gmem5 depth=2048 max_read_burst_length=32 num_read_outstanding=8
+  #pragma HLS interface m_axi offset=slave port=arg9 bundle=gmem_small depth=16 max_read_burst_length=16 num_read_outstanding=2
+  #pragma HLS interface m_axi offset=slave port=arg10 bundle=gmem6 depth=8192 max_read_burst_length=32 num_read_outstanding=8
   #pragma HLS interface axis register both port=out_p0
   #pragma HLS dataflow
 
@@ -1589,27 +1589,34 @@ void main_graph_part0(
   main_graph_part0_axi_unpack_small(arg3, v910, arg5, v911, arg7, v912, arg9, v913);	// L3088
   int64_t v914[1][128][128];	// L3089
   #pragma HLS stream variable=v914 depth=256 type=fifo
+  #pragma HLS bind_storage variable=v914 type=fifo impl=lutram
 
   main_graph_part0_axi_unpack_arg2(arg2, v914);	// L3090
   int64_t v915[1][128][128];	// L3091
   #pragma HLS stream variable=v915 depth=256 type=fifo
+  #pragma HLS bind_storage variable=v915 type=fifo impl=lutram
 
   main_graph_part0_axi_unpack_arg1(arg1, v915);	// L3092
   int64_t v916[1][128][128];	// L3093
   #pragma HLS stream variable=v916 depth=256 type=fifo
+  #pragma HLS bind_storage variable=v916 type=fifo impl=lutram
 
   main_graph_part0_axi_unpack_arg0(arg0, v916);	// L3094
   int64_t v917[1][128][128];	// L3095
   #pragma HLS stream variable=v917 depth=256 type=fifo
+  #pragma HLS bind_storage variable=v917 type=fifo impl=lutram
 
   int64_t v918[1][128][128];	// L3096
   #pragma HLS stream variable=v918 depth=1024 type=fifo
+  #pragma HLS bind_storage variable=v918 type=fifo impl=lutram
 
   int64_t v919[1][128][128];	// L3097
   #pragma HLS stream variable=v919 depth=1024 type=fifo
+  #pragma HLS bind_storage variable=v919 type=fifo impl=lutram
 
   int64_t v920[1][128][128];	// L3098
   #pragma HLS stream variable=v920 depth=1024 type=fifo
+  #pragma HLS bind_storage variable=v920 type=fifo impl=lutram
 
   int8_t v921[1][128][1024];	// L3099
   #pragma HLS array_partition variable=v921 cyclic factor=8 dim=3
@@ -1625,27 +1632,35 @@ void main_graph_part0(
 
   float v924[1][4][128][128];	// L3102
   #pragma HLS stream variable=v924 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v924 type=fifo impl=lutram
 
   float v925[1][4][128][128];	// L3103
   #pragma HLS stream variable=v925 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v925 type=fifo impl=lutram
 
   float v926[1][4][128][128];	// L3104
   #pragma HLS stream variable=v926 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v926 type=fifo impl=lutram
 
   float v927[1][4][128][128];	// L3105
   #pragma HLS stream variable=v927 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v927 type=fifo impl=lutram
 
   float v928[1][4][128][128];	// L3106
   #pragma HLS stream variable=v928 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v928 type=fifo impl=lutram
 
   float v929[1][4][128][128];	// L3107
   #pragma HLS stream variable=v929 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v929 type=fifo impl=lutram
 
   float v930[1][4][128][128];	// L3108
   #pragma HLS stream variable=v930 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v930 type=fifo impl=lutram
 
   float v931[1][4][128][128];	// L3109
   #pragma HLS stream variable=v931 depth=64 type=fifo
+  #pragma HLS bind_storage variable=v931 type=fifo impl=lutram
 
   int8_t v932[1][16][128][64];	// L3110
   #pragma HLS array_partition variable=v932 cyclic factor=8 dim=4
@@ -1653,6 +1668,7 @@ void main_graph_part0(
 
   int64_t v933[1][128][128];	// L3111
   #pragma HLS stream variable=v933 depth=1024 type=fifo
+  #pragma HLS bind_storage variable=v933 type=fifo impl=lutram
 
   main_graph_fused_layernorm_0(v916, v915, v917);	// L3112
   main_graph_node23(v917, v918, v919, v920);	// L3113
